@@ -2,16 +2,16 @@
 
 #include <Tools/ImGui/imgui.h>
 #include <Tools/Utilities/Game/Timer.h>
-#include <Tools/Utilities/Math.hpp> 
+#include <Tools/Utilities/Math.hpp>
 #include <Windows.h>
-#include <numeric> 
+#include <numeric>
 #include <pdh.h>
 
 #include "Psapi.h" // this fucked up header is not compatible in order apparently
 #pragma comment(lib, "pdh.lib")
 static ULARGE_INTEGER lastCPU, lastSysCPU, lastUserCPU;
-static int            numProcessors;
-static HANDLE         self;
+static int numProcessors;
+static HANDLE self;
 
 double App_CPU_Usage();
 
@@ -19,9 +19,9 @@ void FrameStatistics::Initialize()
 {
 #ifdef _WIN32
 	SYSTEM_INFO sysInfo;
-	FILETIME    ftime;
-	FILETIME    fsys;
-	FILETIME    fuser;
+	FILETIME ftime;
+	FILETIME fsys;
+	FILETIME fuser;
 
 	GetSystemInfo(&sysInfo);
 	numProcessors = sysInfo.dwNumberOfProcessors;
@@ -66,19 +66,19 @@ void FrameStatistics::RenderImGUi()
 
 		myAverageCPUByApp[myDataIndex] = static_cast<float>(App_CPU_Usage());
 
-		//const auto mem = GetGPU().m_GraphicsMemory->GetStatistics();
-		//m_committedMemory[myDataIndex] = static_cast<float>(mem.committedMemory);
-		//m_totalMemory[myDataIndex] = static_cast<float>(mem.totalMemory);
-		//m_totalPages[myDataIndex] = static_cast<float>(mem.totalPages);
-		//m_peakCommitedMemory[myDataIndex] = static_cast<float>(mem.peakCommitedMemory);
-		//m_peakTotalMemory[myDataIndex] = static_cast<float>(mem.peakTotalMemory);
+		// const auto mem = GetGPU().m_GraphicsMemory->GetStatistics();
+		// m_committedMemory[myDataIndex] = static_cast<float>(mem.committedMemory);
+		// m_totalMemory[myDataIndex] = static_cast<float>(mem.totalMemory);
+		// m_totalPages[myDataIndex] = static_cast<float>(mem.totalPages);
+		// m_peakCommitedMemory[myDataIndex] = static_cast<float>(mem.peakCommitedMemory);
+		// m_peakTotalMemory[myDataIndex] = static_cast<float>(mem.peakTotalMemory);
 
 		skipFrame = 0;
 		myDataIndex++;
 	}
 
 	sum = std::accumulate(myAverageVirtualMemoryByApp, myAverageVirtualMemoryByApp + MAX_DATA_COUNT, sum) /
-		MAX_DATA_COUNT;
+		  MAX_DATA_COUNT;
 	ImGui::Text("Total Virtual used by app: (%f)\n", sum);
 	ImGui::PlotLines("Virtual memory", &myAverageVirtualMemoryByApp[0], MAX_DATA_COUNT, myDataIndex);
 
@@ -90,31 +90,31 @@ void FrameStatistics::RenderImGUi()
 	ImGui::Text("Total CPU usage by app: (%f)\n", sum);
 	ImGui::PlotLines("CPU usage", &myAverageCPUByApp[0], MAX_DATA_COUNT, myDataIndex);
 
-	//sum = std::accumulate(m_committedMemory, m_committedMemory + MAX_DATA_COUNT, sum) / MAX_DATA_COUNT;
-	//ImGui::Text("GPU:	Total committed memory: (%f)\n", sum);
-	//ImGui::PlotLines("GPU:	Committed memory", &m_committedMemory[0], MAX_DATA_COUNT, myDataIndex);
+	// sum = std::accumulate(m_committedMemory, m_committedMemory + MAX_DATA_COUNT, sum) / MAX_DATA_COUNT;
+	// ImGui::Text("GPU:	Total committed memory: (%f)\n", sum);
+	// ImGui::PlotLines("GPU:	Committed memory", &m_committedMemory[0], MAX_DATA_COUNT, myDataIndex);
 	//
-	//sum = std::accumulate(m_totalMemory, m_totalMemory + MAX_DATA_COUNT, sum) / MAX_DATA_COUNT;
-	//ImGui::Text("GPU:	Total memory: (%f)\n", sum);
-	//ImGui::PlotLines("GPU:	Total memory", &m_totalMemory[0], MAX_DATA_COUNT, myDataIndex);
+	// sum = std::accumulate(m_totalMemory, m_totalMemory + MAX_DATA_COUNT, sum) / MAX_DATA_COUNT;
+	// ImGui::Text("GPU:	Total memory: (%f)\n", sum);
+	// ImGui::PlotLines("GPU:	Total memory", &m_totalMemory[0], MAX_DATA_COUNT, myDataIndex);
 	//
-	//sum = std::accumulate(m_totalPages, m_totalPages + MAX_DATA_COUNT, sum) / MAX_DATA_COUNT;
-	//ImGui::Text("GPU:	Total pages: (%f)\n", sum);
-	//ImGui::PlotLines("GPU:	Total pages", &m_totalPages[0], MAX_DATA_COUNT, myDataIndex);
+	// sum = std::accumulate(m_totalPages, m_totalPages + MAX_DATA_COUNT, sum) / MAX_DATA_COUNT;
+	// ImGui::Text("GPU:	Total pages: (%f)\n", sum);
+	// ImGui::PlotLines("GPU:	Total pages", &m_totalPages[0], MAX_DATA_COUNT, myDataIndex);
 	//
-	//sum = std::accumulate(m_peakCommitedMemory, m_peakCommitedMemory + MAX_DATA_COUNT, sum) / MAX_DATA_COUNT;
-	//ImGui::Text("GPU:	Peak committed memory: (%f)\n", sum);
-	//ImGui::PlotLines("GPU:	Peak committed memory", &m_peakCommitedMemory[0], MAX_DATA_COUNT, myDataIndex);
+	// sum = std::accumulate(m_peakCommitedMemory, m_peakCommitedMemory + MAX_DATA_COUNT, sum) / MAX_DATA_COUNT;
+	// ImGui::Text("GPU:	Peak committed memory: (%f)\n", sum);
+	// ImGui::PlotLines("GPU:	Peak committed memory", &m_peakCommitedMemory[0], MAX_DATA_COUNT, myDataIndex);
 	//
-	//sum = std::accumulate(m_peakTotalMemory, m_peakTotalMemory + MAX_DATA_COUNT, sum) / MAX_DATA_COUNT;
-	//ImGui::Text("GPU:	Peak total memory: (%f)\n", sum);
-	//ImGui::PlotLines("GPU:	Peak total memory", &m_peakTotalMemory[0], MAX_DATA_COUNT, myDataIndex);
+	// sum = std::accumulate(m_peakTotalMemory, m_peakTotalMemory + MAX_DATA_COUNT, sum) / MAX_DATA_COUNT;
+	// ImGui::Text("GPU:	Peak total memory: (%f)\n", sum);
+	// ImGui::PlotLines("GPU:	Peak total memory", &m_peakTotalMemory[0], MAX_DATA_COUNT, myDataIndex);
 	//
-	//sum = std::accumulate(m_peakTotalPages, m_peakTotalPages + MAX_DATA_COUNT, sum) / MAX_DATA_COUNT;
-	//ImGui::Text("GPU:	Peak total pages: (%f)\n", sum);
-	//ImGui::PlotLines("GPU:	Peak total pages", &m_peakTotalPages[0], MAX_DATA_COUNT, myDataIndex);
+	// sum = std::accumulate(m_peakTotalPages, m_peakTotalPages + MAX_DATA_COUNT, sum) / MAX_DATA_COUNT;
+	// ImGui::Text("GPU:	Peak total pages: (%f)\n", sum);
+	// ImGui::PlotLines("GPU:	Peak total pages", &m_peakTotalPages[0], MAX_DATA_COUNT, myDataIndex);
 
-#endif //  _WIN32 
+#endif //  _WIN32
 }
 
 void FrameStatistics::APP_VirtualPhysicalMemory()
@@ -166,16 +166,16 @@ void FrameStatistics::APP_VirtualPhysicalMemory()
 		return;
 	}
 
-	myAverageVirtualMemoryByApp[myDataIndex] = counterValue.longValue / Math::Mega; // megabyte?		
+	myAverageVirtualMemoryByApp[myDataIndex] = counterValue.longValue / Math::Mega; // megabyte?
 	PdhRemoveCounter(counter);
 	PdhCloseQuery(query);
 }
 
 double App_CPU_Usage()
 {
-	FILETIME       ftime, fsys, fuser;
+	FILETIME ftime, fsys, fuser;
 	ULARGE_INTEGER now, sys, user;
-	double         percent;
+	double percent;
 
 	GetSystemTimeAsFileTime(&ftime);
 	memcpy(&now, &ftime, sizeof(FILETIME));
@@ -183,8 +183,8 @@ double App_CPU_Usage()
 	GetProcessTimes(self, &ftime, &ftime, &fsys, &fuser);
 	memcpy(&sys, &fsys, sizeof(FILETIME));
 	memcpy(&user, &fuser, sizeof(FILETIME));
-	percent = (static_cast<double>(sys.QuadPart) - static_cast<double>(lastSysCPU.QuadPart)) + (user.QuadPart -
-		lastUserCPU.QuadPart);
+	percent = (static_cast<double>(sys.QuadPart) - static_cast<double>(lastSysCPU.QuadPart)) +
+			  (user.QuadPart - lastUserCPU.QuadPart);
 	percent /= (now.QuadPart - lastCPU.QuadPart);
 	percent /= numProcessors;
 	lastCPU = now;

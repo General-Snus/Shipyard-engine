@@ -20,7 +20,11 @@ public:
 	void OnColliderExit(const SY::UUID aGameObjectID) override;
 
 
-	static void Serialize(StreamWriter& writer, UserComponent& d) { writer; d; };
+	static void Serialize(TextSerializer& writer, UserComponent& d)
+	{
+		writer;
+		d;
+	};
 };
 
 REFL_AUTO(type(UserComponent))

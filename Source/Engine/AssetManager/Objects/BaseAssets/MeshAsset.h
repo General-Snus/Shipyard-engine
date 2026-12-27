@@ -1,6 +1,6 @@
 #pragma once
 #include "BaseAsset.h"
-#include "Tools/Utilities/LinearAlgebra/AABB3D.hpp" 
+#include "Tools/Utilities/LinearAlgebra/AABB3D.hpp"
 #include "DirectX/DX12/Graphics/Resources/IndexBuffer.h"
 #include "DirectX/DX12/Graphics/Resources/VertexBuffer.h"
 
@@ -23,7 +23,7 @@ class Mesh : public Reflectable<Mesh>, public AssetBase
 public:
 	reflectable(Mesh)
 
-	friend class MeshRenderer;
+		friend class MeshRenderer;
 	friend class InstanceRenderer;
 	Mesh() = default;
 	Mesh(const std::filesystem::path& aFilePath);

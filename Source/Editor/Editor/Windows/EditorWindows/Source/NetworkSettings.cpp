@@ -9,7 +9,6 @@
 #include <format>
 
 
-
 void NetworkSettings::RenderImGUi()
 {
 	ImGui::Markdown(R"(
@@ -17,13 +16,14 @@ void NetworkSettings::RenderImGUi()
 Here you can adjust network settings to your liking or something.
 )");
 	static SessionConfiguration cfg;
-	static int ip[4] = { 127,0,0,1 };
+	static int ip[4] = {127, 0, 0, 1};
 	static int port = 27015;
 	static int selectedSetting = 0;
 
-	//constexpr auto selection = magic_enum::enum_names<SessionConfiguration::GameMode>();
+	// constexpr auto selection = magic_enum::enum_names<SessionConfiguration::GameMode>();
 	static int selected_gameMode = 1;
-	ImGui::ComboAutoSelect<SessionConfiguration::GameMode>("Game mode", selected_gameMode, ImGuiComboFlags_HeightSmall); // Infinite love to this, 
+	ImGui::ComboAutoSelect<SessionConfiguration::GameMode>("Game mode", selected_gameMode,
+														   ImGuiComboFlags_HeightSmall); // Infinite love to this,
 	cfg.gameMode = static_cast<SessionConfiguration::GameMode>(selected_gameMode);
 
 	static int selected_hostMode = 1;
@@ -31,25 +31,24 @@ Here you can adjust network settings to your liking or something.
 	cfg.hostType = static_cast<SessionConfiguration::HostType>(selected_gameMode);
 
 
-	//ImGui::ComboAutoSelect("Connection type",&selectedSetting,"Start as server\0Start as client\0");
+	// ImGui::ComboAutoSelect("Connection type",&selectedSetting,"Start as server\0Start as client\0");
 	ImGui::Separator();
-	//Server info
+	// Server info
 
-	switch ((SessionConfiguration::GameMode)selected_gameMode)
+	switch ((SessionConfiguration::GameMode) selected_gameMode)
 	{
 	case SessionConfiguration::GameMode::Single:
 		break;
 	case SessionConfiguration::GameMode::Shared:
 	case SessionConfiguration::GameMode::Server:
-	case SessionConfiguration::GameMode::Host:
-	{
-
-		int local[4] = { 127,0,0,1 };
+	case SessionConfiguration::GameMode::Host: {
+		int local[4] = {127, 0, 0, 1};
 		ImGui::InputInt4("Ip address", local, ImGuiInputTextFlags_ReadOnly);
 
 		ImGui::InputInt("Port", &port);
 		port = std::clamp(port, 0, 65535);
-		cfg.address = NetAddress(std::format("{}.{}.{}.{}", local[0], local[1], local[2], local[3]), (unsigned short)port);
+		cfg.address =
+			NetAddress(std::format("{}.{}.{}.{}", local[0], local[1], local[2], local[3]), (unsigned short) port);
 	}
 	break;
 
@@ -65,7 +64,7 @@ Here you can adjust network settings to your liking or something.
 		ImGui::InputInt("Port", &port);
 		port = std::clamp(port, 0, 65535);
 
-		cfg.address = NetAddress(std::format("{}.{}.{}.{}", ip[0], ip[1], ip[2], ip[3]), (unsigned short)port);
+		cfg.address = NetAddress(std::format("{}.{}.{}.{}", ip[0], ip[1], ip[2], ip[3]), (unsigned short) port);
 
 		break;
 	}
@@ -89,7 +88,7 @@ Here you can adjust network settings to your liking or something.
 
 	ImGui::ToggleButton("AOITOggle", &showAOI, "Show area of interest");
 
-	///Average out the down&Uplink
+	/// Average out the down&Uplink
 	if (Runner.IsServer)
 	{
 		downlink.Add(Runner.downlinkRate());
@@ -104,13 +103,14 @@ Here you can adjust network settings to your liking or something.
 				continue;
 			}
 
-			//WARNING ERRORNOUS CODE, only works if only 1 client is connected. IDGAF
+			// WARNING ERRORNOUS CODE, only works if only 1 client is connected. IDGAF
 			downlink.Add(Runner.downlinkRate(i));
 			uplink.Add(Runner.uplinkRate(i));
 
-			auto timeSince = std::chrono::duration_cast<std::chrono::seconds>((std::chrono::high_resolution_clock::now() - client.lastRecievedMessageTime));
+			auto timeSince = std::chrono::duration_cast<std::chrono::seconds>(
+				(std::chrono::high_resolution_clock::now() - client.lastRecievedMessageTime));
 			ImGui::Text(std::format(
-				R"(
+							R"(
 			Client[{}]:
 				Nickname: {} 
 				UUID: {} 
@@ -121,18 +121,12 @@ Here you can adjust network settings to your liking or something.
 				Downlink: {}
 				Uplink: {}
 				Loss: {}
-			)"
-				, i,
-				client.nickname,
-				client.id.id.String(),
-				client.remoteConnection.Address().IPStr().c_str(),
-				client.remoteConnection.Address().port,
-				client.rtt(),
-				client.hasConnectedOverUDP,
-				downlink.Average(),
-				uplink.Average(),
-				(uplink.Average() / client.dataSent.Average())
-			).c_str());
+			)",
+							i, client.nickname, client.id.id.String(),
+							client.remoteConnection.Address().IPStr().c_str(), client.remoteConnection.Address().port,
+							client.rtt(), client.hasConnectedOverUDP, downlink.Average(), uplink.Average(),
+							(uplink.Average() / client.dataSent.Average()))
+							.c_str());
 
 			DrawPingPlot(client.rtt());
 
@@ -149,7 +143,7 @@ Here you can adjust network settings to your liking or something.
 		uplink.Add(Runner.uplinkRate());
 
 		ImGui::Text(std::format(
-			R"(
+						R"(
 			My Status:
 				Nickname: {} 
 				UUID: {} 
@@ -162,18 +156,13 @@ Here you can adjust network settings to your liking or something.
 				Uplink: {}
 				Loss: {}
 			)",
-			Runner.runnerName,
-			Runner.runnerID.id.String(),
-			Runner.connection.Address().IPStr(),
-			Runner.connection.Address().port,
-			Runner.serverUdpConnection.port,
-			Runner.heartBeatSystem.rtt(),
-			Runner.udpConnectionInitialized,
-			downlink.Average(),
-			uplink.Average(),
-			uplink.Average() / Runner.heartBeatSystem.downlinkRate()
+						Runner.runnerName, Runner.runnerID.id.String(), Runner.connection.Address().IPStr(),
+						Runner.connection.Address().port, Runner.serverUdpConnection.port, Runner.heartBeatSystem.rtt(),
+						Runner.udpConnectionInitialized, downlink.Average(), uplink.Average(),
+						uplink.Average() / Runner.heartBeatSystem.downlinkRate()
 
-		).c_str());
+							)
+						.c_str());
 		DrawPingPlot(Runner.heartBeatSystem.rtt());
 
 		if (showAOI)
@@ -186,7 +175,7 @@ Here you can adjust network settings to your liking or something.
 void NetworkSettings::DrawPingPlot(float newPing)
 {
 	constexpr auto size = 1000;
-	static float rttTime[size] = { 0.0f };
+	static float rttTime[size] = {0.0f};
 	static int index = -1;
 	index++;
 	if (index >= size)

@@ -6,7 +6,7 @@ class SystemBase
 {
 public:
 	SystemBase();
-	virtual      ~SystemBase() = default;
+	virtual ~SystemBase() = default;
 	virtual void Update(float delta) = 0;
 };
 

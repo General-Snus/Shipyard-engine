@@ -44,6 +44,7 @@ find_files() {
         -not -path "*/packages/*" \
         -not -path "*/x64/*" \
         -not -path "*/ImGui/*" \
+        -not -name "TemplateHelpers.h" \
         2>/dev/null
 }
 

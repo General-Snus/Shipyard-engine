@@ -1,6 +1,6 @@
 #pragma once
 #include "Engine/AssetManager/ComponentSystem/Component.h"
-#include "Engine/AssetManager/Enums.h" 
+#include "Engine/AssetManager/Enums.h"
 #include "Tools/Utilities/LinearAlgebra/AABB3D.hpp"
 #include <Tools/Utilities/Error.hpp>
 
@@ -16,10 +16,10 @@ class MeshRenderer : public Reflectable<MeshRenderer>, public Component, Seriali
 {
 public:
 	reflectable(MeshRenderer);
-	MeshRenderer() = delete;                                             // Create a generic cube
+	MeshRenderer() = delete;											 // Create a generic cube
 	MeshRenderer(const SY::UUID anOwnerId, GameObjectManager* aManager); // Create a generic cube
 	MeshRenderer(const SY::UUID anOwnerId, GameObjectManager* aManager, const std::filesystem::path& aFilePath,
-				  bool useExact = false);
+				 bool useExact = false);
 	~MeshRenderer() override = default;
 
 	// Mesh
@@ -43,11 +43,13 @@ public:
 	bool IsDefaultMesh() const;
 	bool isInstanced = false;
 
-	static void Serialize(StreamWriter& writer, MeshRenderer& data)
+	static void Serialize(TextSerializer& writer, MeshRenderer& data)
 	{
-		writer.Write()
-			throw NotImplemented();
+		writer;
+		data;
+		throw NotImplemented();
 	}
+
 protected:
 	std::shared_ptr<Mesh> m_Mesh;
 	// Meshes can have defaulted materials but the meshrenderer has the capacity to override them.

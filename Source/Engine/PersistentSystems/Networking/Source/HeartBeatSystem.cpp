@@ -6,7 +6,7 @@
 #include "Tools\Utilities\Color.h"
 #include "Engine\GraphicsEngine\Renderer.h"
 
-bool HeartBeatSystem::RecieveMessage(NetworkRunner& runner, const  RecievedMessage& msg)
+bool HeartBeatSystem::RecieveMessage(NetworkRunner& runner, const RecievedMessage& msg)
 {
 	if (msg.message.myType != eNetMessageType::HearthBeat)
 	{
@@ -44,7 +44,8 @@ bool HeartBeatSystem::RecieveMessage(NetworkRunner& runner, const  RecievedMessa
 			remote->remoteAssignedColor = Color::RandomHue();
 		}
 
-		GetRenderer().debugDrawer.AddDebugSphere(data.aoi.area.Center, data.aoi.area.Radius, remote->remoteAssignedColor.value(), .01f);
+		GetRenderer().debugDrawer.AddDebugSphere(data.aoi.area.Center, data.aoi.area.Radius,
+												 remote->remoteAssignedColor.value(), .01f);
 
 		HeartBeatMessage sendMessage;
 		data.serverTime = now;
@@ -59,11 +60,12 @@ bool HeartBeatSystem::RecieveMessage(NetworkRunner& runner, const  RecievedMessa
 		const auto clientToServerTripTime = (data.serverTime - data.timeSentByClient);
 		const auto tripTime = serverToClientTripTime + clientToServerTripTime;
 
-		float msRoundTrip = (float)std::chrono::duration_cast<std::chrono::microseconds>(tripTime).count() / 1000.f;
+		float msRoundTrip = (float) std::chrono::duration_cast<std::chrono::microseconds>(tripTime).count() / 1000.f;
 		roundTripBuffer.Add(msRoundTrip);
 		lastRecievedHearthBeatMessage = now;
 
-		GetRenderer().debugDrawer.AddDebugSphere(data.aoi.area.Center, data.aoi.area.Radius, ColorManagerInstance.GetColor("Red"), .01f);
+		GetRenderer().debugDrawer.AddDebugSphere(data.aoi.area.Center, data.aoi.area.Radius,
+												 ColorManagerInstance.GetColor("Red"), .01f);
 	}
 
 	return true;
@@ -75,7 +77,8 @@ void HeartBeatSystem::UpdateClient(NetworkRunner& runner) const
 	const auto now = std::chrono::high_resolution_clock::now();
 	HeartBeatMessage message;
 	HeartBeatData data;
-	data.bytePerSeconds = runner.cachedSentDataPerFrame * TimerInstance.getDeltaTime();//Client sets it to sent, server set it to sent to client
+	data.bytePerSeconds = runner.cachedSentDataPerFrame *
+						  TimerInstance.getDeltaTime(); // Client sets it to sent, server set it to sent to client
 	data.lastRoundTripTime = rtt();
 	data.timeSentByClient = now;
 	data.serverTime = {};
@@ -94,13 +97,14 @@ void HeartBeatSystem::Update(NetworkRunner& runner)
 	}
 	else
 	{
-		//Do throw away client here if respond time is to long
+		// Do throw away client here if respond time is to long
 	}
 }
 
-float  HeartBeatSystem::rtt() const
+float HeartBeatSystem::rtt() const
 {
-	return  float(roundTripBuffer.Sum()) / roundTripBuffer.Count();;
+	return float(roundTripBuffer.Sum()) / roundTripBuffer.Count();
+	;
 }
 
 float HeartBeatSystem::downlinkRate() const

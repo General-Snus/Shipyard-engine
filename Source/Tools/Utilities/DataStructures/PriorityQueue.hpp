@@ -29,12 +29,12 @@ class PriorityQueue : public Heap<PriorityQueueElement<T, P>>
 {
 public:
 	using Heap<PriorityQueueElement<T, P>>::Heap;
-	//Lägger till elementet i heapen
-	void Enqueue(const T& value, P priority); //lägger till elementet i heapen
-	//Returnerar det största elementet i heapen
+	// Lägger till elementet i heapen
+	void Enqueue(const T& value, P priority); // lägger till elementet i heapen
+	// Returnerar det största elementet i heapen
 	const PriorityQueueElement<T, P>& GetTop() const;
-	//Tar bort det största elementet ur heapen och returnerar det
-	T    Dequeue();
+	// Tar bort det största elementet ur heapen och returnerar det
+	T Dequeue();
 	bool Contains(const T& value);
 	void ChangePriority(const T& value, P newPriority);
 };

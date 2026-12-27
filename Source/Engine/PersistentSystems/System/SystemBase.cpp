@@ -4,5 +4,5 @@
 
 SystemBase::SystemBase()
 {
-    SystemCollection::AddSystem(this);
+	SystemCollection::AddSystem(this);
 }

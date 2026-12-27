@@ -14,9 +14,9 @@ public:
 	// Init the line with two points, the same as the constructor above.
 	void InitWith2Points(const Vector2<T>& aPoint0, const Vector2<T>& aPoint1);
 	// Init the line with a point and a direction.
-	void InitWithPointAndDirection(const Vector2<T>& aPoint, const Vector2<T>&
-	                               aDirection);
-	// Returns whether a point is inside the line: it is inside when the point is on the line or on the side the normal is pointing away from.
+	void InitWithPointAndDirection(const Vector2<T>& aPoint, const Vector2<T>& aDirection);
+	// Returns whether a point is inside the line: it is inside when the point is on the line or on the side the normal
+	// is pointing away from.
 	bool IsInside(const Vector2<T>& aPosition) const;
 	// Returns the direction of the line.
 	const Vector2<T>& GetDirection() const;
@@ -64,7 +64,8 @@ void Line<T>::InitWithPointAndDirection(const Vector2<T>& aPoint, const Vector2<
 	Direction = aDirection;
 }
 
-// Returns whether a point is inside the line: it is inside when the point is on the line or on the side the normal is pointing away from.
+// Returns whether a point is inside the line: it is inside when the point is on the line or on the side the normal is
+// pointing away from.
 template <class T>
 bool Line<T>::IsInside(const Vector2<T>& aPosition) const
 {

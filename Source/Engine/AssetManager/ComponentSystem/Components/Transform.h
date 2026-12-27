@@ -7,15 +7,18 @@
 #include <Tools/Utilities/LinearAlgebra/Quaternions.hpp>
 #include <Tools/Utilities/LinearAlgebra/Vectors.hpp>
 
-enum eSpace {
+enum eSpace
+{
 	WORLD,
 	LOCAL
 };
 
 
 // LEFTHANDED X RIGHT Y UP Z FORWARD AS GOD INTENDED
-class Transform : public Reflectable<Transform>, public Component, SerializableTag {
+class Transform : public Reflectable<Transform>, public Component, SerializableTag
+{
 	friend class ReplicationLayer;
+
 public:
 	reflectable(Transform);
 	Transform() = delete;
@@ -32,7 +35,7 @@ public:
 	// not dirty checked
 	const Matrix& GetRawTransform() const;
 	const Quaternionf& GetQuatF() const;
-	void               SetQuatF(const Quaternionf&);
+	void SetQuatF(const Quaternionf&);
 
 	// TODO
 	// SET A UNIVERSAL METER
@@ -44,31 +47,31 @@ public:
 	void Move(Vector3f translation);
 	void Move(float X, float Y, float Z);
 
-	void      SetPosition(Vector2f position);
-	void      SetPosition(Vector3f position);
-	void      SetPosition(float X, float Y, float Z);
-	Vector3f  GetPosition(eSpace space = LOCAL) const;
+	void SetPosition(Vector2f position);
+	void SetPosition(Vector3f position);
+	void SetPosition(float X, float Y, float Z);
+	Vector3f GetPosition(eSpace space = LOCAL) const;
 	Vector3f& localPosition();
 
-	void      Rotate(float X, float Y = 0.0f, float Z = 0.0f, eSpace space = LOCAL);
-	void      Rotate(Vector2f angularRotation, eSpace space = LOCAL);
-	void      Rotate(Vector3f angularRotation, eSpace space = LOCAL);
-	void      SetRotation(float X, float Y, float Z);
-	void      SetRotation(Vector2f angularRotation);
-	void      SetRotation(Vector3f angularRotation);
+	void Rotate(float X, float Y = 0.0f, float Z = 0.0f, eSpace space = LOCAL);
+	void Rotate(Vector2f angularRotation, eSpace space = LOCAL);
+	void Rotate(Vector3f angularRotation, eSpace space = LOCAL);
+	void SetRotation(float X, float Y, float Z);
+	void SetRotation(Vector2f angularRotation);
+	void SetRotation(Vector3f angularRotation);
 	//"You will eventually regret any use of Euler angles."
-	// John Carmack 
-	Vector3f  euler() const;
-	void      LookAt(Vector3f target, Vector3f Up = Math::GlobalUp);
+	// John Carmack
+	Vector3f euler() const;
+	void LookAt(Vector3f target, Vector3f Up = Math::GlobalUp);
 
 	// Not mathematicly sound
 	Vector3f VectorToEulerAngles(Vector3f input) const;
 
 	void SetScale(float X, float Y, float Z);
 
-	void     SetScale(float scale);
-	void     SetScale(Vector2f scale);
-	void     SetScale(Vector3f scale);
+	void SetScale(float scale);
+	void SetScale(Vector2f scale);
+	void SetScale(Vector3f scale);
 	void Scale(Vector3f scale);
 	Vector3f GetScale() const;
 
@@ -84,20 +87,20 @@ public:
 	// TODO All this crapp
 
 	std::string GetParentName() const;
-	bool        SetParent(Transform& parent);
-	bool        SetParent(Transform& parent, bool worldPositionStays);
+	bool SetParent(Transform& parent);
+	bool SetParent(Transform& parent, bool worldPositionStays);
 	Transform& Root();
-	bool        HasParent() const;
+	bool HasParent() const;
 	Transform& GetParent() const;
-	bool        Find(const std::string& nameOfChild, Transform& transform) const;
-	bool        FindRecursive(const std::string& nameOfChild, Transform& transform) const;
+	bool Find(const std::string& nameOfChild, Transform& transform) const;
+	bool FindRecursive(const std::string& nameOfChild, Transform& transform) const;
 	Transform& GetChild(int index) const;
 
 	bool HasChild(SY::UUID id) const;
 	bool HasChild(const GameObject& id) const;
 
-	bool                                           HasChildren() const;
-	unsigned int                                   GetChildCount() const;
+	bool HasChildren() const;
+	unsigned int GetChildCount() const;
 	std::vector<std::reference_wrapper<Transform>> GetAllChildren();
 	std::vector<std::reference_wrapper<Transform>> GetAllDirectChildren() const;
 
@@ -118,27 +121,26 @@ public:
 	// Detach from parent
 	void Detach();
 
-	static void Serialize(StreamWriter& writer, Transform& data);
+	static void Serialize(TextSerializer& writer, Transform& data);
 
 private:
-	GameObject              m_Parent;
+	GameObject m_Parent;
 	std::vector<GameObject> m_Children;
-	bool                    IsRecentlyUpdated = false;
+	bool IsRecentlyUpdated = false;
 	bool IsDirty = true;
 
-	void           SetDirty(bool arg = true);
-	bool           IsDebugGizmoEnabled = false;
-	void           MakeClean();
-	void           MakeSaneRotation();
+	void SetDirty(bool arg = true);
+	bool IsDebugGizmoEnabled = false;
+	void MakeClean();
+	void MakeSaneRotation();
 	Vector3<float> myPosition{};
 	Vector3<float> myInspectorRotation{};
-	Quaternionf    myQuaternion{};
+	Quaternionf myQuaternion{};
 	Vector3<float> myScale = Vector3f(1, 1, 1);
 
-	Matrix4x4<float>             localMatrix{};
-	Matrix4x4<float>             worldMatrix{};
+	Matrix4x4<float> localMatrix{};
+	Matrix4x4<float> worldMatrix{};
 	DebugDrawer::PrimitiveHandle primitive{};
 };
 
 REFL_AUTO(type(Transform, bases<Component>))
-

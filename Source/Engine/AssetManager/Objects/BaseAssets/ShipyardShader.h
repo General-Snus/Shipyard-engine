@@ -4,7 +4,8 @@
 
 #include <dxcapi.h>
 class TextureHolder;
-class ShipyardShader : public Reflectable<ShipyardShader>, public AssetBase {
+class ShipyardShader : public Reflectable<ShipyardShader>, public AssetBase
+{
 public:
 	reflectable(ShipyardShader);
 	ShipyardShader(const std::filesystem::path& aFilePath);
@@ -17,9 +18,10 @@ public:
 	bool InspectorView() override;
 	std::shared_ptr<TextureHolder> GetEditorIcon() override;
 
-	//static HRESULT CompileShader(const std::filesystem::path& path,LPCWSTR entryPoint,LPCWSTR profile,IDxcBlob** blob);
-	static HRESULT CompileShader(const char* shader, const wchar_t* entryPoint, const wchar_t* target,
-		IDxcBlob** blob);
+	// static HRESULT CompileShader(const std::filesystem::path& path,LPCWSTR entryPoint,LPCWSTR profile,IDxcBlob**
+	// blob);
+	static HRESULT CompileShader(const char* shader, const wchar_t* entryPoint, const wchar_t* target, IDxcBlob** blob);
+
 private:
 	std::filesystem::path m_ShaderName;
 	Ref<IDxcBlob> m_Blob;

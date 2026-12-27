@@ -4,8 +4,7 @@
 
 namespace paths
 {
-	// Returns the path to the executable .exe
-	std::filesystem::path GetExecutablePath();
-	std::filesystem::path GetMainAssetDir();
-}
-
+// Returns the path to the executable .exe
+std::filesystem::path GetExecutablePath();
+std::filesystem::path GetMainAssetDir();
+} // namespace paths

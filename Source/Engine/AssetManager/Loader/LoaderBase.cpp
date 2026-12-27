@@ -1,6 +1,6 @@
 #include "AssetManager.pch.h"
 
-#include "LoaderBase.h" 
+#include "LoaderBase.h"
 #include <Tools/Utilities/Game/Timer.h>
 #include "Objects\BaseAssets\MeshAsset.h"
 #include "Objects\BaseAssets\MaterialAsset.h"

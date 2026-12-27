@@ -1,11 +1,11 @@
 #include "ShipyardEngine.pch.h"
 
-#include "GameLauncher.h"	
+#include "GameLauncher.h"
 
 #include "Editor/Editor/Windows/EditorWindows/Viewport.h"
-#include "Engine/PersistentSystems/Physics/Raycast.h" 
-#include "NetworkingGame/BallBouncerGame.h" 
-#include "Tools/Utilities/Math.hpp" 
+#include "Engine/PersistentSystems/Physics/Raycast.h"
+#include "NetworkingGame/BallBouncerGame.h"
+#include "Tools/Utilities/Math.hpp"
 #include <UserComponent.h>
 
 #include "Engine/AssetManager/ComponentSystem/Components/Collider.h"
@@ -16,14 +16,16 @@
 #include "Tools/ImGui/crude_json.h"
 #include "Tools/Utilities/LinearAlgebra/Easing.h"
 
-extern "C" {
+extern "C"
+{
 	inline GAME_API GameLauncher* entrypointMain()
 	{
 		return new YourGameLauncher();
 	}
 }
 
-extern "C" {
+extern "C"
+{
 	inline GAME_API void exitPoint(HMODULE handle)
 	{
 		FreeLibraryAndExitThread(handle, 0);
@@ -65,11 +67,11 @@ void YourGameLauncher::Start()
 		Scene::activeManager().SetLastGOAsCamera();
 
 		camera.isOrtho = true;
-		camera.orthoRect = { 110,100 };
-		camera.UpdateProjection(); //yeezz
+		camera.orthoRect = {110, 100};
+		camera.UpdateProjection(); // yeezz
 
-		camera.transform().SetPosition({ 0,10,0 });
-		camera.transform().SetRotation({ 90,0,0 });
+		camera.transform().SetPosition({0, 10, 0});
+		camera.transform().SetRotation({90, 0, 0});
 	}
 
 	this->arena = BallEradicationGame::MakeArena(Vector3f::zero(), rect);
@@ -83,13 +85,11 @@ void YourGameLauncher::Start()
 	}
 	else
 	{
-		Runner.layer.CallbackOnPlayerCreated([&](NetworkedId id)
-		{
+		Runner.layer.CallbackOnPlayerCreated([&](NetworkedId id) {
 			this->player = BallEradicationGame::MakePlayer(Vector3f::zero(), id);
 			player.GetComponent<NetworkObject>().RegisterAsPlayer();
 		});
 	}
-
 }
 
 
@@ -97,7 +97,7 @@ void YourGameLauncher::Update(float delta)
 {
 	OPTICK_EVENT();
 	UNREFERENCED_PARAMETER(delta);
-	//This checks that you are the server or that you are in a context that allows it
+	// This checks that you are the server or that you are in a context that allows it
 	if (!Runner.HasStateAuthority)
 	{
 		return;
@@ -107,17 +107,18 @@ void YourGameLauncher::Update(float delta)
 	const auto& controller = arena.GetComponent<BallGameController>();
 	for (auto& ball : manager.GetAllComponents<BallTag>())
 	{
-		//Check collisions 
+		// Check collisions
 		const auto& sphere1 = ball.GetComponent<Collider>().GetColliderAssetOfType<ColliderAssetSphere>()->sphere();
 		for (const auto& ClientPlayers : Runner.AllPlayers())
 		{
-			const auto& sphere2 = ClientPlayers.GetComponent<Collider>().GetColliderAssetOfType<ColliderAssetSphere>()->sphere();
-			if ((ball.transform().GetPosition() - ClientPlayers.transform().GetPosition()).Length() < sphere1.GetRadius() + sphere2.GetRadius())
+			const auto& sphere2 =
+				ClientPlayers.GetComponent<Collider>().GetColliderAssetOfType<ColliderAssetSphere>()->sphere();
+			if ((ball.transform().GetPosition() - ClientPlayers.transform().GetPosition()).Length() <
+				sphere1.GetRadius() + sphere2.GetRadius())
 			{
 				manager.DeleteGameObject(ball.gameObject());
 				break;
 			}
-
 		}
 
 		for (const auto& otherBall : manager.GetAllComponents<BallTag>())
@@ -127,8 +128,10 @@ void YourGameLauncher::Update(float delta)
 				continue;
 			}
 
-			const auto& sphere2 = otherBall.GetComponent<Collider>().GetColliderAssetOfType<ColliderAssetSphere>()->sphere();
-			if ((ball.transform().GetPosition() - otherBall.transform().GetPosition()).Length() < sphere1.GetRadius() + sphere2.GetRadius())
+			const auto& sphere2 =
+				otherBall.GetComponent<Collider>().GetColliderAssetOfType<ColliderAssetSphere>()->sphere();
+			if ((ball.transform().GetPosition() - otherBall.transform().GetPosition()).Length() <
+				sphere1.GetRadius() + sphere2.GetRadius())
 			{
 				manager.DeleteGameObject(otherBall.gameObject());
 				manager.DeleteGameObject(ball.gameObject());
@@ -181,8 +184,8 @@ void YourGameLauncher::SyncServices(ServiceLocator& serviceLocator)
 };
 
 extern "C" BOOL WINAPI DllMain(const HINSTANCE instance, // handle to DLL module
-	const DWORD     reason,   // reason for calling function
-	const LPVOID    reserved) // reserved
+							   const DWORD reason,		 // reason for calling function
+							   const LPVOID reserved)	 // reserved
 {
 	instance;
 	reserved;

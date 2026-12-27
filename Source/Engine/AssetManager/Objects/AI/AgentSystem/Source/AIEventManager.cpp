@@ -4,10 +4,10 @@
 #include "Engine/AssetManager/Objects/AI/AgentSystem/Controllers/Controller.h"
 
 AIEventManager::AIEventManager()
-{ 
+{
 }
 
-void AIEventManager::RegisterListener(const eAIEvent aEventType,Controller* aController)
+void AIEventManager::RegisterListener(const eAIEvent aEventType, Controller* aController)
 {
 	eventListener[aEventType].push_back(aController);
 }
@@ -46,7 +46,7 @@ bool AIEventManager::CheckForHackingEvent()
 
 void AIEventManager::DispatchEvent(const AIEvent& aEvent)
 {
-	for(const auto& i : this->eventListener[aEvent.type])
+	for (const auto& i : this->eventListener[aEvent.type])
 	{
 		i->Recieve(aEvent);
 	}

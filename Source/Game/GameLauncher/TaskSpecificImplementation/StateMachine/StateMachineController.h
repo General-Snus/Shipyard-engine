@@ -1,4 +1,4 @@
-#pragma once 
+#pragma once
 #include <Engine/AssetManager/Objects/AI/AgentSystem/Controllers/Controller.h>
 #include <Engine/AssetManager/Objects/AI/AgentSystem/StateMachine/StateMachineBase.h>
 
@@ -10,13 +10,13 @@ public:
 	explicit StateMachineController();
 	bool Update(GameObject input) override;
 	bool ComponentRequirement(GameObject input) override;
+
 private:
 	StateMachineBase myMachine;
+
 private:
-	//Decicion functions 
+	// Decicion functions
 };
-
-
 
 
 REFL_AUTO(type(StateMachineController))

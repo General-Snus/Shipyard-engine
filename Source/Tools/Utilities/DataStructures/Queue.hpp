@@ -6,33 +6,38 @@
 template <class T>
 class Queue
 {
-public: 
+public:
 	Queue();
-	~Queue(); 
-	int GetSize() const; 
-	const T& GetFront() const; 
-	T& GetFront(); 
+	~Queue();
+	int GetSize() const;
+	const T& GetFront() const;
+	T& GetFront();
 	void Enqueue(const T& aValue);
-	void EnqueueUnique(const T& aValue); 
+	void EnqueueUnique(const T& aValue);
 	T Dequeue();
 
 
-	class Iterator {
+	class Iterator
+	{
 	public:
-		Iterator(T* ptr,int index,int size,int allocated)
-			: ptr(ptr),index(index),size(size),allocated(allocated) {}
+		Iterator(T* ptr, int index, int size, int allocated) : ptr(ptr), index(index), size(size), allocated(allocated)
+		{
+		}
 
-		Iterator& operator++() {
+		Iterator& operator++()
+		{
 			index = (index + 1) % allocated;
 			--size;
 			return *this;
 		}
 
-		bool operator!=(const Iterator& other) const {
+		bool operator!=(const Iterator& other) const
+		{
 			return size != other.size;
 		}
 
-		T& operator*() const {
+		T& operator*() const
+		{
 			return ptr[index];
 		}
 
@@ -43,21 +48,23 @@ public:
 		int allocated;
 	};
 
-	Iterator begin() const {
-		return Iterator(myContainer,myFront,mySize,myAllocated);
+	Iterator begin() const
+	{
+		return Iterator(myContainer, myFront, mySize, myAllocated);
 	}
 
-	Iterator end() const {
-		return Iterator(myContainer,(myFront + mySize) % myAllocated,0,myAllocated);
+	Iterator end() const
+	{
+		return Iterator(myContainer, (myFront + mySize) % myAllocated, 0, myAllocated);
 	}
 
 
 private:
-	T*  myContainer;
+	T* myContainer;
 	int myFront;
 
-	int        mySize;
-	int        myAllocated;
+	int mySize;
+	int myAllocated;
 	std::mutex dequeMutex;
 };
 
@@ -117,7 +124,7 @@ void Queue<T>::Enqueue(const T& aValue)
 		std::scoped_lock deQueueLock(dequeMutex);
 
 		T* newArray = new T[myAllocated * 2];
-		//std::copy(ptrmyFront,ptrBack +1,newArray); 
+		// std::copy(ptrmyFront,ptrBack +1,newArray);
 		for (int i = 0; i < mySize; i++)
 		{
 			newArray[i] = myContainer[myFront++ % myAllocated];

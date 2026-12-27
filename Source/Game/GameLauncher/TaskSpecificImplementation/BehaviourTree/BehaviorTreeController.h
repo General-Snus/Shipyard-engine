@@ -4,15 +4,16 @@
 
 class BehaviorTreeController : public Controller
 {
-  public:
-    MYLIB_REFLECTABLE()
-    explicit BehaviorTreeController(BrainTree::BehaviorTree tree);
-    bool Update(GameObject input) override;
+public:
+	MYLIB_REFLECTABLE()
+	explicit BehaviorTreeController(BrainTree::BehaviorTree tree);
+	bool Update(GameObject input) override;
 
-    bool ComponentRequirement(GameObject input) override;
-    bool InspectorView() override;
-  private:
-    BrainTree::BehaviorTree m_Tree;
+	bool ComponentRequirement(GameObject input) override;
+	bool InspectorView() override;
+
+private:
+	BrainTree::BehaviorTree m_Tree;
 };
 
 REFL_AUTO(type(BehaviorTreeController))

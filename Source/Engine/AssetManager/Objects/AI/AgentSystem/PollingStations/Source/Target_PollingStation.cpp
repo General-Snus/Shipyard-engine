@@ -46,8 +46,8 @@ std::vector<MultipleTargets_PollingStation::DataTuple> MultipleTargets_PollingSt
 	return returnVector;
 }
 
-std::vector<MultipleTargets_PollingStation::DataTuple> MultipleTargets_PollingStation::GetTargetPosition(
-	GameObject filter)
+std::vector<MultipleTargets_PollingStation::DataTuple>
+MultipleTargets_PollingStation::GetTargetPosition(GameObject filter)
 {
 	OPTICK_EVENT();
 	std::vector<DataTuple> returnVector;
@@ -217,7 +217,7 @@ Vector3f MultipleTargets_PollingStation::GetAverageVelocity()
 		totalVelocity += g.GetComponent<cPhysics_Kinematic>().ph_velocity;
 	}
 
-	totalVelocity /= (float)targets.size();
+	totalVelocity /= (float) targets.size();
 	return totalVelocity;
 }
 
@@ -238,12 +238,12 @@ Vector3f MultipleTargets_PollingStation::GetAverageVelocityWithinCircle(Vector3f
 		}
 	}
 
-	totalVelocity /= (float)targets.size();
+	totalVelocity /= (float) targets.size();
 	return totalVelocity;
 }
 
-std::vector<MultipleTargets_PollingStation::DataTuple> MultipleTargets_PollingStation::GetTargetsWithinCircle(
-	Vector3f position, float radius)
+std::vector<MultipleTargets_PollingStation::DataTuple>
+MultipleTargets_PollingStation::GetTargetsWithinCircle(Vector3f position, float radius)
 {
 	OPTICK_EVENT();
 	std::vector<DataTuple> returnVector;
@@ -266,7 +266,7 @@ Vector3f MultipleTargets_PollingStation::GetCoMWithinCircle(Vector3f position, f
 {
 	OPTICK_EVENT();
 	const std::vector<DataTuple> returnVector = GetTargetsWithinCircle(position, radius);
-	EntitiesInCircle = (int)returnVector.size();
+	EntitiesInCircle = (int) returnVector.size();
 
 	if (returnVector.empty())
 	{ // Check for this senario using entitiesInCircle
@@ -280,7 +280,7 @@ Vector3f MultipleTargets_PollingStation::GetCoMWithinCircle(Vector3f position, f
 		totalPosition += tuple.positionData;
 	}
 
-	return totalPosition / (float)returnVector.size();
+	return totalPosition / (float) returnVector.size();
 }
 
 Vector3f MultipleTargets_PollingStation::GetCoM()
@@ -291,7 +291,7 @@ Vector3f MultipleTargets_PollingStation::GetCoM()
 	{
 		totalPosition += g.GetComponent<Transform>().GetPosition();
 	}
-	return totalPosition / (float)targets.size();
+	return totalPosition / (float) targets.size();
 }
 
 void MultipleTargets_PollingStation::AddToTargetList(const GameObject aTarget)

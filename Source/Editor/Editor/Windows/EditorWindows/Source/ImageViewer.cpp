@@ -5,12 +5,11 @@
 
 #include <Tools/ImGui/imgui_tex_inspect.h>
 #include <Tools/ImGui/imgui_tex_inspect_demo.h>
-ImageViewer::ImageViewer(const char* name, std::shared_ptr<Texture> aTexture) :
-	texture(aTexture), EditorWindow(name)
+ImageViewer::ImageViewer(const char* name, std::shared_ptr<Texture> aTexture) : texture(aTexture), EditorWindow(name)
 {
 }
-ImageViewer::ImageViewer(const char* name, std::shared_ptr<TextureHolder> aTexture) :
-	texture(aTexture->GetRawTexture()), EditorWindow(name)
+ImageViewer::ImageViewer(const char* name, std::shared_ptr<TextureHolder> aTexture)
+	: texture(aTexture->GetRawTexture()), EditorWindow(name)
 {
 }
 
@@ -24,12 +23,16 @@ void ImageViewer::RenderImGUi()
 	static int selectedTexture = false;
 
 	ImGuiTexInspect::InspectorFlags inspectorFlags = 0;
-	if (flipX)  inspectorFlags |= ImGuiTexInspect::InspectorFlags_FlipX;
-	if (flipY) inspectorFlags |= ImGuiTexInspect::InspectorFlags_FlipY;
-	if (showWrap) inspectorFlags |= ImGuiTexInspect::InspectorFlags_ShowWrap;
-	if (!forceNearestTexel) inspectorFlags |= ImGuiTexInspect::InspectorFlags_NoForceFilterNearest;
+	if (flipX)
+		inspectorFlags |= ImGuiTexInspect::InspectorFlags_FlipX;
+	if (flipY)
+		inspectorFlags |= ImGuiTexInspect::InspectorFlags_FlipY;
+	if (showWrap)
+		inspectorFlags |= ImGuiTexInspect::InspectorFlags_ShowWrap;
+	if (!forceNearestTexel)
+		inspectorFlags |= ImGuiTexInspect::InspectorFlags_NoForceFilterNearest;
 
-	auto v2 = ImVec2((float)texture->GetResolution().x, (float)texture->GetResolution().y);
+	auto v2 = ImVec2((float) texture->GetResolution().x, (float) texture->GetResolution().y);
 	if (ImGuiTexInspect::BeginInspectorPanel("##ColorFilters", texture.get(), v2, inspectorFlags))
 	{
 		ImGuiTexInspect::DrawAnnotations(ImGuiTexInspect::ValueText(ImGuiTexInspect::ValueText::BytesDec));

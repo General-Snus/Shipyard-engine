@@ -6,7 +6,7 @@ template <typename ComponentType>
 class ComponentChanged : public BaseCommand
 {
 public:
-	//Think imgui, i pass identifier, i will merge if previous have same identifier
+	// Think imgui, i pass identifier, i will merge if previous have same identifier
 	ComponentChanged(GameObject changedObject, std::string idenfier);
 	~ComponentChanged() = default;
 
@@ -16,9 +16,9 @@ public:
 		return false;
 	}
 
-	//The design will force the Component to change twice, first you set it then you save it
-	//And adding the command will force the Do, but editor is real time on small scale data so
-	//No performance hit
+	// The design will force the Component to change twice, first you set it then you save it
+	// And adding the command will force the Do, but editor is real time on small scale data so
+	// No performance hit
 	void Do() override
 	{
 		m_ChangedObject.GetComponent<ComponentType>() = m_NewValue;
@@ -29,24 +29,24 @@ public:
 		m_ChangedObject.GetComponent<ComponentType>() = m_PreviousValue;
 	}
 
-	//Additional thoughts,
+	// Additional thoughts,
 	/*
 	What about volitile member data? TODO THINK ABOUT IT
-	
+
 	*/
 
 
 private:
-	GameObject    m_ChangedObject;
+	GameObject m_ChangedObject;
 	ComponentType m_PreviousValue;
 	ComponentType m_NewValue;
 };
 
-//template<typename ComponentType>
-//inline ComponentChanged<ComponentType>::ComponentChanged(GameObject changedObject) : m_ChangedObject(changedObject)
+// template<typename ComponentType>
+// inline ComponentChanged<ComponentType>::ComponentChanged(GameObject changedObject) : m_ChangedObject(changedObject)
 //{
 //
-//}
+// }
 
 template <typename ComponentType>
 ComponentChanged<ComponentType>::ComponentChanged(GameObject changedObject, std::string idenfier)

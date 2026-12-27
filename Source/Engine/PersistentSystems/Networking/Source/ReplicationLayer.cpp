@@ -8,8 +8,8 @@
 #include "Engine/AssetManager/ComponentSystem/Components/Network/NetworkSync.h"
 
 #include "Engine/AssetManager/GameResourcesLoader.h"
-#include "Engine/AssetManager/ComponentSystem/Components/MeshRenderer.h" 
-#include "Engine/AssetManager/Objects/BaseAssets/MaterialAsset.h" 
+#include "Engine/AssetManager/ComponentSystem/Components/MeshRenderer.h"
+#include "Engine/AssetManager/Objects/BaseAssets/MaterialAsset.h"
 #include "Engine/AssetManager/ComponentSystem/GameObject.h"
 #include "Engine/AssetManager/ComponentSystem/GameObjectManager.h"
 #include "Engine/PersistentSystems/Scene.h"
@@ -25,7 +25,7 @@ ReplicationLayer::ReplicationLayer() : spacialFrequencyCulling(0, 0, 100.0f)
 {
 }
 
-//Here you fucker, begin here. Make sure the AOI is registed not transported
+// Here you fucker, begin here. Make sure the AOI is registed not transported
 void ReplicationLayer::fixedNetworkUpdate(NetworkRunner& runner)
 {
 	OPTICK_EVENT();
@@ -68,7 +68,6 @@ void ReplicationLayer::server_ReadIncoming(NetworkRunner& runner)
 		{
 			auto msg = std::bit_cast<InputEventMessage>(message.message);
 			auto inputEvent = msg.ReadMessage();
-
 		}
 	}
 	if (runner.messagesMap.contains(QueryObjectStatus::type))
@@ -83,8 +82,15 @@ void ReplicationLayer::server_ReadIncoming(NetworkRunner& runner)
 			auto existsOnClient = statusMessage.isSpawned;
 
 			Remote* remote = runner.IdToRemote(msg.GetId());
-			if (!remote) { LOGGER.Warn("Got a status message from a unconnected client, thats weird"); continue; }
-			if (existsOnServer == existsOnClient) { continue; }
+			if (!remote)
+			{
+				LOGGER.Warn("Got a status message from a unconnected client, thats weird");
+				continue;
+			}
+			if (existsOnServer == existsOnClient)
+			{
+				continue;
+			}
 
 			if (existsOnServer && !existsOnClient)
 			{
@@ -98,8 +104,6 @@ void ReplicationLayer::server_ReadIncoming(NetworkRunner& runner)
 				createObjectMessage.SetMessage(id);
 				runner.SendTo(remote, createObjectMessage, NetworkConnection::Protocol::TCP);
 			}
-
-
 		}
 	}
 }
@@ -110,38 +114,34 @@ void ReplicationLayer::server_fixedNetworkUpdate(NetworkRunner& runner)
 	OPTICK_EVENT();
 	for (auto& networkedTransform : Scene::activeManager().GetAllComponents<NetworkTransform>())
 	{
-		auto activeConnections = runner.remoteConnections | std::ranges::views::filter(
-			[&] (auto&& x)
-			{
+		auto activeConnections =
+			runner.remoteConnections | std::ranges::views::filter([&](auto&& x) {
 				const auto syncRate = ShouldSpacialCull(networkedTransform.myPosition, x.GetAreaOfInterest());
-				return x.isConnected
-					&& (networkedTransform.neverNotSync || syncRate != Networking::SyncRates::noUpdate);
-				//&& networkedTransform.ShouldSync(runner, syncTimes[Cast<int>(std::clamp(syncRate, Networking::SyncRates::low, Networking::SyncRates::high))]);
-			}
-		);
+				return x.isConnected &&
+					   (networkedTransform.neverNotSync || syncRate != Networking::SyncRates::noUpdate);
+				//&& networkedTransform.ShouldSync(runner, syncTimes[Cast<int>(std::clamp(syncRate,
+				//Networking::SyncRates::low, Networking::SyncRates::high))]);
+			});
 
 		auto& transform = networkedTransform.transform();
-		//std::ranges::for_each(activeConnections, [&](auto&& x)
+		// std::ranges::for_each(activeConnections, [&](auto&& x)
 		//{
 		//	auto& connectionCuller = spacialFrequencyCulling.GetDataForObject(x.GetId());
 		//	connectionCuller.id = x.GetId();
 		//	const auto syncRate = ShouldSpacialCull(networkedTransform.myPosition, x.GetAreaOfInterest());
-		//	connectionCuller.frequencyInverse = syncTimes[Cast<int>(std::clamp(syncRate, Networking::SyncRates::low, Networking::SyncRates::high))];
-		//});
-		//if(!transform.GetIsDirty()) {
+		//	connectionCuller.frequencyInverse = syncTimes[Cast<int>(std::clamp(syncRate, Networking::SyncRates::low,
+		//Networking::SyncRates::high))];
+		// });
+		// if(!transform.GetIsDirty()) {
 		//	continue;
-		//}
+		// }
 
 		networkedTransform.myPosition = transform.myPosition;
 		networkedTransform.myQuaternion = transform.myQuaternion;
 		networkedTransform.myScale = transform.myScale;
 
-		TransformSyncData data{
-			networkedTransform.GetServerID(),
-			networkedTransform.myPosition,
-			networkedTransform.myQuaternion,
-			networkedTransform.myScale
-		};
+		TransformSyncData data{networkedTransform.GetServerID(), networkedTransform.myPosition,
+							   networkedTransform.myQuaternion, networkedTransform.myScale};
 
 		TransformSyncMessage composedTransformUpdate;
 		composedTransformUpdate.SetMessage(data);
@@ -158,7 +158,7 @@ void ReplicationLayer::client_fixedNetworkUpdate(const NetworkRunner& runner) co
 	runner;
 	auto now = runner.serverTime();
 
-	//Check up to date idToObjectMap
+	// Check up to date idToObjectMap
 	for (const auto& networkedTransform : Scene::activeManager().GetAllComponents<NetworkTransform>())
 	{
 		if (!idToObjectMap.contains(networkedTransform.GetServerID()))
@@ -168,20 +168,21 @@ void ReplicationLayer::client_fixedNetworkUpdate(const NetworkRunner& runner) co
 		}
 	}
 
-	//Interpolationsystem
+	// Interpolationsystem
 	for (auto& networkedTransform : Scene::activeManager().GetAllComponents<NetworkTransform>())
 	{
 		auto& transform = networkedTransform.transform();
 
-		//networkedTransform.translationInterpolation is in unit(meter) per second
+		// networkedTransform.translationInterpolation is in unit(meter) per second
 		std::chrono::duration<float> timeDifference = now - networkedTransform.GetLastSyncTime(); // Time
 		const auto delta = timeDifference.count();
-		//networkedTransform.translationInterpolation = networkedTransform.myPosition - transform.myPosition; // Distance
+		// networkedTransform.translationInterpolation = networkedTransform.myPosition - transform.myPosition; //
+		// Distance
 
-		//Distance/Time = velocity
-		//LOGGER.LogC("Delta at fixed update", delta);
+		// Distance/Time = velocity
+		// LOGGER.LogC("Delta at fixed update", delta);
 		auto newPosition = networkedTransform.myPosition + networkedTransform.translationInterpolation * delta;
-		//auto newQuaternion = figure this fucker out sometime * secondsDifference; 
+		// auto newQuaternion = figure this fucker out sometime * secondsDifference;
 		transform.SetPosition(newPosition);
 		transform.SetQuatF(networkedTransform.myQuaternion);
 		transform.SetScale(networkedTransform.myScale);
@@ -258,7 +259,10 @@ void ReplicationLayer::client_ReadIncoming(NetworkRunner& runner)
 			auto& netTransform = idToObjectMap.at(id).GetComponent<NetworkTransform>();
 			auto previousSyncTime = netTransform.GetLastSyncTime();
 
-			if (msg.TimeSent() < previousSyncTime) { continue; }
+			if (msg.TimeSent() < previousSyncTime)
+			{
+				continue;
+			}
 			netTransform.Synced(msg.TimeSent());
 			auto newSyncTime = netTransform.GetLastSyncTime();
 
@@ -279,7 +283,7 @@ void ReplicationLayer::CallbackOnPlayerCreated(std::function<void(NetworkedId)> 
 	callbackList.push_back(f);
 }
 
-//TODO, you know what to do
+// TODO, you know what to do
 void ReplicationLayer::CreateBallGameObject(NetworkedId& id)
 {
 	GameObject ball = GameObject::Create("Ball");
@@ -301,7 +305,8 @@ void ReplicationLayer::AskServerObjectStatus(const NetworkedId& id, NetworkRunne
 	LOGGER.Warn("Received transform for not yet created object");
 
 
-	//If something is fucky we request the server to send appropriate message to set us right, ex: if missing it send a create
+	// If something is fucky we request the server to send appropriate message to set us right, ex: if missing it send a
+	// create
 	QueryObjectStatus queryMsg;
 
 	NetworkObjectStatus queryData;
@@ -315,7 +320,6 @@ void ReplicationLayer::AskServerObjectStatus(const NetworkedId& id, NetworkRunne
 
 void ReplicationLayer::ReceiveMessage(const NetMessage&)
 {
-
 }
 
 CreateObjectMessage ReplicationLayer::GetObjectSpawnMessage(const NetworkObject& object)
@@ -333,7 +337,7 @@ CreateObjectMessage ReplicationLayer::GetObjectSpawnMessage(const NetworkObject&
 	return createObjectMessage;
 }
 
-//Creates a object locally and 
+// Creates a object locally and
 bool ReplicationLayer::RegisterObject(const NetworkRunner& runner, const NetworkObject& object)
 {
 	OPTICK_EVENT();
@@ -342,21 +346,16 @@ bool ReplicationLayer::RegisterObject(const NetworkRunner& runner, const Network
 
 	if (!idToObjectMap.contains(object.GetServerID()))
 	{
-		//All registered objects have been sent to the clients 
+		// All registered objects have been sent to the clients
 		auto spawnMessage = GetObjectSpawnMessage(object);
 		runner.Broadcast(spawnMessage, NetworkConnection::Protocol::TCP);
 		idToObjectMap.emplace(object.GetServerID(), object);
 
-		auto position = new cullerPosition{
-			 object.GetServerID(),
-			  60.0f,
-			  0.0f
-		};
+		auto position = new cullerPosition{object.GetServerID(), 60.0f, 0.0f};
 
 		auto gridObject = new TreeObject<cullerPosition>(position);
-		gridObject->border = Border2D(
-			Vector2f(object.transform().GetPosition().x, object.transform().GetPosition().z),
-			Vector2f(1.0f, 1.0f));
+		gridObject->border = Border2D(Vector2f(object.transform().GetPosition().x, object.transform().GetPosition().z),
+									  Vector2f(1.0f, 1.0f));
 		gridObject->color = ColorManagerInstance.GetColor("Green");
 		spacialFrequencyCulling.AddObject(gridObject);
 		return true;
@@ -372,7 +371,7 @@ bool ReplicationLayer::UnRegisterObject(const NetworkRunner& runner, const Netwo
 
 	if (idToObjectMap.contains(object.GetServerID()))
 	{
-		//All registered objects have been sent to the clients  
+		// All registered objects have been sent to the clients
 		DestroyObjectMessage createObjectMessage;
 		createObjectMessage.SetMessage(object.GetServerID());
 		runner.Broadcast(createObjectMessage, NetworkConnection::Protocol::TCP);
@@ -413,7 +412,8 @@ void ReplicationLayer::Close()
 	idToObjectMap.clear();
 }
 
-Networking::SyncRates ReplicationLayer::ShouldSpacialCull(Vector3f positionOfObject, Networking::AreaOfInterest remoteZone) const
+Networking::SyncRates ReplicationLayer::ShouldSpacialCull(Vector3f positionOfObject,
+														  Networking::AreaOfInterest remoteZone) const
 {
 	if (remoteZone.area.IsInside(positionOfObject))
 	{
@@ -427,6 +427,4 @@ Networking::SyncRates ReplicationLayer::ShouldSpacialCull(Vector3f positionOfObj
 	{
 		return Networking::SyncRates::noUpdate;
 	}
-
-
 }

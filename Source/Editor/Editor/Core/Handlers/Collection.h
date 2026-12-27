@@ -5,12 +5,16 @@ class SelectionHandler;
 class HandlerCollection
 {
 	friend class Editor;
+
 public:
-	//Getters 
-	const std::shared_ptr<SelectionHandler> GetSelectionHandler() const { return selectionHandler; }
+	// Getters
+	const std::shared_ptr<SelectionHandler> GetSelectionHandler() const
+	{
+		return selectionHandler;
+	}
 
 private:
-	//Handlers
+	// Handlers
 	std::shared_ptr<SelectionHandler> selectionHandler;
 
 
@@ -18,11 +22,13 @@ private:
 	void Update();
 };
 
-class Handler {
+class Handler
+{
 	friend class HandlerCollection;
-protected:
-	const HandlerCollection * collectionLink;
 
-	virtual void Init() {};
+protected:
+	const HandlerCollection* collectionLink;
+
+	virtual void Init(){};
 	virtual void Update(){};
 };

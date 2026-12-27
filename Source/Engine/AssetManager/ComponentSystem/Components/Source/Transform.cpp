@@ -9,11 +9,13 @@
 
 #include "Engine\GraphicsEngine\Renderer.h"
 #include "Tools\ImGui\imgui_internal.h"
-#include "Tools\Utilities\IO\StreamWriter.h"
+#include "Tools\Utilities\IO\TextSerializer.h"
 #include <Editor/Editor/Commands/CommandBuffer.h>
 #include <Editor/Editor/Commands/VarChanged.h>
 
-Transform::Transform(const SY::UUID anOwnerId, GameObjectManager* aManager) : Component(anOwnerId, aManager) {}
+Transform::Transform(const SY::UUID anOwnerId, GameObjectManager* aManager) : Component(anOwnerId, aManager)
+{
+}
 
 void Transform::Destroy()
 {
@@ -83,7 +85,7 @@ void Transform::MakeClean()
 
 	if (HasParent())
 	{
-		//Constness matter
+		// Constness matter
 		auto& parentT = m_Parent.transform();
 		worldMatrix = localMatrix * parentT.WorldMatrix();
 	}
@@ -96,7 +98,6 @@ void Transform::MakeClean()
 	{
 		child.transform().MakeClean();
 	}
-
 }
 
 const Matrix& Transform::LocalMatrix()
@@ -110,11 +111,11 @@ const Matrix& Transform::LocalMatrix()
 	return localMatrix;
 }
 
-const Matrix& Transform::unmodified_WorldMatrix()const
+const Matrix& Transform::unmodified_WorldMatrix() const
 {
 	return worldMatrix;
 }
-const Matrix& Transform::unmodified_LocalMatrix()const
+const Matrix& Transform::unmodified_LocalMatrix() const
 {
 	return localMatrix;
 }
@@ -154,8 +155,7 @@ Vector3f Transform::GetForward(eSpace space) const
 	}
 	if (space == WORLD)
 	{
-		return Vector3f(worldMatrix(3, 1), worldMatrix(3, 2), worldMatrix(3, 3))
-			.GetNormalized();
+		return Vector3f(worldMatrix(3, 1), worldMatrix(3, 2), worldMatrix(3, 3)).GetNormalized();
 	}
 
 	return Vector3f(localMatrix(3, 1), localMatrix(3, 2), localMatrix(3, 3)).GetNormalized();
@@ -169,8 +169,7 @@ Vector3f Transform::GetRight(eSpace space) const
 	}
 	if (space == WORLD)
 	{
-		return Vector3f(worldMatrix(1, 1), worldMatrix(1, 2), worldMatrix(1, 3))
-			.GetNormalized();
+		return Vector3f(worldMatrix(1, 1), worldMatrix(1, 2), worldMatrix(1, 3)).GetNormalized();
 	}
 
 	return Vector3f(localMatrix(1, 1), localMatrix(1, 2), localMatrix(1, 3)).GetNormalized();
@@ -184,8 +183,7 @@ Vector3f Transform::GetUp(eSpace space) const
 	}
 	if (space == WORLD)
 	{
-		return Vector3f(worldMatrix(2, 1), worldMatrix(2, 2), worldMatrix(2, 3))
-			.GetNormalized();
+		return Vector3f(worldMatrix(2, 1), worldMatrix(2, 2), worldMatrix(2, 3)).GetNormalized();
 	}
 
 	return Vector3f(localMatrix(2, 1), localMatrix(2, 2), localMatrix(2, 3)).GetNormalized();
@@ -227,13 +225,12 @@ void Transform::SetPosition(Vector3f position)
 
 void Transform::SetPosition(float X, float Y, float Z)
 {
-	myPosition = { X, Y, Z };
+	myPosition = {X, Y, Z};
 	SetDirty(true);
 }
 
 Vector3f Transform::GetPosition(eSpace space) const
 {
-
 	if (space == WORLD)
 	{
 		if (m_Parent.IsValid())
@@ -254,11 +251,11 @@ Vector3f& Transform::localPosition()
 
 void Transform::MakeSaneRotation()
 {
-	//for(int i = 0; i < 3; i++) {
+	// for(int i = 0; i < 3; i++) {
 	//	if(std::abs(myRotation[i]) > 360) {
 	//		myRotation[i] = std::fmodf(myRotation[i],360);
 	//	}
-	//}
+	// }
 }
 
 void Transform::Rotate(float X, float Y, float Z, eSpace space)
@@ -350,7 +347,7 @@ void Transform::SetGizmo(bool enabled)
 }
 
 bool DrawVec3Control(const std::string& label, Vector3f& values, float resetValue = 0.0f, float columnWidth = 100.0f,
-	bool* justStoppedInteraction = nullptr)
+					 bool* justStoppedInteraction = nullptr)
 {
 	resetValue; // Leave this here becuase prefabs might want this?
 	bool changed = false;
@@ -363,12 +360,12 @@ bool DrawVec3Control(const std::string& label, Vector3f& values, float resetValu
 	ImGui::NextColumn();
 
 	ImGui::PushMultiItemsWidths(3, ImGui::CalcItemWidth());
-	ImGui::PushStyleVar(ImGuiStyleVar_ItemSpacing, ImVec2{ 0, 0 });
+	ImGui::PushStyleVar(ImGuiStyleVar_ItemSpacing, ImVec2{0, 0});
 
-	const float  lineHeight = GImGui->Font->FontSize + GImGui->Style.FramePadding.y * 2.0f;
-	const ImVec2 buttonSize = { lineHeight + 3.0f, lineHeight };
+	const float lineHeight = GImGui->Font->FontSize + GImGui->Style.FramePadding.y * 2.0f;
+	const ImVec2 buttonSize = {lineHeight + 3.0f, lineHeight};
 
-	ImGui::PushStyleColor(ImGuiCol_Button, ImVec4{ 0.8f, 0.1f, 0.15f, 1.0f });
+	ImGui::PushStyleColor(ImGuiCol_Button, ImVec4{0.8f, 0.1f, 0.15f, 1.0f});
 	if (ImGui::Button("X", buttonSize))
 	{
 		values.x = resetValue;
@@ -386,7 +383,7 @@ bool DrawVec3Control(const std::string& label, Vector3f& values, float resetValu
 	ImGui::PopItemWidth();
 	ImGui::SameLine();
 
-	ImGui::PushStyleColor(ImGuiCol_Button, ImVec4{ 0.2f, 0.7f, 0.2f, 1.0f });
+	ImGui::PushStyleColor(ImGuiCol_Button, ImVec4{0.2f, 0.7f, 0.2f, 1.0f});
 	if (ImGui::Button("Y", buttonSize))
 	{
 		values.y = resetValue;
@@ -403,7 +400,7 @@ bool DrawVec3Control(const std::string& label, Vector3f& values, float resetValu
 	ImGui::PopItemWidth();
 	ImGui::SameLine();
 
-	ImGui::PushStyleColor(ImGuiCol_Button, ImVec4{ 0.1f, 0.25f, 0.8f, 1.0f });
+	ImGui::PushStyleColor(ImGuiCol_Button, ImVec4{0.1f, 0.25f, 0.8f, 1.0f});
 	if (ImGui::Button("Z", buttonSize))
 	{
 		values.z = resetValue;
@@ -438,15 +435,15 @@ bool Transform::InspectorView()
 		return false;
 	}
 
-	//constexpr std::array<const char*,2> localGlobal = {"Relative", "World"};
-	//static int                           coordinateSpace1 = 0;
-	//ImGui::BeginColumns("##Transform",2,ImGuiOldColumnFlags_NoResize);
-	//ImGui::Combo("##Location",&coordinateSpace1,localGlobal.data(),2);
-	//static int coordinateSpace2 = 0;
-	//ImGui::Combo("##Rotation",&coordinateSpace2,localGlobal.data(),2);
-	//static int coordinateSpace3 = 0;
-	//ImGui::Combo("##Scale",&coordinateSpace3,localGlobal.data(),2);
-	//ImGui::NextColumn();
+	// constexpr std::array<const char*,2> localGlobal = {"Relative", "World"};
+	// static int                           coordinateSpace1 = 0;
+	// ImGui::BeginColumns("##Transform",2,ImGuiOldColumnFlags_NoResize);
+	// ImGui::Combo("##Location",&coordinateSpace1,localGlobal.data(),2);
+	// static int coordinateSpace2 = 0;
+	// ImGui::Combo("##Rotation",&coordinateSpace2,localGlobal.data(),2);
+	// static int coordinateSpace3 = 0;
+	// ImGui::Combo("##Scale",&coordinateSpace3,localGlobal.data(),2);
+	// ImGui::NextColumn();
 
 	{
 		auto oldPosition = myPosition;
@@ -509,8 +506,8 @@ void Transform::SetRotation(float X, float Y, float Z)
 void Transform::SetRotation(Vector2f angularRotation)
 {
 	angularRotation;
-	//myRotation.x = angularRotation.x;
-	//myRotation.y = angularRotation.y;
+	// myRotation.x = angularRotation.x;
+	// myRotation.y = angularRotation.y;
 	myQuaternion.SetEulerAngles(Vector3(angularRotation.x, angularRotation.x, 0.f));
 	SetDirty(true);
 }
@@ -527,7 +524,7 @@ void Transform::DecomposeMatrixToTransform(const Matrix& aTransformMatrix)
 void Transform::SetRotation(Vector3f angularRotation)
 {
 	angularRotation;
-	//myRotation = angularRotation;
+	// myRotation = angularRotation;
 	myQuaternion.SetEulerAngles(angularRotation);
 	SetDirty(true);
 }
@@ -540,7 +537,7 @@ Vector3f Transform::euler() const
 void Transform::LookAt(Vector3f target, Vector3f Up)
 {
 	myQuaternion = Quaternionf::LookAt((target - myPosition), Up);
-	//myRotation = myQuaternion.GetEulerAngles() * RAD_TO_DEG;
+	// myRotation = myQuaternion.GetEulerAngles() * RAD_TO_DEG;
 	SetDirty(true);
 }
 
@@ -764,7 +761,7 @@ bool Transform::AddChildren(std::vector<std::reference_wrapper<Transform>>& chil
 bool Transform::RemoveChild(Transform& child)
 {
 	const auto id = child.myOwnerID;
-	int        indexToRemove = -1;
+	int indexToRemove = -1;
 
 	int index = 0;
 	for (auto& c : m_Children)
@@ -862,10 +859,10 @@ void Transform::Detach()
 		m_Parent = GameObject();
 		SetDirty(true);
 	}
-
 }
 
-void Transform::Serialize(StreamWriter& writer, Transform& data)
+void Transform::Serialize(TextSerializer& writer, Transform& data)
 {
-	writer; data;
+	writer;
+	data;
 }

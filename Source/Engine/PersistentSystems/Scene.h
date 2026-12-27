@@ -19,7 +19,7 @@ public:
 	void merge(const Scene& other);
 	void unload();
 
-	bool        IsLoaded();
+	bool IsLoaded();
 	std::string Name();
 	std::string Path(); // TODO Let this be overriden by base asset later
 
@@ -30,6 +30,6 @@ public:
 
 private:
 	GameObjectManager m_GameObjectManager;
-	Sphere<float>     m_WorldBounds;
+	Sphere<float> m_WorldBounds;
 	const std::string SceneName;
 };

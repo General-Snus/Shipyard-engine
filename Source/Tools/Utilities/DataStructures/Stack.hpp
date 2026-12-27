@@ -6,23 +6,26 @@ template <class T>
 class Stack
 {
 public:
-	//Skapar en tom stack
+	// Skapar en tom stack
 	Stack();
-	//Returnerar antal element i stacken
+	// Returnerar antal element i stacken
 	int GetSize() const;
-	//Returnerar det översta elementet i stacken. Kraschar med en assert om
-	//stacken är tom.
+	// Returnerar det översta elementet i stacken. Kraschar med en assert om
+	// stacken är tom.
 	const T& GetTop() const;
-	//Returnerar det översta elementet i stacken. Kraschar med en assert om
-	//stacken är tom.
+	// Returnerar det översta elementet i stacken. Kraschar med en assert om
+	// stacken är tom.
 	T& GetTop();
-	//Lägger in ett nytt element överst på stacken
+	// Lägger in ett nytt element överst på stacken
 	void Push(const T& aValue);
-	//Tar bort det översta elementet från stacken och returnerar det. Kraschar
-	//med en assert om stacken är tom.
+	// Tar bort det översta elementet från stacken och returnerar det. Kraschar
+	// med en assert om stacken är tom.
 	T Pop();
 
-	std::vector<T>& GetContainer() { return myContainer; }
+	std::vector<T>& GetContainer()
+	{
+		return myContainer;
+	}
 
 	bool IsEmpty() const;
 

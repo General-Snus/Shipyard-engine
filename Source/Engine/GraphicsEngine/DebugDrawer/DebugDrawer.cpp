@@ -31,11 +31,10 @@ bool DebugDrawer::Initialize()
 	std::vector<uint32_t> indicies;
 	indicies.resize(65536);
 
-	commandList->CreateVertexBuffer<DebugVertex>(*vertexBuffer, vertices, CD3DX12_HEAP_PROPERTIES(D3D12_CPU_PAGE_PROPERTY_WRITE_BACK,
-		D3D12_MEMORY_POOL_L0));
+	commandList->CreateVertexBuffer<DebugVertex>(
+		*vertexBuffer, vertices, CD3DX12_HEAP_PROPERTIES(D3D12_CPU_PAGE_PROPERTY_WRITE_BACK, D3D12_MEMORY_POOL_L0));
 	commandList->CreateIndexBuffer(*indexBuffer, indicies,
-								   CD3DX12_HEAP_PROPERTIES(D3D12_CPU_PAGE_PROPERTY_WRITE_BACK,
-									   D3D12_MEMORY_POOL_L0));
+								   CD3DX12_HEAP_PROPERTIES(D3D12_CPU_PAGE_PROPERTY_WRITE_BACK, D3D12_MEMORY_POOL_L0));
 	commandQueue->ExecuteCommandList(commandList);
 	return true;
 }
@@ -71,16 +70,15 @@ void DebugDrawer::Update(float aDeltaTime)
 			myPrimitiveListDirty = true;
 		}
 	}
-	std::erase_if(myDebugLifetime, [](const auto& ref)
-	{
-		return ref.second < 0;
-	});
-
+	std::erase_if(myDebugLifetime, [](const auto& ref) { return ref.second < 0; });
 }
 
 void DebugDrawer::Render(std::shared_ptr<CommandList> commandList)
 {
-	if (!enabled) { return; }
+	if (!enabled)
+	{
+		return;
+	}
 	if (myPrimitiveListDirty)
 	{
 		myNumLineIndices = 0;
@@ -90,7 +88,7 @@ void DebugDrawer::Render(std::shared_ptr<CommandList> commandList)
 		auto indicesBuffer = indexBuffer->Resource();
 
 		DebugVertex* vxMappedData = nullptr;
-		HRESULT      hr = vertBuffer->Map(0, &readRange, reinterpret_cast<void**>(&vxMappedData));
+		HRESULT hr = vertBuffer->Map(0, &readRange, reinterpret_cast<void**>(&vxMappedData));
 		if (FAILED(hr))
 		{
 			return;
@@ -146,8 +144,8 @@ void DebugDrawer::Render(std::shared_ptr<CommandList> commandList)
 		assert(materialBuffer.vertexOffset != -1 && "HEAP INDEX OUT OF BOUND");
 
 		const auto& alloc = GetGPU().m_GraphicsMemory->AllocateConstant(materialBuffer);
-		commandList->GetGraphicsCommandList()->SetGraphicsRootConstantBufferView(
-			REG_DefaultMaterialBuffer, alloc.GpuAddress());
+		commandList->GetGraphicsCommandList()->SetGraphicsRootConstantBufferView(REG_DefaultMaterialBuffer,
+																				 alloc.GpuAddress());
 
 		commandList->ConfigureInputAssembler(D3D_PRIMITIVE_TOPOLOGY_LINELIST, *indexBuffer);
 		const auto& pso = GetRenderer().GetPSOCache().GetState(PSOCache::ePipelineStateID::DebugDraw);
@@ -157,7 +155,7 @@ void DebugDrawer::Render(std::shared_ptr<CommandList> commandList)
 }
 
 DebugDrawer::PrimitiveHandle DebugDrawer::AddDebugLine(const Vector3f& aStart, const Vector3f& aFinish,
-													   const Vector3f& aColor, const float     lifetime)
+													   const Vector3f& aColor, const float lifetime)
 {
 	Primitive primitive{};
 	primitive.Vertices.push_back(DebugVertex(aStart, Vector4f(aColor, 1.0f)));
@@ -169,7 +167,7 @@ DebugDrawer::PrimitiveHandle DebugDrawer::AddDebugLine(const Vector3f& aStart, c
 }
 
 DebugDrawer::PrimitiveHandle DebugDrawer::DebugRay(const Vector3f& aStart, const Vector3f& aDirection, float length,
-												   const Vector3f& aColor, const float     lifetime)
+												   const Vector3f& aColor, const float lifetime)
 {
 	assert(length > 0.0f && "Length must be greater than 0");
 
@@ -182,24 +180,24 @@ DebugDrawer::PrimitiveHandle DebugDrawer::DebugRay(const Vector3f& aStart, const
 	return CreatePrimitiveHandle(primitive, lifetime);
 }
 DebugDrawer::PrimitiveHandle DebugDrawer::AddDebugGizmo(const Vector3f& aCenter, const float aLength,
-														const float     lifetime)
+														const float lifetime)
 {
 	Primitive primitive{};
-	//X 
-	primitive.Vertices.push_back(DebugVertex(aCenter, { 1,0,0,1 }));
-	primitive.Vertices.push_back(DebugVertex({ aLength,0,0 }, { 1,0,0,1 }));
+	// X
+	primitive.Vertices.push_back(DebugVertex(aCenter, {1, 0, 0, 1}));
+	primitive.Vertices.push_back(DebugVertex({aLength, 0, 0}, {1, 0, 0, 1}));
 	primitive.Indices.push_back(0);
 	primitive.Indices.push_back(1);
 
-	//Y
-	primitive.Vertices.push_back(DebugVertex(aCenter, { 0,1,0,1 }));
-	primitive.Vertices.push_back(DebugVertex({ 0,aLength,0 }, { 0,1,0,1 }));
+	// Y
+	primitive.Vertices.push_back(DebugVertex(aCenter, {0, 1, 0, 1}));
+	primitive.Vertices.push_back(DebugVertex({0, aLength, 0}, {0, 1, 0, 1}));
 	primitive.Indices.push_back(2);
 	primitive.Indices.push_back(3);
 
-	//Z
-	primitive.Vertices.push_back(DebugVertex(aCenter, { 0,0,1,1 }));
-	primitive.Vertices.push_back(DebugVertex({ 0,0,aLength }, { 0,0,1,1 }));
+	// Z
+	primitive.Vertices.push_back(DebugVertex(aCenter, {0, 0, 1, 1}));
+	primitive.Vertices.push_back(DebugVertex({0, 0, aLength}, {0, 0, 1, 1}));
 	primitive.Indices.push_back(4);
 	primitive.Indices.push_back(5);
 
@@ -207,9 +205,8 @@ DebugDrawer::PrimitiveHandle DebugDrawer::AddDebugGizmo(const Vector3f& aCenter,
 }
 
 DebugDrawer::PrimitiveHandle DebugDrawer::AddDebugBox(const Vector3f& aMin, const Vector3f& aMax,
-													  const Vector3f& aColor, const float   lifetime)
+													  const Vector3f& aColor, const float lifetime)
 {
-
 	Primitive primitive{};
 	const Vector3f min = aMin;
 	const Vector3f max = aMax;
@@ -264,9 +261,8 @@ DebugDrawer::PrimitiveHandle DebugDrawer::AddDebugBox(const Vector3f& aMin, cons
 	return CreatePrimitiveHandle(primitive, lifetime);
 }
 
-DebugDrawer::PrimitiveHandle DebugDrawer::AddDebugSphere(
-	const Vector3f& center, float radius, const Color& color,
-	float lifetime, int resolution)
+DebugDrawer::PrimitiveHandle DebugDrawer::AddDebugSphere(const Vector3f& center, float radius, const Color& color,
+														 float lifetime, int resolution)
 {
 	DebugDrawer::Primitive primitive{};
 
@@ -279,11 +275,11 @@ DebugDrawer::PrimitiveHandle DebugDrawer::AddDebugSphere(
 	// Generate vertices
 	for (int lat = 0; lat <= resolution; ++lat)
 	{
-		float theta = (float)lat / resolution * Math::PI;  // 0 to PI
+		float theta = (float) lat / resolution * Math::PI; // 0 to PI
 
 		for (int lon = 0; lon <= resolution; ++lon)
 		{
-			float phi = (float)lon / resolution * 2.0f * Math::PI;  // 0 to 2PI
+			float phi = (float) lon / resolution * 2.0f * Math::PI; // 0 to 2PI
 
 			float x = radius * sin(theta) * cos(phi);
 			float y = radius * cos(theta);
@@ -325,21 +321,22 @@ DebugDrawer::PrimitiveHandle DebugDrawer::AddDebugSphere(
 }
 
 
-
-//todo this is shit and is 2d only add normal fucker
+// todo this is shit and is 2d only add normal fucker
 DebugDrawer::PrimitiveHandle DebugDrawer::AddDebugQuad(const Vector3f& center, const Vector3f& halfSize,
-													  const Vector3f& aColor, const float   lifetime)
+													   const Vector3f& aColor, const float lifetime)
 {
 	Primitive primitive{};
 	primitive.Vertices.reserve(8);
 
-	primitive.Vertices.emplace_back(center + Vector3f(-halfSize.x, 0, halfSize.z), Vector4f(aColor, 1.0f)); // top left 
+	primitive.Vertices.emplace_back(center + Vector3f(-halfSize.x, 0, halfSize.z), Vector4f(aColor, 1.0f)); // top left
 
 	primitive.Vertices.emplace_back(center + Vector3f(halfSize.x, 0, halfSize.z), Vector4f(aColor, 1.0f)); // top right
 
-	primitive.Vertices.emplace_back(center + Vector3f(halfSize.x, 0, -halfSize.z), Vector4f(aColor, 1.0f)); // bottom right
+	primitive.Vertices.emplace_back(center + Vector3f(halfSize.x, 0, -halfSize.z),
+									Vector4f(aColor, 1.0f)); // bottom right
 
-	primitive.Vertices.emplace_back(center + Vector3f(-halfSize.x, 0, -halfSize.z), Vector4f(aColor, 1.0f)); // bottom left
+	primitive.Vertices.emplace_back(center + Vector3f(-halfSize.x, 0, -halfSize.z),
+									Vector4f(aColor, 1.0f)); // bottom left
 
 	primitive.Indices.reserve(8);
 	primitive.Indices.push_back(0);
@@ -354,7 +351,8 @@ DebugDrawer::PrimitiveHandle DebugDrawer::AddDebugQuad(const Vector3f& center, c
 	return CreatePrimitiveHandle(primitive, lifetime);
 }
 
-//DebugDrawer::PrimitiveHandle DebugDrawer::AddDebugCircle(const Vector3f & aCenter, const float aRadius, const Vector3f & aColor)
+// DebugDrawer::PrimitiveHandle DebugDrawer::AddDebugCircle(const Vector3f & aCenter, const float aRadius, const
+// Vector3f & aColor)
 //{
 //	Primitive primitive{};
 //
@@ -378,9 +376,10 @@ DebugDrawer::PrimitiveHandle DebugDrawer::AddDebugQuad(const Vector3f& center, c
 //	}
 //
 //	return CreatePrimitiveHandle(primitive);
-//}
+// }
 //
-//DebugDrawer::PrimitiveHandle DebugDrawer::AddDebugSphere(const Vector3f & aCenter, const float aRadius, const Vector3f & aColor)
+// DebugDrawer::PrimitiveHandle DebugDrawer::AddDebugSphere(const Vector3f & aCenter, const float aRadius, const
+// Vector3f & aColor)
 //{
 //	Primitive primitive{};
 //
@@ -430,9 +429,10 @@ DebugDrawer::PrimitiveHandle DebugDrawer::AddDebugQuad(const Vector3f& center, c
 //	}
 //
 //	return CreatePrimitiveHandle(primitive);
-//}
+// }
 //
-//DebugDrawer::PrimitiveHandle DebugDrawer::AddDebugCylinder(const Vector3f & aCenter, const float aHalfHeight, const float aRadius, const Vector3f & aColor)
+// DebugDrawer::PrimitiveHandle DebugDrawer::AddDebugCylinder(const Vector3f & aCenter, const float aHalfHeight, const
+// float aRadius, const Vector3f & aColor)
 //{
 //	Primitive primitive{};
 //
@@ -467,9 +467,10 @@ DebugDrawer::PrimitiveHandle DebugDrawer::AddDebugQuad(const Vector3f& center, c
 //	}
 //
 //	return CreatePrimitiveHandle(primitive);
-//}
+// }
 
-//DebugDrawer::PrimitiveHandle DebugDrawer::AddDebugCapsule(const Vector3f & aCenter, const float aHalfHeight, const float aRadius, const Vector3f & aColor)
+// DebugDrawer::PrimitiveHandle DebugDrawer::AddDebugCapsule(const Vector3f & aCenter, const float aHalfHeight, const
+// float aRadius, const Vector3f & aColor)
 //{
 //	Primitive primitive{};
 //
@@ -556,9 +557,10 @@ DebugDrawer::PrimitiveHandle DebugDrawer::AddDebugQuad(const Vector3f& center, c
 //	primitive.Vertices.push_back(vertex);
 //
 //	return CreatePrimitiveHandle(primitive);
-//}
+// }
 //
-//DebugDrawer::PrimitiveHandle DebugDrawer::AddDebugCone(const Vector3f & aCenter, const float aHalfHeight, const float aStartRadius, float anEndRadius, const Vector3f & aColor)
+// DebugDrawer::PrimitiveHandle DebugDrawer::AddDebugCone(const Vector3f & aCenter, const float aHalfHeight, const float
+// aStartRadius, float anEndRadius, const Vector3f & aColor)
 //{
 //	Primitive primitive{};
 //
@@ -632,11 +634,11 @@ DebugDrawer::PrimitiveHandle DebugDrawer::AddDebugQuad(const Vector3f& center, c
 //	}
 //
 //	return CreatePrimitiveHandle(primitive);
-//}
+// }
 
-DebugDrawer::PrimitiveHandle DebugDrawer::AddDebugGrid(const Vector3f& aCenter, const float          anExtent,
+DebugDrawer::PrimitiveHandle DebugDrawer::AddDebugGrid(const Vector3f& aCenter, const float anExtent,
 													   const unsigned int someNumCells, const Vector3f& aColor,
-													   const float        lifetime)
+													   const float lifetime)
 {
 	Primitive primitive{};
 

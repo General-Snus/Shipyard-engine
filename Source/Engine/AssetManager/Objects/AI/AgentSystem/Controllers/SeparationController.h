@@ -1,4 +1,4 @@
-#pragma once 
+#pragma once
 #include "DefaultControllers/PollingController.h"
 
 
@@ -9,9 +9,10 @@ class SeparationController : public PollingController, public Reflectable<Separa
 public:
 	reflectable(SeparationController);
 	explicit SeparationController(MultipleTargets_PollingStation* station, GameObject componentCheck);
-	bool Update(GameObject input) override; 
+	bool Update(GameObject input) override;
 	void Recieve(const AIEvent& aEvent) override;
-private: 
+
+private:
 };
 
 REFL_AUTO(type(SeparationController))

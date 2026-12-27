@@ -1,5 +1,5 @@
 #include "AssetManager.pch.h"
-#include "../PollingController.h" 
+#include "../PollingController.h"
 
 PollingController::PollingController(PollingStation* aPollingStation) : pollingStation(aPollingStation)
 {

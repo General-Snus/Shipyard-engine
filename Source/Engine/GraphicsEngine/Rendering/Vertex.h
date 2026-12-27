@@ -1,5 +1,5 @@
-#pragma once  
-#include <Tools/Utilities/LinearAlgebra/Vectors.hpp> 
+#pragma once
+#include <Tools/Utilities/LinearAlgebra/Vectors.hpp>
 
 struct Vertex
 {
@@ -8,13 +8,14 @@ struct Vertex
 	Vector2f myUV;
 	Vector3f myNormal;
 	Vector3f myTangent;
-	//Vector4<unsigned int> myBoneIds;
-	//Vector4f myBoneWeights;
+	// Vector4<unsigned int> myBoneIds;
+	// Vector4f myBoneWeights;
 
-	void AddBoneWeightAndID(float newWeight,unsigned int aId)
+	void AddBoneWeightAndID(float newWeight, unsigned int aId)
 	{
-		newWeight; aId;
-		//for (int i = 0; i < 4; i++)
+		newWeight;
+		aId;
+		// for (int i = 0; i < 4; i++)
 		//{
 		//	if (myBoneWeights[i] == 0.0f)
 		//	{
@@ -22,19 +23,15 @@ struct Vertex
 		//		myBoneIds[i] = aId;
 		//		return;
 		//	}
-		//}
+		// }
 	}
 
-	Vertex(Vector3f aPosition,
-		Vector4f aColor,
-		Vector2f aUV,
-		Vector3f aNormal,
-		Vector3f aTangent,
-		Vector4<unsigned int> aBoneIds,
-		Vector4f aBoneWeights
-	)
+	Vertex(Vector3f aPosition, Vector4f aColor, Vector2f aUV, Vector3f aNormal, Vector3f aTangent,
+		   Vector4<unsigned int> aBoneIds, Vector4f aBoneWeights)
 	{
-		; aBoneIds; aBoneWeights;
+		;
+		aBoneIds;
+		aBoneWeights;
 		myPosition.x = aPosition.x;
 		myPosition.y = aPosition.y;
 		myPosition.z = aPosition.z;
@@ -46,4 +43,3 @@ struct Vertex
 		myTangent = aTangent;
 	}
 };
-

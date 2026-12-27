@@ -8,7 +8,7 @@
 
 WanderController::WanderController(GameObject componentCheck)
 {
-	//Check for required components
+	// Check for required components
 	if (!componentCheck.TryGetComponent<cPhysics_Kinematic>())
 	{
 		auto& phy = componentCheck.AddComponent<cPhysics_Kinematic>();

@@ -19,7 +19,7 @@ void Animation::Init()
 	TGA::FBX::Importer::InitImporter();
 	TGA::FBX::Animation inAnim;
 
-	if (TGA::FBX::Importer::LoadAnimationW(AssetPath,inAnim))
+	if (TGA::FBX::Importer::LoadAnimationW(AssetPath, inAnim))
 	{
 		duration = inAnim.Duration;
 		frameRate = inAnim.FramesPerSecond;
@@ -28,13 +28,13 @@ void Animation::Init()
 		for (size_t i = 0; i < inAnim.Frames.size(); i++)
 		{
 			Frames.push_back(Frame());
-			//Frames.back().myTransforms = std::unordered_map<std::string,Matrix4x4<float>>(); 
+			// Frames.back().myTransforms = std::unordered_map<std::string,Matrix4x4<float>>();
 
 			for (const auto& ref : inAnim.Frames[i].LocalTransforms)
 			{
 				Matrix mat;
 				mat.SetFromRaw(ref.second.Data);
-				Frames.back().myTransforms.emplace(ref.first,mat);
+				Frames.back().myTransforms.emplace(ref.first, mat);
 			}
 		}
 		isLoadedComplete = true;
@@ -43,13 +43,10 @@ void Animation::Init()
 #else
 	Assimp::Importer importer;
 	importer.SetPropertyBool(AI_CONFIG_IMPORT_FBX_PRESERVE_PIVOTS, false);
-	const aiScene* scene = importer.ReadFile(AssetPath.string(), static_cast<unsigned int>(aiProcess_CalcTangentSpace) |
-	                                         aiProcess_Triangulate |
-	                                         aiProcess_JoinIdenticalVertices |
-	                                         aiProcess_SortByPType |
-	                                         aiProcess_GenBoundingBoxes |
-	                                         aiProcess_GlobalScale |
-	                                         aiProcess_ConvertToLeftHanded);
+	const aiScene* scene = importer.ReadFile(
+		AssetPath.string(), static_cast<unsigned int>(aiProcess_CalcTangentSpace) | aiProcess_Triangulate |
+								aiProcess_JoinIdenticalVertices | aiProcess_SortByPType | aiProcess_GenBoundingBoxes |
+								aiProcess_GlobalScale | aiProcess_ConvertToLeftHanded);
 
 	if (scene->HasAnimations())
 	{
@@ -78,29 +75,20 @@ void Animation::Init()
 		for (unsigned int i = 0; i < numAnimatedBone; i++)
 		{
 			const aiNodeAnim* channel = scene->mAnimations[0]->mChannels[i];
-			std::string       name = channel->mNodeName.C_Str();
+			std::string name = channel->mNodeName.C_Str();
 			for (unsigned int j = 0; j < numFrames; j++)
 			{
-				Matrix         mat;
-				const Vector3f scale = {
-					channel->mScalingKeys[j].mValue.x,
-					channel->mScalingKeys[j].mValue.y,
-					channel->mScalingKeys[j].mValue.z
-				};
+				Matrix mat;
+				const Vector3f scale = {channel->mScalingKeys[j].mValue.x, channel->mScalingKeys[j].mValue.y,
+										channel->mScalingKeys[j].mValue.z};
 				mat *= Matrix::CreateScaleMatrix(scale);
 
-				const Vector3f rotation = {
-					channel->mRotationKeys[j].mValue.x,
-					channel->mRotationKeys[j].mValue.y,
-					channel->mRotationKeys[j].mValue.z
-				};
+				const Vector3f rotation = {channel->mRotationKeys[j].mValue.x, channel->mRotationKeys[j].mValue.y,
+										   channel->mRotationKeys[j].mValue.z};
 				mat *= Matrix::CreateRotationMatrix(rotation);
 
-				const Vector3f transform = {
-					channel->mPositionKeys[j].mValue.x,
-					channel->mPositionKeys[j].mValue.y,
-					channel->mPositionKeys[j].mValue.z
-				};
+				const Vector3f transform = {channel->mPositionKeys[j].mValue.x, channel->mPositionKeys[j].mValue.y,
+											channel->mPositionKeys[j].mValue.z};
 				mat *= Matrix::CreateTranslationMatrix(transform);
 				const auto frameNumber = static_cast<int>(channel->mPositionKeys[j].mTime);
 
@@ -121,8 +109,8 @@ void Animation::Init()
 #endif
 }
 
-Animation::Animation(const std::filesystem::path& aFilePath) : AssetBase(aFilePath), duration(0), frameRate(0),
-                                                               numFrames(0)
+Animation::Animation(const std::filesystem::path& aFilePath)
+	: AssetBase(aFilePath), duration(0), frameRate(0), numFrames(0)
 {
 }
 
@@ -138,7 +126,7 @@ void Skeleton::Init()
 	TGA::FBX::Mesh inMesh;
 	try
 	{
-		if (TGA::FBX::Importer::LoadMeshW(AssetPath,inMesh))
+		if (TGA::FBX::Importer::LoadMeshW(AssetPath, inMesh))
 		{
 			const bool hasSkeleton = inMesh.Skeleton.GetRoot();
 			if (hasSkeleton)
@@ -162,27 +150,27 @@ void Skeleton::Init()
 		}
 	}
 	catch (const std::exception& e)
-	{  
+	{
 	}
 #else
 	Assimp::Importer importer;
 	importer.SetPropertyBool(AI_CONFIG_IMPORT_FBX_PRESERVE_PIVOTS, false);
 	importer.SetPropertyBool(AI_CONFIG_FBX_USE_SKELETON_BONE_CONTAINER, true);
-	const aiScene* scene = importer.ReadFile(AssetPath.string(), static_cast<unsigned int>(aiProcess_GlobalScale) |
-	                                         aiProcess_PopulateArmatureData | aiProcess_ValidateDataStructure
-	);
+	const aiScene* scene =
+		importer.ReadFile(AssetPath.string(), static_cast<unsigned int>(aiProcess_GlobalScale) |
+												  aiProcess_PopulateArmatureData | aiProcess_ValidateDataStructure);
 
 	if (scene->HasMeshes())
 	{
 		myName = scene->mMeshes[0]->mName.C_Str();
-		//myName = scene->mSkeletons[0]->mName.C_Str();
+		// myName = scene->mSkeletons[0]->mName.C_Str();
 		for (unsigned int i = 0; i < scene->mNumMeshes; i++)
 		{
 			for (unsigned int j = 0; j < scene->mMeshes[i]->mNumBones; j++)
 			{
-				unsigned int  boneIndex = 0;
+				unsigned int boneIndex = 0;
 				const aiNode* skeletonBone = scene->mMeshes[i]->mBones[j]->mNode;
-				std::string   name = skeletonBone->mName.C_Str();
+				std::string name = skeletonBone->mName.C_Str();
 
 				if (!BoneNameToIndex.contains(name))
 				{
@@ -204,7 +192,7 @@ void Skeleton::Init()
 			for (unsigned int j = 0; j < scene->mMeshes[i]->mNumBones; j++)
 			{
 				const aiNode* skeletonBone = scene->mMeshes[i]->mBones[j]->mNode;
-				std::string   name = skeletonBone->mName.C_Str();
+				std::string name = skeletonBone->mName.C_Str();
 
 				if (BoneNameToIndex.contains(skeletonBone->mParent->mName.C_Str()))
 				// hidden nodes sits above the skeleton stopping me from checking if root

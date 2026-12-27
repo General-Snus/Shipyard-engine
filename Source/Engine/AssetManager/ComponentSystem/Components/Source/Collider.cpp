@@ -7,45 +7,61 @@
 #include "Editor/Editor/Core/ApplicationState.h"
 #include "ComponentSystem\Components\MeshRenderer.h"
 
-Collider::Collider(const SY::UUID anOwnerId,GameObjectManager* aManager) : Component(anOwnerId,aManager) {
-	if(const auto renderer = TryGetComponent<MeshRenderer>()) {
+Collider::Collider(const SY::UUID anOwnerId, GameObjectManager* aManager) : Component(anOwnerId, aManager)
+{
+	if (const auto renderer = TryGetComponent<MeshRenderer>())
+	{
 		myCollider = std::make_shared<ColliderAssetBox>(renderer->GetBoundingBox());
-	} else {
+	}
+	else
+	{
 		myCollider = std::make_shared<ColliderAssetBox>();
 	}
 }
 
-Collider::Collider(const SY::UUID anOwnerId,GameObjectManager* aManager,const std::filesystem::path& aPath)
-	: Component(anOwnerId,aManager) {
+Collider::Collider(const SY::UUID anOwnerId, GameObjectManager* aManager, const std::filesystem::path& aPath)
+	: Component(anOwnerId, aManager)
+{
 	aPath;
 
-	if(const auto renderer = TryGetComponent<MeshRenderer>()) {
+	if (const auto renderer = TryGetComponent<MeshRenderer>())
+	{
 		myCollider = std::make_shared<ColliderAssetBox>(renderer->GetBoundingBox());
-	} else {
+	}
+	else
+	{
 		myCollider = std::make_shared<ColliderAssetBox>();
 	}
 }
 
-void Collider::Destroy() {
+void Collider::Destroy()
+{
 	OPTICK_EVENT();
 	SystemCollection::GetSystem<CollisionChecks>()->RemoveCollisions(GetOwner());
-	if(myCollider) {
+	if (myCollider)
+	{
 		myCollider->RemoveDebugLines();
 	}
 }
 
-void Collider::Update() {
+void Collider::Update()
+{
 	OPTICK_EVENT();
 
-	if(myCollider) {
-		if(drawDebugLines) {
+	if (myCollider)
+	{
+		if (drawDebugLines)
+		{
 			myCollider->RenderDebugLines(transform());
-		} else {
+		}
+		else
+		{
 			myCollider->RemoveDebugLines();
 		}
 
 		const auto colliderType = myCollider->GetColliderType();
-		switch(colliderType) {
+		switch (colliderType)
+		{
 		case eColliderType::AABB:
 			GetColliderAssetOfType<ColliderAssetAABB>()->UpdateWithTransform(transform().WorldMatrix());
 			break;
@@ -59,14 +75,15 @@ void Collider::Update() {
 			break;
 		}
 	}
-
 }
 
-Vector3f Collider::GetClosestPosition(Vector3f position) const {
+Vector3f Collider::GetClosestPosition(Vector3f position) const
+{
 	return GetColliderAssetOfType<ColliderAssetAABB>()->ScaledAABB().ClosestPoint(position);
 }
 
-Vector3f roundToBasis(Vector3f input) {
+Vector3f roundToBasis(Vector3f input)
+{
 	Vector3f output;
 	output.x = round(input.x);
 	output.y = round(input.y);
@@ -74,17 +91,19 @@ Vector3f roundToBasis(Vector3f input) {
 	return output;
 }
 
-Vector3f Collider::GetNormalToward(Vector3f position) const {
+Vector3f Collider::GetNormalToward(Vector3f position) const
+{
 	const Transform& otherObj = GetComponent<Transform>();
-	const auto       collider = GetColliderAssetOfType<ColliderAssetAABB>()->ScaledAABB();
-	const Vector3f   norm = roundToBasis((collider.ClosestPoint(position) - otherObj.GetPosition()).GetNormalized());
+	const auto collider = GetColliderAssetOfType<ColliderAssetAABB>()->ScaledAABB();
+	const Vector3f norm = roundToBasis((collider.ClosestPoint(position) - otherObj.GetPosition()).GetNormalized());
 	return norm;
 }
 
-void Collider::OnSiblingChanged(const std::type_info* SourceClass) {
+void Collider::OnSiblingChanged(const std::type_info* SourceClass)
+{
 	OPTICK_EVENT();
 	SourceClass;
-	//if (SourceClass == &typeid(Transform)) // Transform dirty
+	// if (SourceClass == &typeid(Transform)) // Transform dirty
 	//{
 	//	Transform& transform = GetComponent<Transform>();
 	//	const auto colliderType = myCollider->GetColliderType();
@@ -103,15 +122,18 @@ void Collider::OnSiblingChanged(const std::type_info* SourceClass) {
 	//		break;
 	//	}
 	//	gameObject().OnSiblingChanged(&typeid(Collider));
-	//}
+	// }
 }
 
-bool Collider::InspectorView() {
-	if(!Component::InspectorView()) {
+bool Collider::InspectorView()
+{
+	if (!Component::InspectorView())
+	{
 		return false;
 	}
 	Reflect();
-	if(myCollider) {
+	if (myCollider)
+	{
 		myCollider->InspectorView();
 
 		myCollider->RenderDebugLines(transform());

@@ -29,11 +29,11 @@ bool TextureHolder::InspectorView()
 
 	ImGui::Text(AssetPath.filename().string().c_str());
 
-	Vector2ui                res;
-	uint32_t                 mip;
-	DXGI_FORMAT              format{};
+	Vector2ui res;
+	uint32_t mip;
+	DXGI_FORMAT format{};
 	D3D12_RESOURCE_DIMENSION dim{};
-	D3D12_RESOURCE_FLAGS     flags{};
+	D3D12_RESOURCE_FLAGS flags{};
 	if (RawTexture)
 	{
 		res = RawTexture->GetResolution();

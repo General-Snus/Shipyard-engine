@@ -25,7 +25,7 @@ class DebugDrawer;
 class Mesh;
 struct PrimitiveHandle;
 
-class ColliderAsset :public Reflectable<ColliderAsset>, public AssetBase
+class ColliderAsset : public Reflectable<ColliderAsset>, public AssetBase
 {
 public:
 	reflectable(ColliderAsset);
@@ -48,7 +48,10 @@ public:
 		ImGui::DragFloat("Bounding Box Radius", &fl);
 		return false;
 	}
-	virtual void UpdateWithTransform(const Matrix& matrix) { matrix; };
+	virtual void UpdateWithTransform(const Matrix& matrix)
+	{
+		matrix;
+	};
 
 protected:
 	bool shouldRemoveLines = false;
@@ -93,14 +96,18 @@ private:
 };
 REFL_AUTO(type(ColliderAssetAABB))
 
-class ColliderAssetBox :public Reflectable<ColliderAssetBox>, public ColliderAsset {
+class ColliderAssetBox : public Reflectable<ColliderAssetBox>, public ColliderAsset
+{
 public:
 	reflectable(ColliderAssetBox);
 	explicit ColliderAssetBox();
 	explicit ColliderAssetBox(const AABB3D<float>& rf);
 	void RenderDebugLines(Transform& data) override;
 
-	AABB3D<float>& box() { return myBox; };
+	AABB3D<float>& box()
+	{
+		return myBox;
+	};
 
 	bool InspectorView() override
 	{
@@ -111,6 +118,7 @@ public:
 		ImGui::DragFloat3("box extent", &extent.x);
 		return false;
 	}
+
 private:
 	AABB3D<float> myBox;
 };
@@ -123,7 +131,10 @@ public:
 	explicit ColliderAssetSphere();
 	explicit ColliderAssetSphere(const Sphere<float>& rf);
 	void RenderDebugLines(Transform& data) override;
-	Sphere<float>& sphere() { return mySphere; };
+	Sphere<float>& sphere()
+	{
+		return mySphere;
+	};
 
 
 private:
@@ -149,7 +160,7 @@ private:
 };
 REFL_AUTO(type(ColliderAssetConvex))
 
-class ColliderAssetPlanar :public Reflectable<ColliderAssetPlanar>, public ColliderAsset
+class ColliderAssetPlanar : public Reflectable<ColliderAssetPlanar>, public ColliderAsset
 {
 public:
 	reflectable(ColliderAssetPlanar);

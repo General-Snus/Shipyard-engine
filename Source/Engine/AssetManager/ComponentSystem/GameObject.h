@@ -11,9 +11,9 @@ class GameObject
 {
 public:
 	// If no default argument is provided, the function will create a new GameObject in the active scene
-	static GameObject Create(
-		const std::string& name = "",
-		std::shared_ptr<Scene> ref = nullptr); // why not set scene to active scene by default? INCLUDE HELL
+	static GameObject
+	Create(const std::string& name = "",
+		   std::shared_ptr<Scene> ref = nullptr); // why not set scene to active scene by default? INCLUDE HELL
 	GameObject(); // this is not a valid gameobject and will evaluate to false, only created ones are valid
 	~GameObject();
 
@@ -94,7 +94,7 @@ private:
 	}
 
 	// DO NOT ADD VARIABLES HERE IT IS INCONSISTENT WITH PHILOSOPHY AND WILL NOT WORK
-	SY::UUID           myID = UINT_MAX; // this could be upped to 8 bytes without loss because of alignment
+	SY::UUID myID = UINT_MAX; // this could be upped to 8 bytes without loss because of alignment
 	GameObjectManager* myManager = nullptr;
 };
 

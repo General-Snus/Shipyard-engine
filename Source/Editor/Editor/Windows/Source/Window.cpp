@@ -3,7 +3,7 @@
 
 #include <combaseapi.h>
 #include <shellapi.h>
-#include <string> 
+#include <string>
 #include <Tools/Utilities/LinearAlgebra/Vectors.hpp>
 #include "Tools/Logging/Logging.h"
 
@@ -45,8 +45,8 @@ void Window::Init(const WinInitSettings& init)
 
 	SetProcessDPIAware();
 	// Then we use the class to create our window
-	windowHandler = CreateWindow(windowClassName,                // Classname
-								 init.windowTitle.c_str(),       // Window Title
+	windowHandler = CreateWindow(windowClassName,				 // Classname
+								 init.windowTitle.c_str(),		 // Window Title
 								 WS_OVERLAPPEDWINDOW | WS_POPUP, // Flags
 								 (GetSystemMetrics(SM_CXSCREEN) - init.windowSize.x) / 2,
 								 (GetSystemMetrics(SM_CYSCREEN) - init.windowSize.y) / 2, init.windowSize.x,
@@ -121,8 +121,7 @@ LRESULT CALLBACK Window::WinProc(_In_ HWND hWnd, _In_ UINT uMsg, _In_ WPARAM wPa
 
 	switch (uMsg)
 	{
-	case WM_DESTROY:
-	{
+	case WM_DESTROY: {
 		DragAcceptFiles(hWnd, FALSE);
 		PostQuitMessage(0);
 		return 0;
@@ -152,9 +151,9 @@ void Window::Destroy()
 
 void Window::MoveConsoleToOtherMonitor()
 {
-	const HWND     consoleWindow = GetConsoleWindow();
-	const Vector2i consoleSize = { 1280,720 };
-	const int      monitorCount = GetSystemMetrics(SM_CMONITORS);
+	const HWND consoleWindow = GetConsoleWindow();
+	const Vector2i consoleSize = {1280, 720};
+	const int monitorCount = GetSystemMetrics(SM_CMONITORS);
 	if (monitorCount > 1)
 	{
 		RECT virtualSize;

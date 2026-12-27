@@ -48,7 +48,7 @@ void QuickSort(std::vector<T>& aVector, int low, int high)
 	{
 		int pivot = internal_partition<T>(aVector, low, high);
 
-		QuickSort<T>(aVector, low, pivot); //Could be done sending iterators instead
+		QuickSort<T>(aVector, low, pivot); // Could be done sending iterators instead
 		QuickSort<T>(aVector, pivot + 1, high);
 	}
 }
@@ -56,7 +56,7 @@ void QuickSort(std::vector<T>& aVector, int low, int high)
 template <class T>
 int internal_partition(std::vector<T>& aVector, int low, int high)
 {
-	//Find a pivot in the middle of the array
+	// Find a pivot in the middle of the array
 	T pivot = aVector[static_cast<int>(floor((high - low) / 2.0f)) + low];
 	// find a left index and a right index
 	int leftIndex = low - 1;
@@ -104,7 +104,7 @@ void QuickSort(std::vector<T>& aVector)
 template <class T>
 void internal_merge(std::vector<T>& aVector, int leftStart, int midpoint, int rightEnd)
 {
-	int            j = leftStart, k = midpoint + 1;
+	int j = leftStart, k = midpoint + 1;
 	std::vector<T> merged;
 	merged.reserve(rightEnd - leftStart + 1);
 

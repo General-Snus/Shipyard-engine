@@ -16,7 +16,7 @@ public:
 	// Init the ray with two points, the same as the constructor above.
 	void InitWith2Points(const Vector2<T>& aOrigin, const Vector2<T>& aPoint);
 	// Init the ray with an origin and a direction.
-	void       InitWithOriginAndDirection(const Vector2<T>& aOrigin, const Vector2<T>& aDirection);
+	void InitWithOriginAndDirection(const Vector2<T>& aOrigin, const Vector2<T>& aDirection);
 	Vector2<T> GetOrigin() const;
 	Vector2<T> GetUnitVector() const;
 

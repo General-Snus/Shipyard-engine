@@ -26,7 +26,9 @@ bool GraphicsEngineUtilities::GenerateSceneForIcon(std::shared_ptr<Mesh> meshAss
 		auto& camera = GetRenderer().newScene->GetGOM().GetCamera().GetComponent<Camera>();
 		camera.SetResolution(res);
 		auto& transform = camera.transform();
-		const Vector3f position = meshAsset->Bounds.GetCenter() + 0.5f * Vector3f(-meshAsset->Bounds.GetRadius(), meshAsset->Bounds.GetRadius(), -meshAsset->Bounds.GetRadius());
+		const Vector3f position = meshAsset->Bounds.GetCenter() + 0.5f * Vector3f(-meshAsset->Bounds.GetRadius(),
+																				  meshAsset->Bounds.GetRadius(),
+																				  -meshAsset->Bounds.GetRadius());
 		transform.SetPosition(position);
 		transform.LookAt(meshAsset->Bounds.GetCenter());
 
@@ -43,7 +45,7 @@ bool GraphicsEngineUtilities::GenerateSceneForIcon(std::shared_ptr<Mesh> meshAss
 
 	const auto newViewport = std::make_shared<Viewport>(true, res, GetRenderer().newScene, renderTarget);
 	newViewport->Initialize();
-	//TODO Problematic, I should separate the editorWindow viewport and the viewport struct
+	// TODO Problematic, I should separate the editorWindow viewport and the viewport struct
 	GetRenderer().AddRenderJob(newViewport);
 	return true;
 }

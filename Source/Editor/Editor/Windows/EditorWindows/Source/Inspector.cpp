@@ -5,7 +5,7 @@
 #include "Engine/AssetManager/ComponentSystem/Components/Transform.h"
 #include "Engine/AssetManager/Enums.h"
 #include "Tools/Logging/Logging.h"
-#include "Tools/Utilities/TemplateHelpers.h" 
+#include "Tools/Utilities/TemplateHelpers.h"
 #include "imgui.h"
 #include "imgui_internal.h"
 #include <Engine/AssetManager/AssetManager.h>
@@ -64,13 +64,13 @@ void Inspector::RenderImGUi()
 		ImGui::PushItemWidth(200);
 
 		constexpr auto& layers = magic_enum::enum_names<Layer>();
-		constexpr auto  enumCount = magic_enum::enum_count<Layer>();
+		constexpr auto enumCount = magic_enum::enum_count<Layer>();
 
 		std::vector<const char*> testArray;
 		for_sequence<enumCount>([&testArray](auto i) constexpr { testArray.emplace_back(layers[i].data()); });
 
 		const auto flagLayer = static_cast<int>(gameobject.GetLayer());
-		int       currentLayer = static_cast<int>(std::log2(flagLayer));
+		int currentLayer = static_cast<int>(std::log2(flagLayer));
 		if (ImGui::Combo("##Tag", &currentLayer, testArray.data(), enumCount))
 		{
 			gameobject.SetLayer(static_cast<Layer>(1 << currentLayer));

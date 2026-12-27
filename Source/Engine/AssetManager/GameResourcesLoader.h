@@ -11,7 +11,7 @@ public:
 	template <class T>
 	bool Find(const std::filesystem::path& aFilePath) const;
 	template <class T>
-	std::shared_ptr<T>         Load(const std::filesystem::path& aFilePath);
+	std::shared_ptr<T> Load(const std::filesystem::path& aFilePath);
 	std::shared_ptr<AssetBase> TryLoad(const std::filesystem::path& path);
 	template <class T>
 	std::shared_ptr<T> ForceLoad(const std::filesystem::path& aFilePath);
@@ -23,7 +23,7 @@ template <class T>
 bool GameResourcesLoader::Find(const std::filesystem::path& aFilePath) const
 {
 	OPTICK_EVENT();
-	const std::type_info*          typeInfo = &typeid(T);
+	const std::type_info* typeInfo = &typeid(T);
 	const std::shared_ptr<Library> library = GetLibraryOfType<T>();
 
 	if (!library)
@@ -32,7 +32,7 @@ bool GameResourcesLoader::Find(const std::filesystem::path& aFilePath) const
 	}
 
 	const std::filesystem::path Identifier = aFilePath;
-	std::filesystem::path       loadObjectFrom = workingDirectory / aFilePath;
+	std::filesystem::path loadObjectFrom = workingDirectory / aFilePath;
 
 	return library->Has(Identifier);
 }
@@ -41,7 +41,7 @@ template <class T>
 std::shared_ptr<T> GameResourcesLoader::Load(const std::filesystem::path& aFilePath)
 {
 	OPTICK_EVENT();
-	const std::type_info*    typeInfo = &typeid(T);
+	const std::type_info* typeInfo = &typeid(T);
 	std::shared_ptr<Library> library = GetLibraryOfType<T>();
 
 	if (!library)
@@ -73,7 +73,7 @@ template <class T>
 std::shared_ptr<T> GameResourcesLoader::ForceLoad(const std::filesystem::path& aFilePath)
 {
 	OPTICK_EVENT();
-	const std::type_info*    typeInfo = &typeid(T);
+	const std::type_info* typeInfo = &typeid(T);
 	std::shared_ptr<Library> library = GetLibraryOfType<T>();
 
 	if (!library)
@@ -107,7 +107,7 @@ template <class T>
 std::shared_ptr<T> GameResourcesLoader::Create(const std::filesystem::path& aFilePath)
 {
 	OPTICK_EVENT();
-	const std::type_info*    typeInfo = &typeid(T);
+	const std::type_info* typeInfo = &typeid(T);
 	std::shared_ptr<Library> library = GetLibraryOfType<T>();
 
 	if (!library)

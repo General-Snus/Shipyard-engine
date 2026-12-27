@@ -1,10 +1,10 @@
 #pragma once
-#include "Tools\Logging\Logging.h" 
-#include <cassert> 
-#include <format> 
-#include <memory> 
-#include <string> 
-#include <vector> 
+#include "Tools\Logging\Logging.h"
+#include <cassert>
+#include <format>
+#include <memory>
+#include <string>
+#include <vector>
 
 class BaseCommand
 {
@@ -30,7 +30,7 @@ public:
 	}
 
 protected:
-	bool        mergeBlocker = false;
+	bool mergeBlocker = false;
 	std::string description = "Unknown command";
 };
 
@@ -61,7 +61,7 @@ public:
 			commandList.erase(commandList.begin() + (cursor + 1), commandList.end());
 		}
 
-		commandList.push_back({ ptr });
+		commandList.push_back({ptr});
 		cursor = commandList.size() - 1;
 	}
 
@@ -70,7 +70,7 @@ public:
 		return commandList;
 	}
 
-	// assumed complete command 
+	// assumed complete command
 	void addCommand(const CommandPacket& ptr)
 	{
 		if (ptr.empty() || commandList.size() > cursor && ptr.front()->merge(commandList.at(cursor).back().get()))
@@ -100,7 +100,7 @@ public:
 		{
 			commandList.erase(commandList.begin() + (cursor + 1), commandList.begin() + commandList.size());
 		}
-		commandList.push_back({ ptr });
+		commandList.push_back({ptr});
 		cursor = (commandList.size() - 1);
 	}
 
@@ -157,5 +157,5 @@ public:
 
 private:
 	std::vector<CommandPacket> commandList;
-	size_t                     cursor = 0;
+	size_t cursor = 0;
 };

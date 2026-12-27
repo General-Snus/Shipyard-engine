@@ -19,8 +19,8 @@ void ParticleEmitter::InitParticle(Particlevertex& vertex) const
 	vertex.Velocity = settings.StartVelocity;
 }
 
-ParticleEmitter::ParticleEmitter(const std::filesystem::path& aFilePath) : AssetBase(aFilePath), stride(0), offset(0),
-                                                                           primitiveTopology(0)
+ParticleEmitter::ParticleEmitter(const std::filesystem::path& aFilePath)
+	: AssetBase(aFilePath), stride(0), offset(0), primitiveTopology(0)
 {
 	LOGGER.Err("NotImplementedException");
 	assert(false);
@@ -39,8 +39,8 @@ ParticleEmitter::ParticleEmitter(const ParticleEmitterTemplate& aTemplate) : Ass
 
 	settings = aTemplate.EmmiterSettings;
 	primitiveTopology = D3D11_PRIMITIVE_TOPOLOGY_POINTLIST;
-	if (settings.MaxParticles == 0 || static_cast<int>(std::ceil(settings.SpawnRate * settings.LifeTime)) < settings.
-		MaxParticles)
+	if (settings.MaxParticles == 0 ||
+		static_cast<int>(std::ceil(settings.SpawnRate * settings.LifeTime)) < settings.MaxParticles)
 	{
 		settings.MaxParticles = static_cast<int>(std::ceil(settings.SpawnRate * settings.LifeTime));
 	}
@@ -53,12 +53,12 @@ ParticleEmitter::ParticleEmitter(const ParticleEmitterTemplate& aTemplate) : Ass
 		part.Lifetime = settings.LifeTime + 1;
 	}
 
-	//if (!RHI::CreateDynamicVertexBuffer(vertexBuffer,particles.size(),sizeof(Particlevertex)))
+	// if (!RHI::CreateDynamicVertexBuffer(vertexBuffer,particles.size(),sizeof(Particlevertex)))
 	{
 		LOGGER.Err("Failed to create vertex buffer");
 		return;
 	}
-	//stride = sizeof(Particlevertex);
+	// stride = sizeof(Particlevertex);
 }
 
 void ParticleEmitter::Init()
@@ -70,7 +70,7 @@ void ParticleEmitter::Update(float aDeltaTime)
 	aDeltaTime = aDeltaTime * settings.SimulationSpeed;
 
 	secondCounter += settings.SpawnRate * aDeltaTime;
-	spawnedThisFrame = std::floor(secondCounter) + 0.1f; //point exactness
+	spawnedThisFrame = std::floor(secondCounter) + 0.1f; // point exactness
 	secondCounter -= spawnedThisFrame;
 
 	for (auto& aParticle : particles)
@@ -97,37 +97,37 @@ void ParticleEmitter::Update(float aDeltaTime)
 void ParticleEmitter::Draw()
 {
 	SetAsResource();
-	//RHI::Draw(static_cast<unsigned int>(particles.size()));
+	// RHI::Draw(static_cast<unsigned int>(particles.size()));
 }
 
 void ParticleEmitter::SetAsResource() const
 {
-	//auto result = ((HRESULT)1L);
+	// auto result = ((HRESULT)1L);
 
-	//D3D11_MAPPED_SUBRESOURCE bufferData;
-	//ZeroMemory(&bufferData,sizeof(D3D11_MAPPED_SUBRESOURCE));
+	// D3D11_MAPPED_SUBRESOURCE bufferData;
+	// ZeroMemory(&bufferData,sizeof(D3D11_MAPPED_SUBRESOURCE));
 
-	//result = RHI::Context->Map(
+	// result = RHI::Context->Map(
 	//	vertexBuffer.Get(),
 	//	0,
 	//	D3D11_MAP_WRITE_DISCARD,
 	//	0,
 	//	&bufferData);
 
-	//if (FAILED(result))
+	// if (FAILED(result))
 	//{
 	//	Logger.Log("Failed to create vertex buffer for particle emitter");
 	//	assert(false);
-	//}
+	// }
 
-	//memcpy_s(
+	// memcpy_s(
 	//	bufferData.pData,
 	//	sizeof(Particlevertex) * particles.size(),
 	//	&particles[0],
 	//	sizeof(Particlevertex) * particles.size()
 	//);
 
-	//RHI::Context->Unmap(vertexBuffer.Get(),0);
+	// RHI::Context->Unmap(vertexBuffer.Get(),0);
 
 	///*RHI::ConfigureInputAssembler
 	//(
@@ -138,8 +138,8 @@ void ParticleEmitter::SetAsResource() const
 	//	Particlevertex::InputLayout
 	//);*/
 
-	//if (texture->isLoadedComplete)
+	// if (texture->isLoadedComplete)
 	//{
 	//	RHI::SetTextureResource(PIPELINE_STAGE_PIXEL_SHADER,REG_colorMap,texture->GetRawTexture().get());
-	//}
+	// }
 }

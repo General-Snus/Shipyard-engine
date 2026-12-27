@@ -9,8 +9,8 @@
 #include "DirectX/XTK/Inc/SimpleMath.h"
 #include "Tools\Utilities\LinearAlgebra\Vector3.hpp"
 
-Camera::Camera(const SY::UUID anOwnerId,GameObjectManager* aManager)
-	: Component(anOwnerId,aManager),localTransform(0,nullptr)
+Camera::Camera(const SY::UUID anOwnerId, GameObjectManager* aManager)
+	: Component(anOwnerId, aManager), localTransform(0, nullptr)
 {
 	localTransform.Init();
 
@@ -19,8 +19,8 @@ Camera::Camera(const SY::UUID anOwnerId,GameObjectManager* aManager)
 #ifdef Flashlight
 	gameObject().AddComponent<Light>(eLightType::Spot);
 	std::weak_ptr<SpotLight> pLight = GetComponent<Light>().GetData<SpotLight>();
-	pLight.lock()->Position = Vector3f(0,0,0);
-	pLight.lock()->Color = Vector3f(1,1,1);
+	pLight.lock()->Position = Vector3f(0, 0, 0);
+	pLight.lock()->Color = Vector3f(1, 1, 1);
 	pLight.lock()->Power = 2000.0f * Kilo;
 	pLight.lock()->Range = 1000;
 	pLight.lock()->Direction = {0, -1, 0};
@@ -36,11 +36,11 @@ void Camera::Update()
 	ViewMatrix();
 	UpdateProjection();
 
-	if(IsInControll)
+	if (IsInControll)
 	{
 		EditorCameraControlls();
 #ifdef Flashlight
-		if(Input.GetInstance().IsKeyPressed((int)Keys::F))
+		if (Input.GetInstance().IsKeyPressed((int) Keys::F))
 		{
 			GetComponent<Light>().BindDirectionToTransform(!GetComponent<Light>().GetIsBound());
 		}
@@ -51,22 +51,22 @@ void Camera::Update()
 void Camera::EditorCameraControlls()
 {
 	Transform& aTransform = localTransform;
-	if(HasComponent<Transform>())
+	if (HasComponent<Transform>())
 	{
 		aTransform = this->gameObject().GetComponent<Transform>();
 	}
 
-	const float     aTimeDelta = TimerInstance.getDeltaTime();
-	Vector3f        mdf = cameraSpeed;
-	float           rotationSpeed = 10000;
+	const float aTimeDelta = TimerInstance.getDeltaTime();
+	Vector3f mdf = cameraSpeed;
+	float rotationSpeed = 10000;
 	constexpr float mousePower = 500.f;
 
-	if(Input.IsKeyHeld(Keys::SHIFT))
+	if (Input.IsKeyHeld(Keys::SHIFT))
 	{
 		mdf = Vector3f();
 	}
 
-	if(Input.IsKeyHeld(Keys::LCONTROL))
+	if (Input.IsKeyHeld(Keys::LCONTROL))
 	{
 		mdf = Vector3f();
 		rotationSpeed = 0;
@@ -74,7 +74,7 @@ void Camera::EditorCameraControlls()
 
 	bool anyMouseKeyHeld = false;
 
-	if(Input.IsKeyHeld(Keys::MBUTTON))
+	if (Input.IsKeyHeld(Keys::MBUTTON))
 	{
 		anyMouseKeyHeld = true;
 		const Vector3f movementUp = Math::GlobalUp * Input.GetMousePositionDelta().y * mousePower;
@@ -82,21 +82,19 @@ void Camera::EditorCameraControlls()
 		aTransform.Move((movementUp + movementRight) * aTimeDelta * mdf);
 	}
 
-	if(Input.IsKeyHeld(Keys::MOUSERBUTTON))
+	if (Input.IsKeyHeld(Keys::MOUSERBUTTON))
 	{
 		anyMouseKeyHeld = true;
 		const Vector3f mouseDeltaVector = {
 			std::abs(Input.GetMousePositionDelta().y) > 0.001f ? -Input.GetMousePositionDelta().y : 0.f,
-			std::abs(Input.GetMousePositionDelta().x) > 0.001f ? Input.GetMousePositionDelta().x : 0.f,
-			0.0f
-		};
+			std::abs(Input.GetMousePositionDelta().x) > 0.001f ? Input.GetMousePositionDelta().x : 0.f, 0.0f};
 
 		const auto rotationVector = mouseDeltaVector * rotationSpeed * aTimeDelta;
 
 		const auto eulerRotation = aTransform.euler();
 		bool clamp = rotationVector.x < 0 && eulerRotation.x < -80.0f || rotationVector.x > 0 && eulerRotation.x > 80.0;
 
-		if(!clamp)
+		if (!clamp)
 		{
 			aTransform.Rotate(rotationVector.x);
 		}
@@ -105,21 +103,16 @@ void Camera::EditorCameraControlls()
 			aTransform.SetRotation(eulerRotation);
 		}
 
-		aTransform.Rotate(0.0f,rotationVector.y,0.0f,WORLD);
-
-
+		aTransform.Rotate(0.0f, rotationVector.y, 0.0f, WORLD);
 	}
 
-	if(Input.IsKeyHeld(Keys::MOUSELBUTTON))
+	if (Input.IsKeyHeld(Keys::MOUSELBUTTON))
 	{
 		anyMouseKeyHeld = true;
 		const Vector3f mouseDeltaVector = {
-			0.0f,
-			std::abs(Input.GetMousePositionDelta().x) > 0.001f ? Input.GetMousePositionDelta().x : 0.f,
-			0.0f
-		};
+			0.0f, std::abs(Input.GetMousePositionDelta().x) > 0.001f ? Input.GetMousePositionDelta().x : 0.f, 0.0f};
 		const auto rotationVector = mouseDeltaVector * rotationSpeed * aTimeDelta;
-		aTransform.Rotate(0.0f,rotationVector.y,0.0f,WORLD);
+		aTransform.Rotate(0.0f, rotationVector.y, 0.0f, WORLD);
 
 		Vector3f newForward = aTransform.GetForward() + aTransform.GetUp();
 		newForward.y = 0;
@@ -127,73 +120,73 @@ void Camera::EditorCameraControlls()
 		aTransform.Move(newForward * Input.GetMousePositionDelta().y * mousePower * aTimeDelta * mdf);
 	}
 
-	if(Input.GetMouseWheelDelta() > Input.g_MouseWheelDeadZone)
+	if (Input.GetMouseWheelDelta() > Input.g_MouseWheelDeadZone)
 	{
-		if(anyMouseKeyHeld)
+		if (anyMouseKeyHeld)
 		{
-			cameraSpeed = std::clamp(cameraSpeed * 1.1f,.5f,static_cast<float>(INT_MAX));
+			cameraSpeed = std::clamp(cameraSpeed * 1.1f, .5f, static_cast<float>(INT_MAX));
 		}
 		else
 		{
 			aTransform.Move(aTransform.GetForward() * 5.0f * aTimeDelta * mdf);
 		}
 	}
-	if(Input.GetMouseWheelDelta() < -Input.g_MouseWheelDeadZone)
+	if (Input.GetMouseWheelDelta() < -Input.g_MouseWheelDeadZone)
 	{
-		if(anyMouseKeyHeld)
+		if (anyMouseKeyHeld)
 		{
-			cameraSpeed = std::clamp(cameraSpeed * 0.95f,.5f,static_cast<float>(INT_MAX));
+			cameraSpeed = std::clamp(cameraSpeed * 0.95f, .5f, static_cast<float>(INT_MAX));
 		}
 		else
 		{
 			aTransform.Move(-aTransform.GetForward() * 5.0f * aTimeDelta * mdf);
 		}
 	}
-	if(anyMouseKeyHeld)
+	if (anyMouseKeyHeld)
 	{
-		if(Input.IsKeyHeld(Keys::W))
+		if (Input.IsKeyHeld(Keys::W))
 		{
 			aTransform.Move(aTransform.GetForward() * aTimeDelta * mdf);
 		}
-		if(Input.IsKeyHeld(Keys::S))
+		if (Input.IsKeyHeld(Keys::S))
 		{
 			aTransform.Move(-aTransform.GetForward() * aTimeDelta * mdf);
 		}
-		if(Input.IsKeyHeld(Keys::D))
+		if (Input.IsKeyHeld(Keys::D))
 		{
 			aTransform.Move(aTransform.GetRight() * aTimeDelta * mdf);
 		}
-		if(Input.IsKeyHeld(Keys::A))
+		if (Input.IsKeyHeld(Keys::A))
 		{
 			aTransform.Move(-aTransform.GetRight() * aTimeDelta * mdf);
 		}
 
-		if(Input.IsKeyHeld(Keys::E))
+		if (Input.IsKeyHeld(Keys::E))
 		{
 			aTransform.Move(Math::GlobalUp * aTimeDelta * mdf);
 		}
 
-		if(Input.IsKeyHeld(Keys::Q))
+		if (Input.IsKeyHeld(Keys::Q))
 		{
 			aTransform.Move(-Math::GlobalUp * aTimeDelta * mdf);
 		}
 	}
 
-	//LOGGER.Log(aTransform.euler().toString());
+	// LOGGER.Log(aTransform.euler().toString());
 }
 
-std::array<Vector4f,4> Camera::GetFrustrumCorners() const
+std::array<Vector4f, 4> Camera::GetFrustrumCorners() const
 {
-	constexpr float         farplane = 10000; // I dont use farplanes but some effect wants them anyway
-	const float             halfHeight = farplane * tanf(0.25f * FowInRad());
-	const float             halfWidth = APRatio() * halfHeight;
-	std::array<Vector4f,4> corners;
+	constexpr float farplane = 10000; // I dont use farplanes but some effect wants them anyway
+	const float halfHeight = farplane * tanf(0.25f * FowInRad());
+	const float halfWidth = APRatio() * halfHeight;
+	std::array<Vector4f, 4> corners;
 	corners[0] = {-halfWidth, -halfHeight, farplane, 0.0f};
 	corners[1] = {-halfWidth, halfHeight, farplane, 0.0f};
 	corners[2] = {halfWidth, +halfHeight, farplane, 0.0f};
 	corners[3] = {+halfWidth, -halfHeight, farplane, 0.0f};
 
-	for(auto& i : corners)
+	for (auto& i : corners)
 	{
 		i.Normalize();
 	}
@@ -208,22 +201,22 @@ Vector3f Camera::GetPointerDirection(const Vector2f position)
 	viewPosition.y = position.y;
 	viewPosition.w = 1.0f;
 
-	const Matrix   mvp = Matrix::Invert(ViewMatrix() * GetProjection());
+	const Matrix mvp = Matrix::Invert(ViewMatrix() * GetProjection());
 
 	viewPosition.z = 0.0f;
 	Vector4f outStart = viewPosition * mvp;
 	viewPosition.z = 1.0f;
 	Vector4f outEnd = viewPosition * mvp;
 
-	if(outEnd.w == 0 || outStart.w == 0)
+	if (outEnd.w == 0 || outStart.w == 0)
 	{
-		return {0,0,0};
+		return {0, 0, 0};
 	}
 
 	outEnd /= outEnd.w;
 	outStart /= outStart.w;
 
-	//This looks weird, reasoning is that i have inverted nearfar planes so its the opposite direction
+	// This looks weird, reasoning is that i have inverted nearfar planes so its the opposite direction
 	return (outStart - outEnd).xyz();
 }
 
@@ -259,21 +252,21 @@ FrameBuffer Camera::GetFrameBuffer()
 	buffer.camera_position = transform.GetPosition();
 	buffer.camera_forward = transform.GetForward();
 
-	buffer.camera_jitter = {0,0};
+	buffer.camera_jitter = {0, 0};
 	buffer.camera_far = farfield;
 	buffer.camera_near = nearField;
 
-	buffer.ambient_color = {0,0};
-	buffer.sun_direction = {0,0};
-	buffer.sun_color = {0,0};
-	buffer.cascade_splits = {0,0};
+	buffer.ambient_color = {0, 0};
+	buffer.sun_direction = {0, 0};
+	buffer.sun_color = {0, 0};
+	buffer.cascade_splits = {0, 0};
 
 	buffer.render_resolution = Vector2ui(resolution);
 	buffer.display_resolution = WindowInstance.MonitorResolution();
 
 	buffer.mouse_normalized_coords = Input.GetMousePositionNDC();
 	buffer.delta_time = TimerInstance.getDeltaTime();
-	buffer.total_time = (float)TimerInstance.getTotalTime();
+	buffer.total_time = (float) TimerInstance.getTotalTime();
 
 	buffer.render_mode = static_cast<int>(filter);
 	buffer.lights_idx = 0;
@@ -290,7 +283,7 @@ FrameBuffer Camera::GetFrameBuffer()
 
 Transform& Camera::LocalTransform()
 {
-	if(HasComponent<Transform>())
+	if (HasComponent<Transform>())
 	{
 		return GetComponent<Transform>();
 	}
@@ -299,7 +292,7 @@ Transform& Camera::LocalTransform()
 
 const Transform& Camera::LocalTransform() const
 {
-	if(HasComponent<Transform>())
+	if (HasComponent<Transform>())
 	{
 		return GetComponent<Transform>();
 	}
@@ -310,7 +303,7 @@ void Camera::UpdateProjection()
 {
 	fow = std::clamp(fow, 0.1f, 360.f);
 	farfield = std::clamp(farfield, nearField, std::numeric_limits<float>::max());
-	nearField = std::clamp(nearField, 0.000001f, farfield); 
+	nearField = std::clamp(nearField, 0.000001f, farfield);
 
 	if (!isOrtho)
 	{
@@ -324,7 +317,8 @@ void Camera::UpdateProjection()
 			fl = std::clamp(fl, 0.0001f, std::numeric_limits<float>::max());
 		}
 
-		const auto dxMatrix = DirectX::XMMatrixOrthographicLH(orthoRect.x* APRatio(), orthoRect.y, farfield, nearField);
+		const auto dxMatrix =
+			DirectX::XMMatrixOrthographicLH(orthoRect.x * APRatio(), orthoRect.y, farfield, nearField);
 		m_Projection = Matrix(&dxMatrix);
 	}
 }
@@ -351,18 +345,18 @@ Vector4f Camera::WoldSpaceToPostProjectionSpace(Vector3f aEntity)
 
 bool Camera::InspectorView()
 {
-	if(!Component::InspectorView())
+	if (!Component::InspectorView())
 	{
 		return false;
 	}
 	bool changed = Reflect();
-	 
-	if(isOrtho)
+
+	if (isOrtho)
 	{
 		changed |= ImGui::DragFloat2("OrthoCamera Height and width", &orthoRect.x);
 	}
 
-	if(changed)
+	if (changed)
 	{
 		UpdateProjection();
 	}

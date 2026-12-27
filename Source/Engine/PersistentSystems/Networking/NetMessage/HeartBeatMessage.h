@@ -1,6 +1,6 @@
-#pragma once 
+#pragma once
 #include "NetMessage.h"
-#include <cstring>  
+#include <cstring>
 
 struct HeartBeatData
 {

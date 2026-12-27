@@ -2,8 +2,14 @@
 #include <assert.h>
 #include <vector>
 
-inline int Parent(int i) { return (i - 1) / 2; }
-inline int Child(int i, bool Right) { return (2 * i + static_cast<int>(Right) + 1); }
+inline int Parent(int i)
+{
+	return (i - 1) / 2;
+}
+inline int Child(int i, bool Right)
+{
+	return (2 * i + static_cast<int>(Right) + 1);
+}
 
 template <class T>
 class Heap
@@ -12,22 +18,22 @@ public:
 	Heap();
 	Heap(int allocate);
 	~Heap();
-	//Returnerar antal element i heapen
+	// Returnerar antal element i heapen
 	int GetSize() const;
-	//Lägger till elementet i heapen
-	void Enqueue(const T& aElement); //lägger till elementet i heapen
-	//Returnerar det största elementet i heapen
+	// Lägger till elementet i heapen
+	void Enqueue(const T& aElement); // lägger till elementet i heapen
+	// Returnerar det största elementet i heapen
 	const T& GetTop() const;
-	//Tar bort det största elementet ur heapen och returnerar det
+	// Tar bort det största elementet ur heapen och returnerar det
 	T Dequeue();
 
 protected:
 	void Upshift(int i);
 	void Downshift(int i);
-	T*   GetArray();
+	T* GetArray();
 
 private:
-	T*  arr;
+	T* arr;
 	int size;
 };
 

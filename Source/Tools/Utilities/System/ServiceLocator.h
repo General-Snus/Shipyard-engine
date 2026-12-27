@@ -3,7 +3,7 @@
 #include <External/Optick/include/optick.h>
 #include <Tools/Utilities/Math.hpp>
 #include <cassert>
-#include <map> 
+#include <map>
 #include <memory>
 #include <stdexcept>
 #include <typeindex>
@@ -15,13 +15,14 @@ class ServiceLocator
 {
 	friend class Singleton;
 
-  public:
-	SHIPYARD_API static ServiceLocator &Instance();
+public:
+	SHIPYARD_API static ServiceLocator& Instance();
 
-	static void SyncInstances(ServiceLocator &locator);
+	static void SyncInstances(ServiceLocator& locator);
 
 
-	template <typename T> T &GetService()
+	template <typename T>
+	T& GetService()
 	{
 		OPTICK_EVENT();
 		const auto it = services.find(std::type_index(typeid(T)));
@@ -29,23 +30,24 @@ class ServiceLocator
 		{
 			return ProvideService<T>();
 		}
-		return *static_cast<T *>(services[std::type_index(typeid(T))].get());
+		return *static_cast<T*>(services[std::type_index(typeid(T))].get());
 	}
 
-	template <typename T> T &ProvideService()
+	template <typename T>
+	T& ProvideService()
 	{
 		OPTICK_EVENT();
 		services[std::type_index(typeid(T))] = std::make_unique<T>();
-		return *static_cast<T *>(services[std::type_index(typeid(T))].get());
+		return *static_cast<T*>(services[std::type_index(typeid(T))].get());
 	}
 
-  private:
+private:
 	std::map<std::type_index, std::unique_ptr<Singleton>> services;
 
-	static inline ServiceLocator *instance;
+	static inline ServiceLocator* instance;
 	static constexpr unsigned long sharedMemorySize = 1024 * 1024;
-	static void *OpenOrCreateSharedMemory(); 
+	static void* OpenOrCreateSharedMemory();
 
-	static void *MapSharedMemory(void *hMapFile);
-	static void UnmapSharedMemory(void *pBuf);
+	static void* MapSharedMemory(void* hMapFile);
+	static void UnmapSharedMemory(void* pBuf);
 };

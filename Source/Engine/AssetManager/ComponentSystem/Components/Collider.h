@@ -14,10 +14,10 @@ public:
 	Collider() = delete;
 	Collider(SY::UUID anOwnerId, GameObjectManager* aManager);
 	Collider(SY::UUID anOwnerId, GameObjectManager* aManager, const std::filesystem::path& aPath);
-	void     Update() override;
+	void Update() override;
 	Vector3f GetClosestPosition(Vector3f position) const;
 	Vector3f GetNormalToward(Vector3f position) const;
-	void     Destroy() override;
+	void Destroy() override;
 
 	eColliderType GetColliderType() const
 	{
@@ -35,9 +35,10 @@ public:
 	bool drawDebugLines = true;
 	bool isTrigger = false;
 
-	static void Serialize(StreamWriter& writer, Collider& data)
+	static void Serialize(TextSerializer& writer, Collider& data)
 	{
-		writer; data;
+		writer;
+		data;
 		throw NotImplemented();
 	}
 

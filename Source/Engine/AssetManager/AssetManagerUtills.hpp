@@ -1,4 +1,4 @@
-#pragma once 
+#pragma once
 #include <Editor/Editor/Core/Editor.h>
 #include <Editor/Editor/Windows/EditorWindows/CustomFuncWindow.h>
 #include <Editor\Editor\Helpers\ImGuiHelpers.h>
@@ -19,7 +19,7 @@ concept SupportOwnWindow = requires(T a) { a.InspectorView(); };
 template <typename asset = Mesh>
 void PopUpContextForAsset(std::shared_ptr<asset>& replace)
 {
-	ImGui::SetNextWindowSize({ 0, 200 });
+	ImGui::SetNextWindowSize({0, 200});
 	if (ImGui::BeginPopupContextItem())
 	{
 		static char buf[128] = "";
@@ -39,7 +39,8 @@ void PopUpContextForAsset(std::shared_ptr<asset>& replace)
 			}
 
 			const std::string name = path.filename().string();
-			if (!keyTerm.empty() && Math::Levenshtein::distance(name, keyTerm) >= Math::Levenshtein::maxSize(name, keyTerm))
+			if (!keyTerm.empty() &&
+				Math::Levenshtein::distance(name, keyTerm) >= Math::Levenshtein::maxSize(name, keyTerm))
 			{
 				continue;
 			}
@@ -49,8 +50,7 @@ void PopUpContextForAsset(std::shared_ptr<asset>& replace)
 
 		if (!keyTerm.empty())
 		{
-			std::ranges::sort(sortedList, [=](const localPair& a, const localPair& b)
-			{
+			std::ranges::sort(sortedList, [=](const localPair& a, const localPair& b) {
 				return Math::Levenshtein::distance(a.first, keyTerm) < Math::Levenshtein::distance(b.first, keyTerm);
 			});
 		}
@@ -64,7 +64,7 @@ void PopUpContextForAsset(std::shared_ptr<asset>& replace)
 				const auto& [path, content] = sortedList[row];
 				ImGui::TextWrapped(path.c_str());
 				ImGui::SameLine();
-				if (ImGui::ImageButton(("PopUpContextMenu" + path).c_str(), content->GetEditorIcon(), { 100, 100 }))
+				if (ImGui::ImageButton(("PopUpContextMenu" + path).c_str(), content->GetEditorIcon(), {100, 100}))
 				{
 					replace = content;
 					ZeroMemory(buf, 128);
@@ -85,18 +85,17 @@ void SwitchableAsset(std::shared_ptr<assetType>& asset, std::string PayloadType,
 	if (asset)
 	{
 		ImGui::Text(asset->AssetPath.stem().string().c_str());
-		auto imageButtonClicked = ImGui::ImageButton(std::format("##EmptyWindow_ID:{}", reinterpret_cast<const char*>(asset.get())).c_str(), asset->GetEditorIcon(), { 100, 100 }, ImGuiButtonFlags_PressedOnDoubleClick);
+		auto imageButtonClicked =
+			ImGui::ImageButton(std::format("##EmptyWindow_ID:{}", reinterpret_cast<const char*>(asset.get())).c_str(),
+							   asset->GetEditorIcon(), {100, 100}, ImGuiButtonFlags_PressedOnDoubleClick);
 
 		if (imageButtonClicked && supportInspector)
 		{
 			if constexpr (SupportOwnWindow<std::shared_ptr<assetType>> ||
-				SupportOwnWindowPtr<std::shared_ptr<assetType>>)
+						  SupportOwnWindowPtr<std::shared_ptr<assetType>>)
 			{
-				auto newWindow = std::make_shared<CustomFuncWindow>(
-					asset->GetAssetPath().filename().string().c_str(),
-					0,
-					std::bind(&assetType::InspectorView, asset)
-				);
+				auto newWindow = std::make_shared<CustomFuncWindow>(asset->GetAssetPath().filename().string().c_str(),
+																	0, std::bind(&assetType::InspectorView, asset));
 				GetEditor().AddWindow(newWindow);
 			}
 		}
@@ -110,7 +109,7 @@ void SwitchableAsset(std::shared_ptr<assetType>& asset, std::string PayloadType,
 			texture = GetRenderer().GetDefaultTexture(eTextureType::MaterialMap);
 		}
 
-		ImGui::ImageButton((char*)&texture, texture, { 100, 100 }, ImGuiButtonFlags_PressedOnDoubleClick);
+		ImGui::ImageButton((char*) &texture, texture, {100, 100}, ImGuiButtonFlags_PressedOnDoubleClick);
 	}
 
 	if (ImGui::BeginItemTooltip())

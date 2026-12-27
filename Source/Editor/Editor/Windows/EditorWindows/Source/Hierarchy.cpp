@@ -44,7 +44,7 @@ void Hierarchy::PopupMenu(SY::UUID id)
 		if (ImGui::Selectable("Create Empty Child", false, flag))
 		{
 			const auto parent = Scene::activeManager().GetGameObject(id);
-			auto       child = GameObject::Create("Empty child");
+			auto child = GameObject::Create("Empty child");
 			child.transform().SetParent(parent.transform());
 
 			const auto ptr = std::make_shared<GameobjectAdded>(child);
@@ -72,8 +72,8 @@ void Hierarchy::PopupMenu(SY::UUID id)
 			// TODO add do in add command function its more logical that way
 
 			CommandPacket packet;
-			GameObject    obj = Scene::activeManager().GetGameObject(id);
-			const auto    parentCommand = std::make_shared<GameobjectDeleted>(obj);
+			GameObject obj = Scene::activeManager().GetGameObject(id);
+			const auto parentCommand = std::make_shared<GameobjectDeleted>(obj);
 
 			// TODO DELETE THE CILDS
 			//  for (auto const &i : obj.transform().GetAllChildren())
@@ -146,15 +146,15 @@ void Hierarchy::PopupMenu(SY::UUID id)
 void Hierarchy::RenderNode(Transform& transform)
 {
 	OPTICK_EVENT();
-	auto hierarchyFlags = ImGuiTreeNodeFlags_DefaultOpen |
-		ImGuiTreeNodeFlags_OpenOnDoubleClick | ImGuiTreeNodeFlags_SpanFullWidth;
+	auto hierarchyFlags =
+		ImGuiTreeNodeFlags_DefaultOpen | ImGuiTreeNodeFlags_OpenOnDoubleClick | ImGuiTreeNodeFlags_SpanFullWidth;
 
 	const auto& style = ImGui::GetStyle();
-	auto        color = style.Colors[ImGuiCol_Text];
+	auto color = style.Colors[ImGuiCol_Text];
 
 	const auto& data = transform.gameObject();
-	const auto  id = data.GetID();
-	bool        isSelected = false;
+	const auto id = data.GetID();
+	bool isSelected = false;
 	const auto& selectedObjects = GetEditor().GetSelectedGameObjects();
 	for (const auto& i : selectedObjects)
 	{
@@ -181,9 +181,8 @@ void Hierarchy::RenderNode(Transform& transform)
 
 		ImGui::PushStyleColor(ImGuiCol_Text, color);
 
-		const bool node_open =
-			ImGui::TreeNodeEx((void*)static_cast<intptr_t>(id), hierarchyFlags,
-				std::format("{} {}", ICON_FA_CUBE, data.GetName()).c_str());
+		const bool node_open = ImGui::TreeNodeEx((void*) static_cast<intptr_t>(id), hierarchyFlags,
+												 std::format("{} {}", ICON_FA_CUBE, data.GetName()).c_str());
 		DragDrop(transform);
 		if (ImGui::IsItemHovered())
 		{
@@ -254,7 +253,7 @@ inline void Hierarchy::DragDrop(Transform& transform)
 	}
 	if (ImGui::BeginDragDropSource(ImGuiDragDropFlags_SourceAllowNullID))
 	{
-		auto       obj = transform.gameObject();
+		auto obj = transform.gameObject();
 		const auto objCopy = GameObject(obj);
 		ImGui::SetDragDropPayload("HIERARCHY_NODE", &objCopy, sizeof(GameObject));
 
@@ -313,8 +312,7 @@ void Hierarchy::RenderImGUi()
 	{
 		OPTICK_EVENT("Sorting");
 		// sort the list
-		std::ranges::sort(sortedList, [&keyTerm](const localPair& a, const localPair& b)
-		{
+		std::ranges::sort(sortedList, [&keyTerm](const localPair& a, const localPair& b) {
 			return Math::Levenshtein::distance(a.first, keyTerm) < Math::Levenshtein::distance(b.first, keyTerm);
 		});
 	}

@@ -19,18 +19,18 @@ bool IsTargetInSight(GameObject input)
 {
 	input;
 	// Is there other targets active?
-	const Transform&       myTransform = input.GetComponent<Transform>();
+	const Transform& myTransform = input.GetComponent<Transform>();
 	const CombatComponent& myStats = input.GetComponent<CombatComponent>();
 
 	const Vector3f closestTarget = AIPollingManagerInstance.GetStation<MultipleTargets_PollingStation>("Targets")
-		->GetClosestAliveTarget(myTransform.GetPosition(),input)
-		.transform()
-		.GetPosition();
+									   ->GetClosestAliveTarget(myTransform.GetPosition(), input)
+									   .transform()
+									   .GetPosition();
 
 	const Vector3f direction = (closestTarget - myTransform.GetPosition()).GetNormalized();
 
-	if(direction.Dot(myTransform.GetForward()) > cos(Math::DEG_TO_RAD * myStats.myAttackCone)) // 10 degrees artificial
-		// spread
+	if (direction.Dot(myTransform.GetForward()) > cos(Math::DEG_TO_RAD * myStats.myAttackCone)) // 10 degrees artificial
+																								// spread
 	{
 		return true;
 	}
@@ -41,31 +41,32 @@ bool IsTargetInSight(GameObject input)
 bool IsTargetInRange(GameObject input)
 {
 	input;
-	const Transform&       myTransform = input.GetComponent<Transform>();
+	const Transform& myTransform = input.GetComponent<Transform>();
 	const CombatComponent& myStats = input.GetComponent<CombatComponent>();
 
-	const GameObject obj = AIPollingManagerInstance.GetStation<MultipleTargets_PollingStation>("Targets")->GetClosestTarget(myTransform.GetPosition(),input);
+	const GameObject obj =
+		AIPollingManagerInstance.GetStation<MultipleTargets_PollingStation>("Targets")->GetClosestTarget(
+			myTransform.GetPosition(), input);
 	const Vector3f closestTarget = obj.GetComponent<Transform>().GetPosition();
-	const float    distance = (closestTarget - myTransform.GetPosition()).Length();
+	const float distance = (closestTarget - myTransform.GetPosition()).Length();
 
-	if(distance < myStats.myVisionRange)
+	if (distance < myStats.myVisionRange)
 	{
 		Physics::RaycastHit hit;
-		Vector3f            color = {1,0,0};
-		const Vector3f      direction = (closestTarget - myTransform.GetPosition()).GetNormalized();
+		Vector3f color = {1, 0, 0};
+		const Vector3f direction = (closestTarget - myTransform.GetPosition()).GetNormalized();
 
-		if(Raycast(myTransform.GetPosition(),direction,hit,input,
-			static_cast<Layer>(static_cast<int>(Layer::Entities) | static_cast<int>(Layer::Default))))
+		if (Raycast(myTransform.GetPosition(), direction, hit, input,
+					static_cast<Layer>(static_cast<int>(Layer::Entities) | static_cast<int>(Layer::Default))))
 		{
-			if(hit.objectHit.GetID() == obj.GetID())
+			if (hit.objectHit.GetID() == obj.GetID())
 			{
-				color = {0,1,0};
-				GetRenderer().debugDrawer.AddDebugLine(myTransform.GetPosition(),closestTarget,color,
-																0.01f);
+				color = {0, 1, 0};
+				GetRenderer().debugDrawer.AddDebugLine(myTransform.GetPosition(), closestTarget, color, 0.01f);
 				return true;
 			}
 		}
-		GetRenderer().debugDrawer.AddDebugLine(myTransform.GetPosition(),closestTarget,color,0.01f);
+		GetRenderer().debugDrawer.AddDebugLine(myTransform.GetPosition(), closestTarget, color, 0.01f);
 	}
 	return false;
 }
@@ -77,7 +78,7 @@ bool IsTargetAlive(GameObject input)
 	const Transform& myTransform = input.GetComponent<Transform>();
 	const GameObject target =
 		AIPollingManagerInstance.GetStation<MultipleTargets_PollingStation>("Targets")->GetClosestAliveTarget(
-			myTransform.GetPosition(),input);
+			myTransform.GetPosition(), input);
 
 	return target.IsValid();
 }
@@ -86,7 +87,7 @@ bool IsDead(GameObject input)
 {
 	(input);
 
-	if(const auto* stats = input.TryGetComponent<CombatComponent>())
+	if (const auto* stats = input.TryGetComponent<CombatComponent>())
 	{
 		return stats->myHealth < 1;
 	}
@@ -98,8 +99,8 @@ bool DeathSpin(GameObject input)
 {
 	(input);
 	auto& physicsComponent = input.GetComponent<cPhysics_Kinematic>();
-	physicsComponent.ph_Angular_velocity = {0,500,0};
-	physicsComponent.ph_velocity = {0,0,0};
+	physicsComponent.ph_Angular_velocity = {0, 500, 0};
+	physicsComponent.ph_velocity = {0, 0, 0};
 	return true;
 }
 
@@ -107,7 +108,7 @@ bool IsFullyHealed(GameObject input)
 {
 	(input);
 
-	if(const auto* stats = input.TryGetComponent<CombatComponent>())
+	if (const auto* stats = input.TryGetComponent<CombatComponent>())
 	{
 		return stats->myHealth >= 100;
 	}
@@ -119,7 +120,7 @@ bool IsHealthy(GameObject input)
 {
 	(input);
 
-	if(const auto* stats = input.TryGetComponent<CombatComponent>())
+	if (const auto* stats = input.TryGetComponent<CombatComponent>())
 	{
 		return stats->myHealth > 25;
 	}
@@ -143,8 +144,8 @@ bool ShootAtTarget(GameObject input)
 {
 	(input);
 	auto& physicsComponent = input.GetComponent<cPhysics_Kinematic>();
-	SteeringBehaviour::DampenVelocity(&physicsComponent,10);
-	if(auto* stats = input.TryGetComponent<CombatComponent>())
+	SteeringBehaviour::DampenVelocity(&physicsComponent, 10);
+	if (auto* stats = input.TryGetComponent<CombatComponent>())
 	{
 		stats->FireProjectile();
 	}
@@ -155,15 +156,15 @@ bool Retreat(GameObject input)
 {
 	(input);
 
-	auto&       physicsComponent = input.GetComponent<cPhysics_Kinematic>();
+	auto& physicsComponent = input.GetComponent<cPhysics_Kinematic>();
 	const auto& transform = input.GetComponent<Transform>();
 
 	const Vector3f closestWell =
 		AIPollingManagerInstance.GetStation<MultipleTargets_PollingStation>("Healing")->GetClosestTargetPosition(
 			transform.GetPosition());
 	SteeringBehaviour::DampenVelocity(&physicsComponent);
-	SteeringBehaviour::LookAt(&physicsComponent,physicsComponent.ph_velocity,transform.GetForward(),5.0f);
-	if(SteeringBehaviour::Arrive(&physicsComponent,closestWell,transform.GetPosition(),1.0f,3.0f))
+	SteeringBehaviour::LookAt(&physicsComponent, physicsComponent.ph_velocity, transform.GetForward(), 5.0f);
+	if (SteeringBehaviour::Arrive(&physicsComponent, closestWell, transform.GetPosition(), 1.0f, 3.0f))
 	{
 		input.GetComponent<CombatComponent>().Healing();
 		return true;
@@ -174,11 +175,11 @@ bool Retreat(GameObject input)
 
 bool MoveFreely(GameObject input)
 {
-	auto&       physicsComponent = input.GetComponent<cPhysics_Kinematic>();
+	auto& physicsComponent = input.GetComponent<cPhysics_Kinematic>();
 	const auto& transform = input.GetComponent<Transform>();
 
-	SteeringBehaviour::LookAt(&physicsComponent,physicsComponent.ph_velocity,transform.GetForward(),50.0f);
-	SteeringBehaviour::Wander(&physicsComponent,transform.GetForward(),5.f);
+	SteeringBehaviour::LookAt(&physicsComponent, physicsComponent.ph_velocity, transform.GetForward(), 50.0f);
+	SteeringBehaviour::Wander(&physicsComponent, transform.GetForward(), 5.f);
 	SteeringBehaviour::DampenVelocity(&physicsComponent);
 
 	return true;
@@ -188,16 +189,16 @@ bool MoveToward(GameObject input)
 {
 	(input);
 
-	auto&       physicsComponent = input.GetComponent<cPhysics_Kinematic>();
+	auto& physicsComponent = input.GetComponent<cPhysics_Kinematic>();
 	const auto& transform = input.GetComponent<Transform>();
 
 	SteeringBehaviour::DampenVelocity(&physicsComponent);
-	SteeringBehaviour::LookAt(&physicsComponent,physicsComponent.ph_velocity,transform.GetForward(),5.0f);
+	SteeringBehaviour::LookAt(&physicsComponent, physicsComponent.ph_velocity, transform.GetForward(), 5.0f);
 	const Vector3f position =
 		AIPollingManagerInstance.GetStation<MultipleTargets_PollingStation>("Targets")->GetClosestTargetPosition(
-			transform.GetPosition(),input);
+			transform.GetPosition(), input);
 
-	SteeringBehaviour::Arrive(&physicsComponent,position,transform.GetPosition());
+	SteeringBehaviour::Arrive(&physicsComponent, position, transform.GetPosition());
 	return true;
 }
 
@@ -205,18 +206,18 @@ bool AlignToTarget(GameObject input)
 {
 	(input);
 
-	auto&       physicsComponent = input.GetComponent<cPhysics_Kinematic>();
+	auto& physicsComponent = input.GetComponent<cPhysics_Kinematic>();
 	const auto& transform = input.GetComponent<Transform>();
 
 	const GameObject closestTarget =
 		AIPollingManagerInstance.GetStation<MultipleTargets_PollingStation>("Targets")->GetClosestTarget(
-			transform.GetPosition(),input);
+			transform.GetPosition(), input);
 
 	const Vector3f direction = (closestTarget.transform().GetPosition() - transform.GetPosition()).GetNormalized();
 	const Vector3f fwd = transform.GetForward();
 
-	SteeringBehaviour::LookAt(&physicsComponent,direction,fwd,10.0f);
-	SteeringBehaviour::DampenVelocity(&physicsComponent,5);
+	SteeringBehaviour::LookAt(&physicsComponent, direction, fwd, 10.0f);
+	SteeringBehaviour::DampenVelocity(&physicsComponent, 5);
 
 	return true;
 }
@@ -230,7 +231,7 @@ nd::Status IsTargetInSight::update()
 {
 	const GameObject object = getBlackboard()->getGameObject("interatingGameobject");
 
-	if(GeneralizedAICommands::IsTargetInSight(object))
+	if (GeneralizedAICommands::IsTargetInSight(object))
 	{
 		return Status::Success;
 	}
@@ -241,7 +242,7 @@ nd::Status IsTargetInRange::update()
 {
 	const GameObject object = getBlackboard()->getGameObject("interatingGameobject");
 
-	if(GeneralizedAICommands::IsTargetInRange(object))
+	if (GeneralizedAICommands::IsTargetInRange(object))
 	{
 		return Status::Success;
 	}
@@ -252,7 +253,7 @@ nd::Status IsTargetAlive::update()
 {
 	const GameObject object = getBlackboard()->getGameObject("interatingGameobject");
 
-	if(GeneralizedAICommands::IsTargetAlive(object))
+	if (GeneralizedAICommands::IsTargetAlive(object))
 	{
 		return Status::Success;
 	}
@@ -262,7 +263,7 @@ nd::Status IsTargetAlive::update()
 nd::Status IsDead::update()
 {
 	const GameObject object = getBlackboard()->getGameObject("interatingGameobject");
-	if(GeneralizedAICommands::IsDead(object))
+	if (GeneralizedAICommands::IsDead(object))
 	{
 		return child->tick();
 	}
@@ -273,7 +274,7 @@ nd::Status IsHealthy::update()
 {
 	const GameObject object = getBlackboard()->getGameObject("interatingGameobject");
 
-	if(GeneralizedAICommands::IsHealthy(object))
+	if (GeneralizedAICommands::IsHealthy(object))
 	{
 		return child->tick();
 	}
@@ -290,7 +291,7 @@ nd::Status ShootAtTarget::update()
 nd::Status Retreat::update()
 {
 	const GameObject object = getBlackboard()->getGameObject("interatingGameobject");
-	if(GeneralizedAICommands::Retreat(object))
+	if (GeneralizedAICommands::Retreat(object))
 	{
 		return Status::Success;
 	}
@@ -307,7 +308,7 @@ nd::Status MoveFreely::update()
 nd::Status AlignToTarget::update()
 {
 	const GameObject object = getBlackboard()->getGameObject("interatingGameobject");
-	if(GeneralizedAICommands::AlignToTarget(object))
+	if (GeneralizedAICommands::AlignToTarget(object))
 	{
 		return Status::Success;
 	}
@@ -325,7 +326,7 @@ nd::Status IsFullyHealed::update()
 {
 	const GameObject object = getBlackboard()->getGameObject("interatingGameobject");
 
-	if(GeneralizedAICommands::IsFullyHealed(object))
+	if (GeneralizedAICommands::IsFullyHealed(object))
 	{
 		return child->tick();
 	}

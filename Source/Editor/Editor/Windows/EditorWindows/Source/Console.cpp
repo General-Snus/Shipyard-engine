@@ -1,6 +1,6 @@
 #include "../Console.h"
 
-#include <DirectX\DX12\Graphics\GPU.h> 
+#include <DirectX\DX12\Graphics\GPU.h>
 #include <External/Optick/include/optick.h>
 
 #include "imgui.h"
@@ -16,8 +16,7 @@ void Console::RenderImGUi()
 	using enum LoggerService::LogType;
 	const auto& style = ImGui::GetStyle();
 	const auto& buffer = LOGGER.m_Buffer;
-	auto        getButtonColor = [&](LoggerService::LogType val, LoggerService::LogType buttonType)
-	{
+	auto getButtonColor = [&](LoggerService::LogType val, LoggerService::LogType buttonType) {
 		if ((val & buttonType) == none)
 		{
 			return style.Colors[ImGuiCol_Button];
@@ -37,7 +36,9 @@ void Console::RenderImGUi()
 		}
 	}
 	ImGui::SameLine();
-	ImGui::Text(std::format("All: {}", buffer.messagesCount + buffer.warnCount + buffer.errCount + buffer.criticalCount + buffer.successCount).c_str());
+	ImGui::Text(std::format("All: {}", buffer.messagesCount + buffer.warnCount + buffer.errCount +
+										   buffer.criticalCount + buffer.successCount)
+					.c_str());
 	ImGui::SameLine();
 
 	ImGui::ColorButton("Messages:", getButtonColor(filter, message)) ? filter ^= message : none;
@@ -72,7 +73,7 @@ void Console::RenderImGUi()
 		pickedMessage = LoggerService::LogMsg();
 	}
 
-	const Vector2f spaceAvail = { ImGui::GetContentRegionAvail().x,ImGui::GetContentRegionAvail().y * 0.75f };
+	const Vector2f spaceAvail = {ImGui::GetContentRegionAvail().x, ImGui::GetContentRegionAvail().y * 0.75f};
 	if (ImGui::BeginChild("ScrollingRegion", static_cast<ImVec2>(spaceAvail)))
 	{
 		std::scoped_lock lock(LOGGER.mutexLock());
@@ -91,11 +92,10 @@ void Console::RenderImGUi()
 			}
 		}
 
-		clipper.Begin((int)clippedMessages.size(), ImGui::GetTextLineHeightWithSpacing());
+		clipper.Begin((int) clippedMessages.size(), ImGui::GetTextLineHeightWithSpacing());
 
 		while (clipper.Step())
 		{
-
 			for (int i = clipper.DisplayStart; i < clipper.DisplayEnd; ++i)
 			{
 				const auto& logEntity = clippedMessages[i];
@@ -148,12 +148,18 @@ void Console::PushDebugLayerToConsole()
 		for (size_t i = 0; i < pInfoQueue->GetNumStoredMessages(); i++)
 		{
 			HRESULT hr = pInfoQueue->GetMessage(i, NULL, &messageLength);
-			if (FAILED(hr)) { continue; }
+			if (FAILED(hr))
+			{
+				continue;
+			}
 			// Allocate space and get the message
 			bytes.resize(messageLength);
-			D3D12_MESSAGE* pMessage = (D3D12_MESSAGE*)bytes.data();
+			D3D12_MESSAGE* pMessage = (D3D12_MESSAGE*) bytes.data();
 			hr = pInfoQueue->GetMessage(i, pMessage, &messageLength);
-			if (FAILED(hr)) { continue; }
+			if (FAILED(hr))
+			{
+				continue;
+			}
 
 			std::string str;
 			str.reserve(pMessage->DescriptionByteLength);
@@ -170,10 +176,10 @@ void Console::PushDebugLayerToConsole()
 			case D3D12_MESSAGE_SEVERITY_WARNING:
 				LOGGER.Warn(str);
 				break;
-				//case D3D12_MESSAGE_SEVERITY_INFO:
+				// case D3D12_MESSAGE_SEVERITY_INFO:
 				//	LOGGER.Log(str);
 				//	break;
-				//case D3D12_MESSAGE_SEVERITY_MESSAGE:
+				// case D3D12_MESSAGE_SEVERITY_MESSAGE:
 				//	LOGGER.Log(str);
 				break;
 			default:

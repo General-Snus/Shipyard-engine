@@ -14,14 +14,14 @@ public:
 	void commandUndo() override;
 	void commandRedo() override;
 
-	bool        merge(BaseCommand* ptr) override;
+	bool merge(BaseCommand* ptr) override;
 	std::string getDescription() const override;
 
 private:
 	std::string m_VariableName = "UnknownVariable";
 	var* m_object;
-	var         m_OldValue;
-	var         m_NewValue;
+	var m_OldValue;
+	var m_NewValue;
 };
 
 template <typename var>
@@ -47,8 +47,7 @@ bool PointerVarChanged<var>::merge(BaseCommand* ptr)
 }
 
 template <typename var>
-PointerVarChanged<var>::PointerVarChanged(var* value, const var oldVal, const var newValue,
-										  const std::string& varName)
+PointerVarChanged<var>::PointerVarChanged(var* value, const var oldVal, const var newValue, const std::string& varName)
 	: m_VariableName(varName), m_object(value)
 {
 	if (!m_object)
@@ -100,7 +99,7 @@ template <typename var>
 std::string PointerVarChanged<var>::getDescription() const
 {
 	if constexpr (refl::trait::is_reflectable_v<var> && refl::trait::is_container_v<var> &&
-		refl::runtime::detail::is_ostream_printable_v<char, var>)
+				  refl::runtime::detail::is_ostream_printable_v<char, var>)
 	{
 		const std::string outMessage =
 			std::format("{}:{} changed from {} to {}", refl::reflect<var>().name.str(), m_VariableName,
@@ -127,20 +126,19 @@ template <typename ComponentType, typename var>
 class VarChanged : public BaseCommand
 {
 public:
-	VarChanged(ComponentType* object, const var* value, var oldVal, var newValue,
-			   const std::string& varName = "");
+	VarChanged(ComponentType* object, const var* value, var oldVal, var newValue, const std::string& varName = "");
 	void commandUndo() override;
 	void commandRedo() override;
 
-	bool        merge(BaseCommand* ptr) override;
+	bool merge(BaseCommand* ptr) override;
 	std::string getDescription() const override;
 
 private:
-	std::string      m_VariableName = "UnknownVariable";
+	std::string m_VariableName = "UnknownVariable";
 	const GameObject m_object;
-	size_t           addressOffset;
-	var              m_OldValue;
-	var              m_NewValue;
+	size_t addressOffset;
+	var m_OldValue;
+	var m_NewValue;
 };
 
 template <typename ComponentType, typename var>
@@ -168,7 +166,7 @@ bool VarChanged<ComponentType, var>::merge(BaseCommand* ptr)
 
 template <typename ComponentType, typename var>
 VarChanged<ComponentType, var>::VarChanged(ComponentType* object, const var* value, const var oldVal,
-										   const var      newValue, const std::string& varName)
+										   const var newValue, const std::string& varName)
 	: m_VariableName(varName), m_object(object->gameObject())
 {
 	if (!object)
@@ -225,7 +223,7 @@ template <typename ComponentType, typename var>
 std::string VarChanged<ComponentType, var>::getDescription() const
 {
 	if constexpr (refl::trait::is_reflectable_v<var> || refl::trait::is_container_v<var> ||
-		refl::runtime::detail::is_ostream_printable_v<char, var>)
+				  refl::runtime::detail::is_ostream_printable_v<char, var>)
 	{
 		const std::string outMessage =
 			std::format("{}:{} changed from {} to {}", refl::reflect<ComponentType>().name.str(), m_VariableName,

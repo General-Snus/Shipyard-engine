@@ -7,7 +7,7 @@
 class Console : public EditorWindow
 {
 public:
-	Console() : EditorWindow("Console", ImGuiWindowFlags_NoResize) {};
+	Console() : EditorWindow("Console", ImGuiWindowFlags_NoResize){};
 	void RenderImGUi() override;
 	void PushDebugLayerToConsole();
 

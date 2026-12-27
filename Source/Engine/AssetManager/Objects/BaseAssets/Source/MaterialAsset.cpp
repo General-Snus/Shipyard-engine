@@ -70,8 +70,9 @@ void Material::Init()
 	if (GetRenderer().GetDefaultMaterial())
 	{
 		data.materialData =
-			GetRenderer().GetDefaultMaterial()
-			->data.materialData; // yo dawg i put some data in your data so you can data while you data
+			GetRenderer()
+				.GetDefaultMaterial()
+				->data.materialData; // yo dawg i put some data in your data so you can data while you data
 	}
 	else
 	{
@@ -121,7 +122,7 @@ void Material::Init()
 			for (const auto& i : js)
 			{
 				std::shared_ptr<TextureHolder> texture;
-				const std::filesystem::path    path = i["TexturePath"];
+				const std::filesystem::path path = i["TexturePath"];
 
 				if (path.empty())
 				{
@@ -198,11 +199,11 @@ bool Material::InspectorView()
 
 				ImGui::Text(texture->AssetPath.filename().string().c_str());
 
-				Vector2ui                res;
-				uint32_t                 mip;
-				DXGI_FORMAT              format{};
+				Vector2ui res;
+				uint32_t mip;
+				DXGI_FORMAT format{};
 				D3D12_RESOURCE_DIMENSION dim{};
-				D3D12_RESOURCE_FLAGS     flags{};
+				D3D12_RESOURCE_FLAGS flags{};
 				if (const auto& raw = texture->GetRawTexture())
 				{
 					res = raw->GetResolution();
@@ -229,11 +230,11 @@ bool Material::InspectorView()
 
 std::shared_ptr<TextureHolder> Material::GetEditorIcon()
 {
-	auto imageTexture =
-		GetEngineResources().LoadAsset<TextureHolder>(std::format("INTERNAL_IMAGE_UI_{}", AssetPath.filename().string()));
+	auto imageTexture = GetEngineResources().LoadAsset<TextureHolder>(
+		std::format("INTERNAL_IMAGE_UI_{}", AssetPath.filename().string()));
 	if (!imageTexture || !imageTexture->isLoadedComplete)
 	{
-		const std::shared_ptr<Mesh>     mesh = GetEngineResources().LoadAsset<Mesh>("Materials/MaterialPreviewMesh.fbx");
+		const std::shared_ptr<Mesh> mesh = GetEngineResources().LoadAsset<Mesh>("Materials/MaterialPreviewMesh.fbx");
 		const std::shared_ptr<Material> materialPreview = GetEngineResources().LoadAsset<Material>(AssetPath, true);
 
 		const bool meshReady = mesh->isLoadedComplete && !mesh->isBeingLoaded;

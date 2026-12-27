@@ -5,9 +5,9 @@
 #include "Engine/AssetManager/ComponentSystem/Components/Animator.h"
 #include "Engine/AssetManager/Objects/BaseAssets/Animations.h"
 #include "Engine/AssetManager/Objects/BaseAssets/MaterialAsset.h"
-#include "Engine/AssetManager/Objects/BaseAssets/MeshAsset.h" 
-#include "Engine/AssetManager/AssetManagerUtills.hpp" 
-#include "Tools/ImGui/imgui.h" 
+#include "Engine/AssetManager/Objects/BaseAssets/MeshAsset.h"
+#include "Engine/AssetManager/AssetManagerUtills.hpp"
+#include "Tools/ImGui/imgui.h"
 
 // Must define function EditorIcon for asset
 
@@ -16,8 +16,8 @@ MeshRenderer::MeshRenderer(const SY::UUID anOwnerId, GameObjectManager* aManager
 	m_Mesh = GetEngineResources().LoadAsset<Mesh>("default.fbx");
 }
 
-inline MeshRenderer::MeshRenderer(const SY::UUID               anOwnerId, GameObjectManager* aManager,
-                                  const std::filesystem::path& aFilePath, bool               useExact)
+inline MeshRenderer::MeshRenderer(const SY::UUID anOwnerId, GameObjectManager* aManager,
+								  const std::filesystem::path& aFilePath, bool useExact)
 	: Component(anOwnerId, aManager)
 {
 	m_Mesh = GetEngineResources().LoadAsset<Mesh>(aFilePath, useExact);
@@ -149,7 +149,7 @@ bool MeshRenderer::InspectorView()
 
 	if (ImGui::TreeNodeEx("Materials", ImGuiTreeNodeFlags_DefaultOpen)) // Replace with element name
 	{
-		int                          index = 0;
+		int index = 0;
 		std::unordered_set<uint32_t> materialIndexes;
 		for (const auto& element : m_Mesh->Elements)
 		{
@@ -249,8 +249,8 @@ cSkeletalMeshRenderer::cSkeletalMeshRenderer(const SY::UUID anOwnerId, GameObjec
 	// MeshRenderer creates default mesh
 }
 
-cSkeletalMeshRenderer::cSkeletalMeshRenderer(const SY::UUID               anOwnerId, GameObjectManager* aManager,
-                                             const std::filesystem::path& aFilePath)
+cSkeletalMeshRenderer::cSkeletalMeshRenderer(const SY::UUID anOwnerId, GameObjectManager* aManager,
+											 const std::filesystem::path& aFilePath)
 	: MeshRenderer(anOwnerId, aManager, aFilePath)
 {
 	mySkeleton = GetEngineResources().LoadAsset<Skeleton>(aFilePath);

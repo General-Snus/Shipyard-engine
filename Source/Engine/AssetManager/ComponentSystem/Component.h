@@ -1,28 +1,36 @@
 #pragma once
 #include <Engine\AssetManager\ComponentSystem\UUID.h>
-#include <Engine\AssetManager\Interfaces.h> 
+#include <Engine\AssetManager\Interfaces.h>
 #include <Engine\AssetManager\Reflection\Reflectable.h>
 
 class GameObjectManager;
 class GameObject;
 class Transform;
 
-class Component : public Reflectable<Component>, public AvailableInInspector {
+class Component : public Reflectable<Component>, public AvailableInInspector
+{
 public:
 	reflectable(Component);
 	Component(const SY::UUID anOwnerID, GameObjectManager* aManager);
 	Component(const Component& aComponent);
 	virtual ~Component() noexcept = default;
 
-	virtual void Init() {}
-	virtual void Update() {}
-	virtual void Destroy() {}
+	virtual void Init()
+	{
+	}
+	virtual void Update()
+	{
+	}
+	virtual void Destroy()
+	{
+	}
 	virtual void OnSiblingChanged(const std::type_info* SourceClass = nullptr)
 	{
 		SourceClass;
 	};
 
-	template <class T> bool HasComponent() const;
+	template <class T>
+	bool HasComponent() const;
 
 	const SY::UUID GetOwner() const
 	{
@@ -31,13 +39,19 @@ public:
 
 	GameObject gameObject() const;
 
-	template <class T> T& GetComponent();
-	template <class T> T* TryGetComponent();
-	template <class T> T* TryGetAddComponent();
+	template <class T>
+	T& GetComponent();
+	template <class T>
+	T* TryGetComponent();
+	template <class T>
+	T* TryGetAddComponent();
 
-	template <class T> const T& GetComponent() const;
-	template <class T> const T* TryGetComponent() const;
-	template <class T> const T* TryGetAddComponent() const;
+	template <class T>
+	const T& GetComponent() const;
+	template <class T>
+	const T* TryGetComponent() const;
+	template <class T>
+	const T* TryGetAddComponent() const;
 
 	bool InspectorView() override;
 
@@ -47,9 +61,13 @@ public:
 		m_IsActive = aState;
 	}
 
-	virtual void OnColliderEnter(const SY::UUID /*aGameObjectID*/) {}
+	virtual void OnColliderEnter(const SY::UUID /*aGameObjectID*/)
+	{
+	}
 
-	virtual void OnColliderExit(const SY::UUID /*aGameObjectID*/) {}
+	virtual void OnColliderExit(const SY::UUID /*aGameObjectID*/)
+	{
+	}
 
 	bool IsAdopted() const
 	{
@@ -76,12 +94,15 @@ public:
 		SetOwnerID(myOwnerID + newBase);
 		SetManager(aManager);
 	}
+
 protected:
 	virtual bool ComponentInspectorHeader();
+
 private:
 	Component() = delete;
 
-	template <class T> friend class ComponentManager;
+	template <class T>
+	friend class ComponentManager;
 	void SetOwnerID(const SY::UUID anOwnerID)
 	{
 		myOwnerID = anOwnerID;
@@ -91,7 +112,6 @@ private:
 	{
 		myManager = aManager;
 	}
-
 };
 
 REFL_AUTO(type(Component), field(myOwnerID), field(m_IsActive))
@@ -99,22 +119,26 @@ REFL_AUTO(type(Component), field(myOwnerID), field(m_IsActive))
 
 #pragma region ComponentTemplates
 
-template <class T> bool Component::HasComponent() const
+template <class T>
+bool Component::HasComponent() const
 {
 	return myManager ? myManager->HasComponent<T>(myOwnerID) : false;
 }
 
-template <class T> T& Component::GetComponent()
+template <class T>
+T& Component::GetComponent()
 {
 	return myManager->GetComponent<T>(myOwnerID);
 }
 
-template <class T> T* Component::TryGetComponent()
+template <class T>
+T* Component::TryGetComponent()
 {
 	return myManager ? myManager->TryGetComponent<T>(myOwnerID) : nullptr;
 }
 
-template <class T> T* Component::TryGetAddComponent()
+template <class T>
+T* Component::TryGetAddComponent()
 {
 	if (auto* returnComponent = myManager->TryGetComponent<T>(myOwnerID))
 	{
@@ -123,17 +147,20 @@ template <class T> T* Component::TryGetAddComponent()
 	return &myManager->AddComponent<T>(myOwnerID);
 }
 
-template <class T> const T& Component::GetComponent() const
+template <class T>
+const T& Component::GetComponent() const
 {
 	return myManager->GetComponent<T>(myOwnerID);
 }
 
-template <class T> const T* Component::TryGetComponent() const
+template <class T>
+const T* Component::TryGetComponent() const
 {
 	return myManager->TryGetComponent<T>(myOwnerID);
 }
 
-template <class T> const T* Component::TryGetAddComponent() const
+template <class T>
+const T* Component::TryGetAddComponent() const
 {
 	if (auto* returnComponent = myManager->TryGetComponent<T>(myOwnerID))
 	{
@@ -141,4 +168,4 @@ template <class T> const T* Component::TryGetAddComponent() const
 	}
 	return myManager->AddComponent<T>(myOwnerID);
 }
-#pragma endregion 
+#pragma endregion

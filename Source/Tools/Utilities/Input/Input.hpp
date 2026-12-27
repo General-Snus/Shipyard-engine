@@ -16,33 +16,33 @@ class InputManager : public Singleton
 public:
 	InputManager();
 
-	bool                  IsKeyHeld(int aKeyCode) const;
-	bool                  IsKeyHeld(Keys aKeyCode) const;
-	bool                  IsKeyPressed(int aKeyCode) const;
-	bool                  IsKeyPressed(Keys aKeyCode) const;
-	bool                  IsKeyReleased(int aKeyCode) const;
-	bool                  IsKeyReleased(Keys aKeyCode) const;
-	Vector2<float>        GetMousePositionNDC() const;
+	bool IsKeyHeld(int aKeyCode) const;
+	bool IsKeyHeld(Keys aKeyCode) const;
+	bool IsKeyPressed(int aKeyCode) const;
+	bool IsKeyPressed(Keys aKeyCode) const;
+	bool IsKeyReleased(int aKeyCode) const;
+	bool IsKeyReleased(Keys aKeyCode) const;
+	Vector2<float> GetMousePositionNDC() const;
 	static Vector2<float> GetMousePositionNDC(const Vector2<float>& mp);
-	Vector2f              GetMousePosition() const;
-	Vector2f              GetMousePositionDelta() const;
-	bool                  UpdateMouseInput();
+	Vector2f GetMousePosition() const;
+	Vector2f GetMousePositionDelta() const;
+	bool UpdateMouseInput();
 	// Positive is forward away from user
-	float        GetMouseWheelDelta() const;
+	float GetMouseWheelDelta() const;
 	unsigned int GetLastPressedKey() const;
-	bool         UpdateEvents(UINT message, WPARAM wParam, LPARAM lParam);
-	void         Update();
-	float        g_MouseWheelDeadZone = 10;
+	bool UpdateEvents(UINT message, WPARAM wParam, LPARAM lParam);
+	void Update();
+	float g_MouseWheelDeadZone = 10;
 
 private:
 	HWND hwnd;
 	std::bitset<256> currentFrameUpdate;
 	std::bitset<256> liveKeyUpdate;
 	std::bitset<256> lastFrameUpdate;
-	unsigned int     lastPressedKey{};
-	float            myMouseWheelDelta{};
-	Vector2<float>   myMousePosition;
-	Vector2<float>   myLastMousePosition;
+	unsigned int lastPressedKey{};
+	float myMouseWheelDelta{};
+	Vector2<float> myMousePosition;
+	Vector2<float> myLastMousePosition;
 };
 
 inline InputManager::InputManager()
@@ -82,16 +82,16 @@ inline bool InputManager::IsKeyReleased(const Keys aKeyCode) const
 
 inline Vector2<float> InputManager::GetMousePositionNDC() const
 {
-	const Vector2ui res = { WindowInstance.Width(), WindowInstance.Height() };
+	const Vector2ui res = {WindowInstance.Width(), WindowInstance.Height()};
 	return Vector2f(std::clamp(2.f * (myMousePosition.x / static_cast<float>(res.x)) - 1.0f, -1.0f, 1.0f),
-		std::clamp(1.0f - 2.f * (myMousePosition.y / static_cast<float>(res.y)), -1.0f, 1.0f));
+					std::clamp(1.0f - 2.f * (myMousePosition.y / static_cast<float>(res.y)), -1.0f, 1.0f));
 }
 
 inline Vector2<float> InputManager::GetMousePositionNDC(const Vector2<float>& mp)
 {
-	const Vector2ui res = { WindowInstance.Width(), WindowInstance.Height() };
+	const Vector2ui res = {WindowInstance.Width(), WindowInstance.Height()};
 	return Vector2f(std::clamp(2.f * (mp.x / static_cast<float>(res.x)) - 1.0f, -1.0f, 1.0f),
-		std::clamp(1.0f - 2.f * (mp.y / static_cast<float>(res.y)), -1.0f, 1.0f));
+					std::clamp(1.0f - 2.f * (mp.y / static_cast<float>(res.y)), -1.0f, 1.0f));
 }
 
 inline Vector2<float> InputManager::GetMousePosition() const
@@ -162,14 +162,14 @@ inline bool InputManager::UpdateEvents(UINT message, WPARAM wParam, LPARAM lPara
 		myMouseWheelDelta = static_cast<float>(GET_WHEEL_DELTA_WPARAM(wParam));
 		return true;
 
-	case WM_MOUSEMOVE:
-	{
-		POINT pt = { 0, 0 };
-		if (GetCursorPos(&pt)) {
-			//if (ScreenToClient(hwnd, &pt))
+	case WM_MOUSEMOVE: {
+		POINT pt = {0, 0};
+		if (GetCursorPos(&pt))
+		{
+			// if (ScreenToClient(hwnd, &pt))
 			{
 				myMousePosition.x = static_cast<float>(pt.x);
-				myMousePosition.y = static_cast<float>(pt.y); 
+				myMousePosition.y = static_cast<float>(pt.y);
 			}
 		}
 

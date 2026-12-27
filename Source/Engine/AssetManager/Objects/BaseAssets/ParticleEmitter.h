@@ -1,4 +1,4 @@
-#pragma once 
+#pragma once
 #include <Engine/AssetManager/Objects/BaseAssets/BaseAsset.h>
 #include <Engine/GraphicsEngine/Rendering/ParticleRenderer/ParticleVertex.h>
 
@@ -21,16 +21,16 @@ struct EmmiterSettingsData
 	int MaxParticles = 1000;
 	eEmitterGeometry geometry = eEmitterGeometry::sphere; // NotImplemented
 
-	Vector4f StartPosition = { 0,0,0,1 };
-	Vector3f StartVelocity = { 0,0,0 };
+	Vector4f StartPosition = {0, 0, 0, 1};
+	Vector3f StartVelocity = {0, 0, 0};
 	Vector3f EndVelocity; // NotImplemented
-	Vector3f Acceleration = { 0,-9.82f,0 };
+	Vector3f Acceleration = {0, -9.82f, 0};
 
 	float StartSize = 1;
 	float EndSize = 1;
 
-	Vector4f StartColor = { 1,1,1,1 };
-	Vector4f EndColor = { 1,1,1,1 };
+	Vector4f StartColor = {1, 1, 1, 1};
+	Vector4f EndColor = {1, 1, 1, 1};
 
 	bool InheriteTransform = true; // NotImplemented
 	std::filesystem::path ParticleTexture;
@@ -46,10 +46,11 @@ class ParticleEmitter : public Reflectable<ParticleEmitter>, public AssetBase
 {
 public:
 	reflectable(ParticleEmitter);
+
 private:
 	void InitParticle(Particlevertex& vertex) const;
 	EmmiterSettingsData settings;
-	//ComPtr<ID3D11Buffer> vertexBuffer;
+	// ComPtr<ID3D11Buffer> vertexBuffer;
 	UINT stride;
 	UINT offset;
 	UINT primitiveTopology;
@@ -58,6 +59,7 @@ private:
 	std::shared_ptr<TextureHolder> texture;
 	float spawnedThisFrame = 0;
 	float secondCounter = 0;
+
 public:
 	~ParticleEmitter() override = default;
 	explicit ParticleEmitter(const std::filesystem::path& aFilePath);
@@ -68,7 +70,10 @@ public:
 	virtual void SetAsResource() const;
 
 
-	FORCEINLINE const EmmiterSettingsData& GetSettings() const { return settings; }
+	FORCEINLINE const EmmiterSettingsData& GetSettings() const
+	{
+		return settings;
+	}
 };
 
 REFL_AUTO(type(ParticleEmitter))

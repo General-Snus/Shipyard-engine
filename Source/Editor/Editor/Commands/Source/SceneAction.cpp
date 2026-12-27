@@ -25,7 +25,7 @@ void GameobjectAdded::commandRedo()
 	m_object.scene().GetGOM().CreateGameObject(m_object.GetID(), data);
 
 	m_object.RemoveComponent<Transform>();
-	//TODO default added transform overrides the copy transform
+	// TODO default added transform overrides the copy transform
 	for (const auto& i : m_components)
 	{
 		m_object.AddBaseComponent(i);
@@ -51,7 +51,7 @@ void GameobjectDeleted::commandUndo()
 	m_object.scene().GetGOM().CreateGameObject(m_object.GetID(), data);
 
 	m_object.RemoveComponent<Transform>();
-	//TODO default added transform overrides the copy transform
+	// TODO default added transform overrides the copy transform
 	for (const auto& i : m_components)
 	{
 		m_object.AddBaseComponent(i);

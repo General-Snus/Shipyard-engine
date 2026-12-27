@@ -1,17 +1,17 @@
 #pragma once
 
-//I too am quite done with comptr include and i will blatantly steal its interface
-//Simple reference counted container
+// I too am quite done with comptr include and i will blatantly steal its interface
+// Simple reference counted container
 #include <type_traits>
 
-//template<typename T>
-//concept releaseable = requires(T t)
+// template<typename T>
+// concept releaseable = requires(T t)
 //{
 //	t.Release();//Make sure its a IUnknown instead or just fulfills its interface
-//};
- 
+// };
 
-template<typename T>
+
+template <typename T>
 class RefenceCountedContainer
 {
 public:
@@ -26,7 +26,7 @@ public:
 	{
 	}
 
-	template<class U>
+	template <class U>
 	explicit RefenceCountedContainer(U* other) : ptr_(other)
 	{
 		InternalAddRef();
@@ -38,9 +38,10 @@ public:
 	}
 
 	// copy constructor that allows to instantiate class when U* is convertible to T*
-	template<class U>
-	RefenceCountedContainer(const RefenceCountedContainer<U>& other, typename std::enable_if<std::is_convertible_v<U*, T*>, void*>::type* = 0) noexcept :
-		ptr_(other.ptr_)
+	template <class U>
+	RefenceCountedContainer(const RefenceCountedContainer<U>& other,
+							typename std::enable_if<std::is_convertible_v<U*, T*>, void*>::type* = 0) noexcept
+		: ptr_(other.ptr_)
 	{
 		InternalAddRef();
 	}
@@ -54,9 +55,10 @@ public:
 	}
 
 	// Move constructor that allows instantiation of a class when U* is convertible to T*
-	template<class U>
-	RefenceCountedContainer(RefenceCountedContainer<U>&& other, typename std::enable_if<std::is_convertible_v<U*, T*>, void*>::type* = 0) noexcept :
-		ptr_(other.ptr_)
+	template <class U>
+	RefenceCountedContainer(RefenceCountedContainer<U>&& other,
+							typename std::enable_if<std::is_convertible_v<U*, T*>, void*>::type* = 0) noexcept
+		: ptr_(other.ptr_)
 	{
 		other.ptr_ = nullptr;
 	}
@@ -97,7 +99,7 @@ public:
 		return *this;
 	}
 
-	template<class U>
+	template <class U>
 	RefenceCountedContainer& operator=(const RefenceCountedContainer<U>& other) noexcept
 	{
 		RefenceCountedContainer(other).Swap(*this);
@@ -110,7 +112,7 @@ public:
 		return *this;
 	}
 
-	template<class U>
+	template <class U>
 	RefenceCountedContainer& operator=(RefenceCountedContainer<U>&& other) noexcept
 	{
 		RefenceCountedContainer(static_cast<RefenceCountedContainer<U>&&>(other)).Swap(*this);
@@ -142,7 +144,7 @@ public:
 		return Get() != nullptr;
 	}
 
-	operator T* () const
+	operator T*() const
 	{
 		return Get();
 	}
@@ -180,7 +182,7 @@ public:
 		if (ptr_ != nullptr)
 		{
 			auto ref = ptr_->Release();
-			(void)ref;
+			(void) ref;
 			assert(ref != 0 || ptr_ != other);
 		}
 
@@ -194,7 +196,7 @@ public:
 
 
 	// query for U interface
-	template<typename U>
+	template <typename U>
 	HRESULT As(RefenceCountedContainer<U>* p) const
 	{
 		return ptr_->QueryInterface(__uuidof(U), reinterpret_cast<void**>(p->ReleaseAndGetAddressOf()));
@@ -203,7 +205,8 @@ public:
 
 protected:
 	InterfaceType* ptr_;
-	template<typename U> friend class RefenceCountedContainer;
+	template <typename U>
+	friend class RefenceCountedContainer;
 
 	void InternalAddRef() const
 	{
@@ -226,9 +229,8 @@ protected:
 
 		return ref;
 	}
-
 };
 
 
 template <typename T>
-using Ref = RefenceCountedContainer<T>; 
+using Ref = RefenceCountedContainer<T>;

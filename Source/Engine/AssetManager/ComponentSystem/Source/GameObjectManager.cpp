@@ -4,7 +4,7 @@
 #include "Engine/AssetManager/ComponentSystem/ComponentManager.h"
 #include "Engine/AssetManager/ComponentSystem/Components/CameraComponent.h"
 #include "Engine/AssetManager/ComponentSystem/GameObject.h"
-#include "Tools\Utilities\IO\StreamWriter.h"
+#include "Tools\Utilities\IO\TextSerializer.h"
 
 GameObjectManager::~GameObjectManager() = default;
 
@@ -79,12 +79,12 @@ void GameObjectManager::DeleteGameObject(const SY::UUID aGameObjectID, bool forc
 			}
 
 			myGameObjects.erase(aGameObjectID);
-			//GetEditor().CheckSelectedForRemoved();
+			// GetEditor().CheckSelectedForRemoved();
 		}
 		else
 		{
 			std::string err = "GameObjectManager::DeleteGameObject(): Tried to get delete a missing GameObject. ID: " +
-				std::to_string(aGameObjectID);
+							  std::to_string(aGameObjectID);
 			assert(false && err.c_str());
 		}
 		return;
@@ -245,7 +245,7 @@ void GameObjectManager::SetLastGOAsWorld()
 void GameObjectManager::SetLastGOAsCamera()
 {
 	assert(HasComponent<Camera>(myLastID - 1) == true &&
-		"You really should add a camera to staticly saved scene object camera..");
+		   "You really should add a camera to staticly saved scene object camera..");
 	myCamera = myLastID - 1;
 }
 
@@ -279,10 +279,9 @@ void GameObjectManager::SortUpdateOrder()
 	{
 		myUpdateOrder.push_back(cm);
 	}
-	std::ranges::sort(myUpdateOrder, [](const auto& aFirst, const auto& aSecond)
-	{
+	std::ranges::sort(myUpdateOrder, [](const auto& aFirst, const auto& aSecond) {
 		return static_cast<int>(aFirst.second->GetUpdatePriority()) <
-			static_cast<int>(aSecond.second->GetUpdatePriority());
+			   static_cast<int>(aSecond.second->GetUpdatePriority());
 	});
 }
 
@@ -298,12 +297,12 @@ void GameObjectManager::DeleteObjects()
 				cm.second->DeleteGameObject(myObjectsToDelete[i]);
 			}
 			myGameObjects.erase(myObjectsToDelete[i]);
-			//GetEditor().CheckSelectedForRemoved();
+			// GetEditor().CheckSelectedForRemoved();
 		}
 		else
 		{
 			std::string err = "GameObjectManager::DeleteGameObject(): Tried to get delete a missing GameObject. ID: " +
-				std::to_string(myObjectsToDelete[i]);
+							  std::to_string(myObjectsToDelete[i]);
 		}
 	}
 
@@ -340,12 +339,13 @@ void GameObjectManager::OnSiblingChanged(SY::UUID anID, const std::type_info* So
 	}
 }
 
-void GameObjectManager::Serialize(StreamWriter& writer)
+void GameObjectManager::Serialize(TextSerializer& writer)
 {
 	for (auto& [id, data] : this->myGameObjects)
 	{
-		//writer.Write()
-		id; data;
+		// writer.Write()
+		id;
+		data;
 	}
 
 
@@ -353,7 +353,6 @@ void GameObjectManager::Serialize(StreamWriter& writer)
 	{
 		managers->Serialize(writer);
 	}
-
 }
 
 void GameObjectManager::Merge(const GameObjectManager& other)
@@ -410,7 +409,7 @@ void GameObjectManager::SetName(const std::string& name, const SY::UUID aGameObj
 		std::string stringCopy = name;
 		stringCopy.resize(128);
 		LOGGER.Warn(std::format("Name is set to be longer then the max limit of 128, name is reduced to {}",
-			stringCopy)); // Why do i need to cstr this??
+								stringCopy)); // Why do i need to cstr this??
 		myGameObjects.at(aGameObjectID).Name = stringCopy;
 		return;
 	}

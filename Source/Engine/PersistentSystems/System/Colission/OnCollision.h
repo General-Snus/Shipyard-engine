@@ -6,11 +6,11 @@
 
 class CollisionChecks : public SystemBase
 {
-  public:
-    void Update(float delta) override;
-    void RemoveCollisions(const SY::UUID &anOwnerID);
+public:
+	void Update(float delta) override;
+	void RemoveCollisions(const SY::UUID& anOwnerID);
 
-  private:
-    void CheckColliders();
-    std::unordered_map<SY::UUID, std::unordered_map<SY::UUID, bool>> activeCollisions;
+private:
+	void CheckColliders();
+	std::unordered_map<SY::UUID, std::unordered_map<SY::UUID, bool>> activeCollisions;
 };

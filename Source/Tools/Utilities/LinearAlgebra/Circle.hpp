@@ -16,13 +16,13 @@ public:
 	void InitWithCenterAndRadius(const Vector2<T>& aCenter, T aRadius);
 	// Returns whether a point is inside the sphere: it is inside when the point is on the
 	// sphere surface or inside of the sphere.
-	bool       IsInside(const Vector2<T>& aPosition) const;
+	bool IsInside(const Vector2<T>& aPosition) const;
 	Vector2<T> GetCenter() const;
-	T          GetRadius() const;
+	T GetRadius() const;
 
 private:
 	Vector2<T> Center;
-	T          Radius;
+	T Radius;
 };
 
 

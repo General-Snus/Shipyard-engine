@@ -4,11 +4,12 @@
 #include <utility>
 #include "Matrix3x3.hpp"
 #include "Matrix4x4.h"
-#include "Vectors.hpp" 
-#include "../Math.hpp" 
+#include "Vectors.hpp"
+#include "../Math.hpp"
 
 template <typename T = float>
-class Quaternion {
+class Quaternion
+{
 public:
 	Quaternion<T>(const Vector3<T> aPitchYawRoll);
 	Quaternion<T>(const Vector4<T> rotation);
@@ -38,18 +39,18 @@ public:
 	void RotateAroundAxis(T aAngle, Vector3<T> aAxis);
 
 	Vector3<T> GetEulerAngles() const;
-	void     SetEulerAngles(const Vector3<T>& aRotation);
+	void SetEulerAngles(const Vector3<T>& aRotation);
 
 	Matrix3x3<T> GetRotationAs3x3();
 	Matrix4x4<T> GetRotationAs4x4();
 
-	void                 SetRotation(const Matrix3x3<T>& aRotation);
-	void                 SetRotation(const Matrix4x4<T>& aRotation);
+	void SetRotation(const Matrix3x3<T>& aRotation);
+	void SetRotation(const Matrix4x4<T>& aRotation);
 
-	//Statics
-	static Quaternion    RotationFromTo(const Vector3f& aFrom, const Vector3f& aTo);
+	// Statics
+	static Quaternion RotationFromTo(const Vector3f& aFrom, const Vector3f& aTo);
 	static Quaternion<T> LookAt(const Vector3<T>& source, const Vector3<T>& point, const Vector3f& front,
-		const Vector3f& up);
+								const Vector3f& up);
 
 	static Quaternion<T> LookAt(const Vector2<T>& direction, const Vector3f& up);
 	static Quaternion<T> LookAt(const Vector3<T>& direction, const Vector3f& up);
@@ -63,7 +64,7 @@ public:
 	static Quaternion<T> Conjugate(const Quaternion<T>& q1);
 	constexpr static Quaternion<T> Identity();
 
-	//Instance
+	// Instance
 	T Dot(const Quaternion<T>& q1);
 	Quaternion<T> GetInverse();
 	void Inverse();
@@ -74,34 +75,38 @@ public:
 	Quaternion<T> Slerp(const Quaternion<T>& q1, float decimal);
 	Quaternion<T> GetConjugate();
 
-	Vector3<T>    GetForward();
-	Vector3<T>    GetUp();
-	Vector3<T>    GetRight();
+	Vector3<T> GetForward();
+	Vector3<T> GetUp();
+	Vector3<T> GetRight();
 
 	/*
 	T Magnitude();
 	Quaternion<T> GetNormalized();
 	void Normalize();
 	*/
-#pragma warning( push )
-#pragma warning( disable : 4201)  
-	union {
-		struct {
+#pragma warning(push)
+#pragma warning(disable : 4201)
+	union
+	{
+		struct
+		{
 			T x;
 			T y;
 			T z;
 			T w;
 		};
-		struct {
+		struct
+		{
 			Vector3<T> xyz;
-			T          w;
+			T w;
 		};
 
-		struct {
+		struct
+		{
 			Vector4<T> xyzw;
 		};
 	};
-#pragma warning( pop ) 
+#pragma warning(pop)
 };
 
 template <typename T>
@@ -111,18 +116,23 @@ Quaternion<T>::Quaternion(const Vector3<T> aPitchYawRoll)
 }
 
 template <typename T>
-Quaternion<T>::Quaternion(const Vector4<T> rotation) : x(rotation.x), y(rotation.y), z(rotation.z), w(rotation.w) {}
+Quaternion<T>::Quaternion(const Vector4<T> rotation) : x(rotation.x), y(rotation.y), z(rotation.z), w(rotation.w)
+{
+}
 
 template <typename T>
-Quaternion<T>::Quaternion() : x(0), y(0), z(0), w(1) {}
+Quaternion<T>::Quaternion() : x(0), y(0), z(0), w(1)
+{
+}
 
 template <typename T>
-Quaternion<T>::Quaternion(const Matrix4x4<T>& rotMatrix) : Quaternion<T>(Matrix3x3<T>(rotMatrix.rotationMatrix())) {}
+Quaternion<T>::Quaternion(const Matrix4x4<T>& rotMatrix) : Quaternion<T>(Matrix3x3<T>(rotMatrix.rotationMatrix()))
+{
+}
 
 template <typename T>
 Quaternion<T>::Quaternion(const Matrix3x3<T>& aRotationMatrix)
 {
-
 	const auto m00 = aRotationMatrix(1, 1);
 	const auto m11 = aRotationMatrix(2, 2);
 	const auto m22 = aRotationMatrix(3, 3);
@@ -134,11 +144,11 @@ Quaternion<T>::Quaternion(const Matrix3x3<T>& aRotationMatrix)
 	const auto m01 = aRotationMatrix(1, 2);
 
 	float r22 = m22;
-	if (r22 <= 0.f)  // x^2 + y^2 >= z^2 + w^2
+	if (r22 <= 0.f) // x^2 + y^2 >= z^2 + w^2
 	{
 		float dif10 = m11 - m00;
 		float omr22 = 1.f - r22;
-		if (dif10 <= 0.f)  // x^2 >= y^2
+		if (dif10 <= 0.f) // x^2 >= y^2
 		{
 			float fourXSqr = omr22 - dif10;
 			float inv4x = 0.5f / sqrtf(fourXSqr);
@@ -147,7 +157,7 @@ Quaternion<T>::Quaternion(const Matrix3x3<T>& aRotationMatrix)
 			z = (m02 + m20) * inv4x;
 			w = (m12 - m21) * inv4x;
 		}
-		else  // y^2 >= x^2
+		else // y^2 >= x^2
 		{
 			float fourYSqr = omr22 + dif10;
 			float inv4y = 0.5f / sqrtf(fourYSqr);
@@ -157,11 +167,11 @@ Quaternion<T>::Quaternion(const Matrix3x3<T>& aRotationMatrix)
 			w = (m20 - m02) * inv4y;
 		}
 	}
-	else  // z^2 + w^2 >= x^2 + y^2
+	else // z^2 + w^2 >= x^2 + y^2
 	{
 		float sum10 = m11 + m00;
 		float opr22 = 1.f + r22;
-		if (sum10 <= 0.f)  // z^2 >= w^2
+		if (sum10 <= 0.f) // z^2 >= w^2
 		{
 			float fourZSqr = opr22 - sum10;
 			float inv4z = 0.5f / sqrtf(fourZSqr);
@@ -170,7 +180,7 @@ Quaternion<T>::Quaternion(const Matrix3x3<T>& aRotationMatrix)
 			z = fourZSqr * inv4z;
 			w = (m01 - m10) * inv4z;
 		}
-		else  // w^2 >= z^2
+		else // w^2 >= z^2
 		{
 			float fourWSqr = opr22 + sum10;
 			float inv4w = 0.5f / sqrtf(fourWSqr);
@@ -181,17 +191,19 @@ Quaternion<T>::Quaternion(const Matrix3x3<T>& aRotationMatrix)
 		}
 	}
 
-	//w = std::sqrt(std::max(T(0),1 + m00 + m11 + m22)) / 2;
-	//x = std::sqrt(std::max(T(0),1 + m00 - m11 - m22)) / 2;
-	//y = std::sqrt(std::max(T(0),1 - m00 + m11 - m22)) / 2;
-	//z = std::sqrt(std::max(T(0),1 - m00 - m11 + m22)) / 2;
-	//x = std::copysign(x,m21 - m12);
-	//y = std::copysign(y,m02 - m20);
-	//z = std::copysign(z,m10 - m01);
+	// w = std::sqrt(std::max(T(0),1 + m00 + m11 + m22)) / 2;
+	// x = std::sqrt(std::max(T(0),1 + m00 - m11 - m22)) / 2;
+	// y = std::sqrt(std::max(T(0),1 - m00 + m11 - m22)) / 2;
+	// z = std::sqrt(std::max(T(0),1 - m00 - m11 + m22)) / 2;
+	// x = std::copysign(x,m21 - m12);
+	// y = std::copysign(y,m02 - m20);
+	// z = std::copysign(z,m10 - m01);
 }
 
 template <typename T>
-Quaternion<T>::Quaternion(const T x, const T y, const T z, const T w) : x(x), y(y), z(z), w(w) {}
+Quaternion<T>::Quaternion(const T x, const T y, const T z, const T w) : x(x), y(y), z(z), w(w)
+{
+}
 
 template <typename T>
 Quaternion<T>::~Quaternion() = default;
@@ -209,7 +221,7 @@ template <typename T>
 template <class U>
 Quaternion<T>::operator U() const
 {
-	return { x, y, z, w };
+	return {x, y, z, w};
 }
 
 template <typename T>
@@ -218,17 +230,15 @@ T* Quaternion<T>::operator&()
 	return &x;
 }
 
-//Unoptimized on purpose to return clearer angle types
+// Unoptimized on purpose to return clearer angle types
 template <typename T>
 Vector3<T> Quaternion<T>::GetEulerAngles() const
 {
-
-	auto eulerToReadable = [](const Vector3<T>& arg) -> Vector3<T>
-	{
-		//Vector3<T> returnValue = arg;
-		//returnValue.x += T(180.0);
-		//returnValue.y += T(180.0);
-		//returnValue.z += T(180.0);
+	auto eulerToReadable = [](const Vector3<T>& arg) -> Vector3<T> {
+		// Vector3<T> returnValue = arg;
+		// returnValue.x += T(180.0);
+		// returnValue.y += T(180.0);
+		// returnValue.z += T(180.0);
 		return arg;
 	};
 
@@ -262,7 +272,6 @@ template <typename T>
 void Quaternion<T>::SetEulerAngles(const Vector3<T>& aRotationInDegrees)
 {
 	const Vector3<T> aPitchYawRoll = aRotationInDegrees * Math::DEG_TO_RAD;
-
 
 
 	const float halfpitch = aPitchYawRoll[0] * 0.5f;
@@ -352,7 +361,7 @@ void Quaternion<T>::SetRotation(const Matrix3x3<T>& m)
 	const float fourYSquaredMinus1 = m(2, 2) - m(1, 1) - m(3, 3);
 	const float fourZSquaredMinus1 = m(3, 3) - m(1, 1) - m(2, 2);
 
-	int   biggestIndex = 0;
+	int biggestIndex = 0;
 	float fourBiggestSquaredMinus1 = fourWSquaredMinus1;
 	if (fourXSquaredMinus1 > fourBiggestSquaredMinus1)
 	{
@@ -405,8 +414,11 @@ void Quaternion<T>::SetRotation(const Matrix3x3<T>& m)
 	}
 }
 
-template<typename T>
-inline void Quaternion<T>::SetRotation(const Matrix4x4<T>& aRotation) { SetRotation(aRotation.rotationMatrix()); }
+template <typename T>
+inline void Quaternion<T>::SetRotation(const Matrix4x4<T>& aRotation)
+{
+	SetRotation(aRotation.rotationMatrix());
+}
 
 template <typename T>
 Quaternion<T> Quaternion<T>::RotationFromTo(const Vector3f& aFrom, const Vector3f& aTo)
@@ -434,8 +446,8 @@ Quaternion<T> Quaternion<T>::RotationFromTo(const Vector3f& aFrom, const Vector3
 		return Quaternion<float>(Vector4f(axis.x, axis.y, axis.z, 0));
 	}
 
-	const float    s = std::sqrtf((1 + d) * 2);
-	const float    invs = 1.f / s;
+	const float s = std::sqrtf((1 + d) * 2);
+	const float invs = 1.f / s;
 	const Vector3f c = from.Cross(to) * invs;
 
 	auto out = Quaternion<float>(Vector4f(c.x, c.y, c.z, s * 0.5f));
@@ -445,7 +457,7 @@ Quaternion<T> Quaternion<T>::RotationFromTo(const Vector3f& aFrom, const Vector3
 
 template <typename T>
 Quaternion<T> Quaternion<T>::LookAt(const Vector3<T>& source, const Vector3<T>& destinationPoint, const Vector3f& front,
-	const Vector3f& up)
+									const Vector3f& up)
 {
 	Vector3f toVector = (destinationPoint - source).GetNormalized();
 	float dot = front.Dot(toVector);
@@ -462,7 +474,7 @@ Quaternion<T> Quaternion<T>::LookAt(const Vector3<T>& source, const Vector3<T>& 
 
 
 	float rotAngle = std::acosf(dot);
-	//Vector3 rotAxis = front.Cross(toVector);
+	// Vector3 rotAxis = front.Cross(toVector);
 	Vector3 rotAxis = toVector.Cross(front);
 	rotAxis.Normalize();
 	// convert axis angle to quaternion
@@ -479,12 +491,10 @@ Quaternion<T> Quaternion<T>::LookAt(const Vector2<T>& aDirection, const Vector3f
 template <typename T>
 Quaternion<T> Quaternion<T>::LookAt(const Vector3<T>& aDirection, const Vector3f& aUp)
 {
-
-
 	const Vector3f forward = aDirection.GetNormalized();
 	Vector3f up = aUp.GetNormalized();
 
-	if (forward.IsNearlyEqual({ 0, 0, 1 }))
+	if (forward.IsNearlyEqual({0, 0, 1}))
 	{
 		return Quaternion<float>(); // Identity quaternion
 	}
@@ -499,15 +509,15 @@ Quaternion<T> Quaternion<T>::LookAt(const Vector3<T>& aDirection, const Vector3f
 	return Quaternion(Matrix3x3<T>(right, up, forward));
 
 	////from world forward to Object forward
-	//const Quaternion f2d = RotationFromTo(Math::GlobalFwd,forward);
+	// const Quaternion f2d = RotationFromTo(Math::GlobalFwd,forward);
 	//
 	////what direction is the new object up?
-	//const Vector3f objectUp = f2d * Math::GlobalUp;
+	// const Vector3f objectUp = f2d * Math::GlobalUp;
 	////from object up to desired up
-	//const Quaternion u2u = RotationFromTo(objectUp,up);
+	// const Quaternion u2u = RotationFromTo(objectUp,up);
 	//
 	////rotate to forward direction first, then twist to correct up
-	//return (u2u * f2d).GetNormalized();
+	// return (u2u * f2d).GetNormalized();
 }
 
 template <typename T>
@@ -519,16 +529,15 @@ Quaternion<T> Quaternion<T>::CreateFromAxisAngle(Vector3<T> axis, T angle)
 	return Quaternion<T>(axis.x * s, axis.y * s, axis.z * s, std::cos(halfAngle));
 }
 
-template<typename T>
+template <typename T>
 inline T Quaternion<T>::Dot(const Quaternion<T>& q1, const Quaternion<T>& q2)
 {
 	return q1.xyzw.Dot(q2.xyzw);
 }
 
-template<typename T>
+template <typename T>
 inline Quaternion<T> Quaternion<T>::GetInverse(const Quaternion<T>& q1)
 {
-
 	const auto sqr = GetMagnitudeSquared(q1);
 
 	if (sqr < Math::Epsilon)
@@ -539,27 +548,27 @@ inline Quaternion<T> Quaternion<T>::GetInverse(const Quaternion<T>& q1)
 	return Conjugate(q1) * (1 / sqr);
 }
 
-template<typename T>
+template <typename T>
 T Quaternion<T>::GetMagnitudeSquared(const Quaternion<T>& q1)
 {
 	return q1.x * q1.x + q1.y * q1.y + q1.z * q1.z + q1.w * q1.w;
 }
 
-template<typename T>
+template <typename T>
 Quaternion<T> Quaternion<T>::GetNormalized(const Quaternion<T>& q1)
 {
 	const float n = GetMagnitudeSquared(q1);
 
 	if (std::abs(n - 1.0f) < Math::Epsilon)
 	{
-		return  q1;
+		return q1;
 	}
 
 	const T invLen = (1.0f / sqrt(n));
 	return Quaternion<T>(q1.x * invLen, q1.y * invLen, q1.z * invLen, q1.w * invLen);
 }
 
-template<typename T>
+template <typename T>
 Quaternion<T> Quaternion<T>::Pow(const Quaternion<T>& q1, T t)
 {
 	const Quaternion<T> q = GetNormalized(q1);
@@ -576,41 +585,36 @@ Quaternion<T> Quaternion<T>::Pow(const Quaternion<T>& q1, T t)
 	const T newAngle = angle * t;
 
 	const T newSinAngle = std::sin(newAngle);
-	const Quaternion<T> result(
-		axis.x * newSinAngle,
-		axis.y * newSinAngle,
-		axis.z * newSinAngle,
-		std::cos(newAngle)
-	);
+	const Quaternion<T> result(axis.x * newSinAngle, axis.y * newSinAngle, axis.z * newSinAngle, std::cos(newAngle));
 
 	return result;
 }
 
-template<typename T>
+template <typename T>
 inline Quaternion<T> Quaternion<T>::Slerp(const Quaternion<T>& q1, const Quaternion<T>& q2, float decimal)
 {
 	return Pow(q2 * GetInverse(q1), decimal) * q1;
 }
 
-template<typename T>
+template <typename T>
 constexpr Quaternion<T> Quaternion<T>::Identity()
 {
 	return Quaternion<T>();
 }
 
-template<typename T>
+template <typename T>
 inline T Quaternion<T>::Dot(const Quaternion<T>& q1)
 {
 	return Dot(*this, q1);
 }
 
-template<typename T>
+template <typename T>
 inline Quaternion<T> Quaternion<T>::GetInverse()
 {
 	return GetInverse(*this);
 }
 
-template<typename T>
+template <typename T>
 inline void Quaternion<T>::Inverse()
 {
 	*this = GetInverse(*this);
@@ -640,19 +644,19 @@ Quaternion<T> Quaternion<T>::GetNormalized()
 	return GetNormalized(*this);
 }
 
-template<typename T>
+template <typename T>
 inline Quaternion<T> Quaternion<T>::Pow(T t)
 {
 	return Quaternion<T>();
 }
 
-template<typename T>
+template <typename T>
 inline Quaternion<T> Quaternion<T>::Slerp(const Quaternion<T>& q1, float decimal)
 {
 	return Quaternion<T>();
 }
 
-template<typename T>
+template <typename T>
 inline Quaternion<T> Quaternion<T>::GetConjugate()
 {
 	return Conjugate(*this);
@@ -679,15 +683,10 @@ Vector3<T> Quaternion<T>::GetRight()
 template <typename T>
 bool Quaternion<T>::IsClose(const Quaternion<T>& other, T epsilon) const
 {
-	return
-		std::abs(x - other.x) < epsilon &&
-		std::abs(y - other.y) < epsilon &&
-		std::abs(z - other.z) < epsilon &&
-		std::abs(w - other.w) < epsilon ||
-		std::abs(x + other.x) < epsilon &&
-		std::abs(y + other.y) < epsilon &&
-		std::abs(z + other.z) < epsilon &&
-		std::abs(w + other.w) < epsilon;
+	return std::abs(x - other.x) < epsilon && std::abs(y - other.y) < epsilon && std::abs(z - other.z) < epsilon &&
+			   std::abs(w - other.w) < epsilon ||
+		   std::abs(x + other.x) < epsilon && std::abs(y + other.y) < epsilon && std::abs(z + other.z) < epsilon &&
+			   std::abs(w + other.w) < epsilon;
 }
 
 #pragma region Operators
@@ -706,7 +705,6 @@ Quaternion<T> operator*(const Quaternion<T>& x, T1 y)
 template <typename T>
 Quaternion<T> operator*(const Quaternion<T>& lhf, const Quaternion<T>& rhf)
 {
-
 	const Vector4<T> lwwww = Vector4<T>(lhf.w, lhf.w, lhf.w, lhf.w);
 
 	const Vector4<T> rxyzw = Vector4<T>(rhf.x, rhf.y, rhf.z, rhf.w);
@@ -727,13 +725,13 @@ Quaternion<T> operator*(const Quaternion<T>& lhf, const Quaternion<T>& rhf)
 
 	return Quaternion<T>(lwwww * rxyzw + (lxyzx * rwwwx + lyzxy * rzxyy) * realNegate - lzxyz * ryzxz);
 
-	//return
+	// return
 	//{
 	//	lhf.w * rhf.x + lhf.x * rhf.w + lhf.y * rhf.z - lhf.z * rhf.y,
 	//	lhf.w * rhf.y + lhf.y * rhf.w + lhf.z * rhf.x - lhf.x * rhf.z,
 	//	lhf.w * rhf.z + lhf.z * rhf.w + lhf.x * rhf.y - lhf.y * rhf.x,
 	//	lhf.w * rhf.w - lhf.x * rhf.x - lhf.y * rhf.y - lhf.z * rhf.z
-	//};
+	// };
 }
 
 template <typename T>
@@ -742,10 +740,7 @@ Vector3<T> operator*(const Quaternion<T>& aQuat, const Vector3<T>& v)
 	const Vector3<T> r = (aQuat.x, aQuat.y, aQuat.z);
 	const T s = aQuat.w;
 
-	return
-		2.0f * r.Dot(v) * r
-		+ (s * s - r.Dot(r)) * v
-		+ 2.0f * s * r.Cross(v);
+	return 2.0f * r.Dot(v) * r + (s * s - r.Dot(r)) * v + 2.0f * s * r.Cross(v);
 }
 
 template <typename T, typename T1>

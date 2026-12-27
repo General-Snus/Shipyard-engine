@@ -6,7 +6,9 @@
 class GraphicsDebugger : public EditorWindow
 {
 public:
-	GraphicsDebugger() : EditorWindow("GraphicsDebugger") {}
+	GraphicsDebugger() : EditorWindow("GraphicsDebugger")
+	{
+	}
 	void RenderImGUi() override;
 
 private:

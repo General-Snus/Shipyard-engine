@@ -1,7 +1,7 @@
 #pragma once
-#include <vector> 
+#include <vector>
 #include <algorithm>
-#include <Tools/Utilities/LinearAlgebra/Vectors.hpp> 
+#include <Tools/Utilities/LinearAlgebra/Vectors.hpp>
 #include <Tools/Utilities/Color.h>
 #include <Engine/GraphicsEngine/DebugDrawer/DebugDrawer.h>
 class DebugDrawer;
@@ -9,7 +9,7 @@ class DebugDrawer;
 class Border2D
 {
 public:
-	bool     ContainsPoint(const Vector2f& aPosition) const;
+	bool ContainsPoint(const Vector2f& aPosition) const;
 	Vector2<float> center;
 	Vector2<float> size;
 };
@@ -21,8 +21,8 @@ class TreeObject
 {
 public:
 	TreeObject(TreeData* data);
-	Border2D                 border;
-	Vector4f                 color;
+	Border2D border;
+	Vector4f color;
 	std::vector<QuadTreeCell<TreeData>*> cells;
 	TreeData* data;
 };
@@ -34,7 +34,7 @@ public:
 	QuadTreeCell<TreeData>(const Vector2f originPosition, float size);
 
 	Vector2<float> myPosition;
-	float          halfWidth;
+	float halfWidth;
 	std::array<QuadTreeCell<TreeData>*, 4> cells;
 
 	std::vector<TreeObject<TreeData>*> myObjects;
@@ -60,57 +60,48 @@ class QuadTree
 	friend QuadTreeCell<TreeData>;
 
 public:
-	QuadTree(
-		float aStartX,
-		float aStartY,
-		float aGridSize
-	);
+	QuadTree(float aStartX, float aStartY, float aGridSize);
 	QuadTree();
 
-	void Init(
-		float aStartX,
-		float aStartY,
-		float aGridSize);
+	void Init(float aStartX, float aStartY, float aGridSize);
 
 	void update();
 	void Draw(DebugDrawer& draw) const;
 
 	Vector2<float> GetOffset() const;
-	void     AddObject(TreeObject<TreeData>* aObject);
+	void AddObject(TreeObject<TreeData>* aObject);
 
 	std::vector<TreeObject<TreeData>*> GetAllWithinRadius(const Border2D& aBoarder) const;
-	std::vector<QuadTreeCell<TreeData>*>   GetCellWithinRadius(const Border2D& aBoarder) const;
+	std::vector<QuadTreeCell<TreeData>*> GetCellWithinRadius(const Border2D& aBoarder) const;
 
 	static std::vector<TreeObject<TreeData>*> GetObjectsInCells(const std::vector<QuadTreeCell<TreeData>*>& aCells);
 
 
 private:
 	float grid_size;
-	Vector2<float>    center_offset;
+	Vector2<float> center_offset;
 	QuadTreeCell<TreeData>* root;
-	int         count;
+	int count;
 };
 
-template<typename TreeData>
+template <typename TreeData>
 inline TreeObject<TreeData>::TreeObject(TreeData* data) : data(data)
 {
 }
 
 template <typename TreeData>
-inline QuadTree<TreeData>::QuadTree(
-	float aStartX,
-	float aStartY,
-	float aGridSize) : grid_size(aGridSize), root(new QuadTreeCell<TreeData>(Vector2f(aStartX, aStartY), aGridSize)), count(0)
+inline QuadTree<TreeData>::QuadTree(float aStartX, float aStartY, float aGridSize)
+	: grid_size(aGridSize), root(new QuadTreeCell<TreeData>(Vector2f(aStartX, aStartY), aGridSize)), count(0)
 {
 }
 
-template<typename TreeData>
+template <typename TreeData>
 inline QuadTree<TreeData>::QuadTree()
 {
 	Init(0.0f, 0.0f, 1000.0f);
 }
 
-template<typename TreeData>
+template <typename TreeData>
 inline void QuadTree<TreeData>::Init(float aStartX, float aStartY, float aGridSize)
 {
 	grid_size = (aGridSize);
@@ -139,7 +130,8 @@ inline void QuadTreeCell<TreeData>::Draw(DebugDrawer& draw, Vector2<float> aCent
 		}
 	}
 
-	draw.AddDebugQuad(Vector3f(aCenterOffset.x, 0, aCenterOffset.y), Vector3f(halfWidth, 0, halfWidth), Colors::red.GetRGB(), .1f);
+	draw.AddDebugQuad(Vector3f(aCenterOffset.x, 0, aCenterOffset.y), Vector3f(halfWidth, 0, halfWidth),
+					  Colors::red.GetRGB(), .1f);
 }
 template <typename TreeData>
 inline Vector2<float> QuadTree<TreeData>::GetOffset() const
@@ -157,7 +149,7 @@ inline void QuadTree<TreeData>::AddObject(TreeObject<TreeData>* aObject)
 }
 
 template <typename TreeData>
-inline std::vector<TreeObject<TreeData>*> QuadTree<TreeData>::GetAllWithinRadius(const Border2D& aBoarder)  const
+inline std::vector<TreeObject<TreeData>*> QuadTree<TreeData>::GetAllWithinRadius(const Border2D& aBoarder) const
 {
 	if (!root->containsPart(aBoarder))
 	{
@@ -200,7 +192,8 @@ inline std::vector<QuadTreeCell<TreeData>*> QuadTree<TreeData>::GetCellWithinRad
 }
 
 template <typename TreeData>
-inline std::vector<TreeObject<TreeData>*>  QuadTree<TreeData>::GetObjectsInCells(const std::vector<QuadTreeCell<TreeData>*>& cells)
+inline std::vector<TreeObject<TreeData>*>
+QuadTree<TreeData>::GetObjectsInCells(const std::vector<QuadTreeCell<TreeData>*>& cells)
 {
 	std::vector<TreeObject<TreeData>*> vector;
 	for (const auto cell : cells)
@@ -224,7 +217,7 @@ inline std::vector<TreeObject<TreeData>*> QuadTreeCell<TreeData>::getAllWithinRa
 	{
 		return {};
 	}
-	//int arrPos = (cellX + (cellY * myCellCountX));
+	// int arrPos = (cellX + (cellY * myCellCountX));
 
 	std::vector<TreeObject<TreeData>*> objects;
 	for (auto& i : myObjects)
@@ -272,8 +265,8 @@ inline bool QuadTreeCell<TreeData>::AddObject(TreeObject<TreeData>* aObject)
 			return true;
 		}
 	}
-	//The object is overlapping with child cells but not fully contained within any of them
-	//assert("ERROR: Object not added to any child cell" && false);
+	// The object is overlapping with child cells but not fully contained within any of them
+	// assert("ERROR: Object not added to any child cell" && false);
 	myObjects.push_back(aObject);
 	return true;
 }
@@ -286,37 +279,31 @@ inline QuadTreeCell<TreeData>::QuadTreeCell(const Vector2f originPosition, const
 	halfWidth = size / 2.0f;
 
 	constexpr float modSize = 0.0f;
-	Vector2f        start = {
-		originPosition.x + modSize,
-		originPosition.y + modSize
-	};
-	Vector2f end = {
-		originPosition.x + size - modSize,
-		originPosition.y + size - modSize
-	};
-	//myQuad.push_back(Tga::LinePrimitive());
-	//myQuad.back().fromPosition = { start.x,start.y,0 };
-	//myQuad.back().toPosition = { start.x, end.y,0 };
-	//myQuad.back().color = { 1,0,0,1 };
+	Vector2f start = {originPosition.x + modSize, originPosition.y + modSize};
+	Vector2f end = {originPosition.x + size - modSize, originPosition.y + size - modSize};
+	// myQuad.push_back(Tga::LinePrimitive());
+	// myQuad.back().fromPosition = { start.x,start.y,0 };
+	// myQuad.back().toPosition = { start.x, end.y,0 };
+	// myQuad.back().color = { 1,0,0,1 };
 	//
-	//myQuad.push_back(Tga::LinePrimitive());
-	//myQuad.back().fromPosition = { start.x,start.y,0 };
-	//myQuad.back().toPosition = { end.x,start.y,0 };
-	//myQuad.back().color = { 1,0,0,1 };
+	// myQuad.push_back(Tga::LinePrimitive());
+	// myQuad.back().fromPosition = { start.x,start.y,0 };
+	// myQuad.back().toPosition = { end.x,start.y,0 };
+	// myQuad.back().color = { 1,0,0,1 };
 	//
-	//myQuad.push_back(Tga::LinePrimitive());
-	//myQuad.back().fromPosition = { end.x,start.y,0 };
-	//myQuad.back().toPosition = { end.x, end.y,0 };
-	//myQuad.back().color = { 1,0,0,1 };
+	// myQuad.push_back(Tga::LinePrimitive());
+	// myQuad.back().fromPosition = { end.x,start.y,0 };
+	// myQuad.back().toPosition = { end.x, end.y,0 };
+	// myQuad.back().color = { 1,0,0,1 };
 	//
-	//myQuad.push_back(Tga::LinePrimitive());
-	//myQuad.back().fromPosition = { start.x, end.y,0 };
-	//myQuad.back().toPosition = { end.x,end.y  ,0 };
-	//myQuad.back().color = { 1,0,0,1 };
+	// myQuad.push_back(Tga::LinePrimitive());
+	// myQuad.back().fromPosition = { start.x, end.y,0 };
+	// myQuad.back().toPosition = { end.x,end.y  ,0 };
+	// myQuad.back().color = { 1,0,0,1 };
 }
 
 template <typename TreeData>
-inline std::vector<QuadTreeCell<TreeData>*>  QuadTreeCell<TreeData>::getCellWithinRadius(const Border2D& aBoarder)
+inline std::vector<QuadTreeCell<TreeData>*> QuadTreeCell<TreeData>::getCellWithinRadius(const Border2D& aBoarder)
 {
 	if (!containsPart(aBoarder))
 	{
@@ -338,13 +325,13 @@ inline std::vector<QuadTreeCell<TreeData>*>  QuadTreeCell<TreeData>::getCellWith
 template <typename TreeData>
 inline void QuadTreeCell<TreeData>::Subdivide()
 {
-	//Subdvide the area equally into 4 new cells
-	cells[0] = new QuadTreeCell(Vector2f(myPosition.x - halfWidth/2.f, myPosition.y - halfWidth/2.f), halfWidth);
-	cells[1] = new QuadTreeCell(Vector2f(myPosition.x + halfWidth/2.f, myPosition.y - halfWidth/2.f), halfWidth);
-	cells[2] = new QuadTreeCell(Vector2f(myPosition.x - halfWidth/2.f, myPosition.y + halfWidth/2.f), halfWidth);
-	cells[3] = new QuadTreeCell(Vector2f(myPosition.x + halfWidth/2.f, myPosition.y + halfWidth/2.f), halfWidth);
+	// Subdvide the area equally into 4 new cells
+	cells[0] = new QuadTreeCell(Vector2f(myPosition.x - halfWidth / 2.f, myPosition.y - halfWidth / 2.f), halfWidth);
+	cells[1] = new QuadTreeCell(Vector2f(myPosition.x + halfWidth / 2.f, myPosition.y - halfWidth / 2.f), halfWidth);
+	cells[2] = new QuadTreeCell(Vector2f(myPosition.x - halfWidth / 2.f, myPosition.y + halfWidth / 2.f), halfWidth);
+	cells[3] = new QuadTreeCell(Vector2f(myPosition.x + halfWidth / 2.f, myPosition.y + halfWidth / 2.f), halfWidth);
 
-	//Move objects to the new cells
+	// Move objects to the new cells
 	for (auto& object : myObjects)
 	{
 		bool succeded = false;
@@ -361,18 +348,18 @@ inline void QuadTreeCell<TreeData>::Subdivide()
 			object = nullptr;
 		}
 	}
-	//bool lamda = [](GridCell* a) {return a == nullptr}
+	// bool lamda = [](GridCell* a) {return a == nullptr}
 	std::erase_if(myObjects, [](TreeObject<TreeData>* a) { return (a == nullptr); });
-	//myObjects.clear();
+	// myObjects.clear();
 }
 
 template <typename TreeData>
-inline bool  QuadTreeCell<TreeData>::contains(const Border2D& aObject) const
+inline bool QuadTreeCell<TreeData>::contains(const Border2D& aObject) const
 {
-	const bool insideX = (aObject.center.x - aObject.size.x * 0.5f >= myPosition.x) && (aObject.center.x +
-		aObject.size.x * 0.5f <= myPosition.x + halfWidth * 2.0f);
-	const bool insideY = (aObject.center.y - aObject.size.y * 0.5f >= myPosition.y) && (aObject.center.y +
-		aObject.size.y * 0.5f <= myPosition.y + halfWidth * 2.0f);
+	const bool insideX = (aObject.center.x - aObject.size.x * 0.5f >= myPosition.x) &&
+						 (aObject.center.x + aObject.size.x * 0.5f <= myPosition.x + halfWidth * 2.0f);
+	const bool insideY = (aObject.center.y - aObject.size.y * 0.5f >= myPosition.y) &&
+						 (aObject.center.y + aObject.size.y * 0.5f <= myPosition.y + halfWidth * 2.0f);
 
 	return (insideX && insideY);
 }
@@ -380,11 +367,10 @@ inline bool  QuadTreeCell<TreeData>::contains(const Border2D& aObject) const
 template <typename TreeData>
 inline bool QuadTreeCell<TreeData>::containsPart(const Border2D& aObject) const
 {
-	const bool insideX = (aObject.center.x + aObject.size.x * 0.5f >= myPosition.x) && (aObject.center.x -
-		aObject.size.x * 0.5f <= myPosition.x + halfWidth * 2.0f);
-	const bool insideY = (aObject.center.y + aObject.size.y * 0.5f >= myPosition.y) && (aObject.center.y -
-		aObject.size.y * 0.5f <= myPosition.y + halfWidth * 2.0f);
+	const bool insideX = (aObject.center.x + aObject.size.x * 0.5f >= myPosition.x) &&
+						 (aObject.center.x - aObject.size.x * 0.5f <= myPosition.x + halfWidth * 2.0f);
+	const bool insideY = (aObject.center.y + aObject.size.y * 0.5f >= myPosition.y) &&
+						 (aObject.center.y - aObject.size.y * 0.5f <= myPosition.y + halfWidth * 2.0f);
 
 	return (insideX && insideY);
 }
-

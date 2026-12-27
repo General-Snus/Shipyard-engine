@@ -9,10 +9,10 @@
 #define NOMINMAX
 
 // add headers that you want to pre-compile here
- 
+
 //
- #include "Shaders/Registers.h"
- 
+#include "Shaders/Registers.h"
+
 #include <filesystem>
 #include <map>
 #include <memory>

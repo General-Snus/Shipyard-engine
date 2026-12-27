@@ -13,9 +13,9 @@ InputKeyHandler& InputMapper::GetKeyHandler(Keys key)
 	return keyHandlers[int(key)];
 }
 
-InputMapper::InputMapper() :manager(&Input)
+InputMapper::InputMapper() : manager(&Input)
 {
-	//Template flexing here
+	// Template flexing here
 	auto iota = std::views::iota(0, Cast<int>(Keys::COUNT));
 	auto castedView = ViewCast<Keys>();
 
@@ -92,14 +92,13 @@ void InputKeyHandler::Update(InputMapper& ref)
 			throw new std::exception("Fucked in the mapper");
 		}
 	}
-
 }
 
 void InputKeyHandler::AddListener(uint32_t entity, Action action, MapperFunction func)
 {
 	RemoveListener(entity, action);
 
-	InputListener  listener;
+	InputListener listener;
 
 	listener.action = action;
 	listener.id = entity;
@@ -110,7 +109,6 @@ void InputKeyHandler::AddListener(uint32_t entity, Action action, MapperFunction
 
 void InputKeyHandler::RemoveListener(uint32_t entity, Action action)
 {
-
 	for (size_t i = 0; i < listeners.size(); i++)
 	{
 		const auto& listener = listeners[i];

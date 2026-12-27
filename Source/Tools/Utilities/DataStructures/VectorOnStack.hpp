@@ -15,8 +15,7 @@ public:
 	{
 	}
 
-	VectorOnStack& operator=(const VectorOnStack&
-		aVectorOnStack)
+	VectorOnStack& operator=(const VectorOnStack& aVectorOnStack)
 	{
 	}
 
@@ -50,7 +49,7 @@ public:
 	}
 
 private:
-	int                    count;
+	int count;
 	std::array<Type, size> array;
 };
 

@@ -10,8 +10,8 @@
 using namespace Microsoft::WRL;
 static inline ComPtr<IDxcCompiler3> pCompiler;
 static inline ComPtr<IDxcUtils> pUtils;
-static inline ComPtr<IDxcLibrary>  pLibrary;
-static inline uint32_t             codePage = CP_UTF8;
+static inline ComPtr<IDxcLibrary> pLibrary;
+static inline uint32_t codePage = CP_UTF8;
 
 ShipyardShader::ShipyardShader(const std::filesystem::path& aFilePath) : AssetBase(aFilePath)
 {
@@ -36,7 +36,6 @@ void initStatics()
 }
 void ShipyardShader::Init()
 {
-
 	initStatics();
 	isBeingLoaded = true;
 
@@ -61,25 +60,25 @@ void ShipyardShader::Init()
 			std::string lastCharacter = (stem.substr(stem.size() - 2));
 
 			std::ranges::transform(lastCharacter, lastCharacter.begin(),
-				[](auto a) { return static_cast<char>(::tolower(a)); });
+								   [](auto a) { return static_cast<char>(::tolower(a)); });
 			if (lastCharacter == "vs")
 			{
-				//CompileShader(AssetPath.wstring().c_str(),L"main",shaderVersionVS,&m_Blob);
+				// CompileShader(AssetPath.wstring().c_str(),L"main",shaderVersionVS,&m_Blob);
 				return;
 			}
 			else if (lastCharacter == "gs")
 			{
-				//CompileShader(AssetPath.wstring().c_str(),L"main",shaderVersionGS,&m_Blob);
+				// CompileShader(AssetPath.wstring().c_str(),L"main",shaderVersionGS,&m_Blob);
 				return;
 			}
 			else if (lastCharacter == "ps")
 			{
-				//CompileShader(AssetPath.wstring().c_str(),L"main",shaderVersionPS,&m_Blob);
+				// CompileShader(AssetPath.wstring().c_str(),L"main",shaderVersionPS,&m_Blob);
 				return;
 			}
 			else if (lastCharacter == "cs")
 			{
-				//CompileShader(AssetPath.wstring().c_str(),L"main",shaderVersionCS,&m_Blob);
+				// CompileShader(AssetPath.wstring().c_str(),L"main",shaderVersionCS,&m_Blob);
 				return;
 			}
 		}
@@ -88,7 +87,7 @@ void ShipyardShader::Init()
 	// Helpers::ThrowIfFailed(D3DReadFileToBlob(AssetPath.wstring().c_str(), &m_Blob));
 	Ref<IDxcBlobEncoding> pSourceBlob;
 	const auto hr = pLibrary->CreateBlobFromFile(AssetPath.wstring().c_str(), &codePage, pSourceBlob.GetAddressOf());
-	//const HRESULT            hr = pUtils->LoadFile(AssetPath.wstring().c_str(),&codePage,&pSourceBlob);
+	// const HRESULT            hr = pUtils->LoadFile(AssetPath.wstring().c_str(),&codePage,&pSourceBlob);
 	m_Blob = pSourceBlob;
 
 	if (FAILED(hr))
@@ -99,7 +98,7 @@ void ShipyardShader::Init()
 	isLoadedComplete = true;
 }
 
-//HRESULT ShipyardShader::CompileShader(const std::filesystem::path& path,_In_ LPCWSTR entryPoint,_In_ LPCWSTR profile,
+// HRESULT ShipyardShader::CompileShader(const std::filesystem::path& path,_In_ LPCWSTR entryPoint,_In_ LPCWSTR profile,
 //	_Outptr_ IDxcBlob** blob) {
 //	if(!path.empty() || !entryPoint || !profile || !blob) {
 //		return E_INVALIDARG;
@@ -130,9 +129,10 @@ void ShipyardShader::Init()
 //	//result->GetResult(blob);
 //
 //	//return hr;
-//}
+// }
 
-HRESULT ShipyardShader::CompileShader(const char* shader, const wchar_t* entryPoint, const wchar_t* target, IDxcBlob** blob)
+HRESULT ShipyardShader::CompileShader(const char* shader, const wchar_t* entryPoint, const wchar_t* target,
+									  IDxcBlob** blob)
 {
 	if (!shader || !entryPoint || !target || !blob)
 	{
@@ -158,9 +158,10 @@ HRESULT ShipyardShader::CompileShader(const char* shader, const wchar_t* entryPo
 	ComPtr<IDxcIncludeHandler> pIncludeHandler;
 	pUtils->CreateDefaultIncludeHandler(&pIncludeHandler);
 
-	// Compile the shader  
+	// Compile the shader
 	ComPtr<IDxcResult> pResults;
-	if (FAILED(pCompiler->Compile(&sourceBuffer, arguments.data(), (uint32_t)arguments.size(), pIncludeHandler.Get(), IID_PPV_ARGS(pResults.GetAddressOf()))))
+	if (FAILED(pCompiler->Compile(&sourceBuffer, arguments.data(), (uint32_t) arguments.size(), pIncludeHandler.Get(),
+								  IID_PPV_ARGS(pResults.GetAddressOf()))))
 	{
 		// Either an unrecoverable error exception was caught or a failing HRESULT was returned
 		// Use fputs to prevent any chance of new allocations
@@ -176,8 +177,8 @@ HRESULT ShipyardShader::CompileShader(const char* shader, const wchar_t* entryPo
 	// Note that d3dcompiler would return null if no errors or warnings are present.
 	// IDxcCompiler3::Compile will always return an error buffer,
 	// but its length will be zero if there are no warnings or errors.
-	if (SUCCEEDED(pResults->GetOutput(DXC_OUT_ERRORS, IID_PPV_ARGS(&pErrors), nullptr)) &&
-		pErrors != nullptr && pErrors->GetStringLength() != 0)
+	if (SUCCEEDED(pResults->GetOutput(DXC_OUT_ERRORS, IID_PPV_ARGS(&pErrors), nullptr)) && pErrors != nullptr &&
+		pErrors->GetStringLength() != 0)
 	{
 		const auto str = std::format("Warnings and Errors:\n{}\n", pErrors->GetStringPointer());
 		LOGGER.Warn(str);
@@ -197,7 +198,7 @@ HRESULT ShipyardShader::CompileShader(const char* shader, const wchar_t* entryPo
 
 	////
 	//// Save shader binary.
-	////     
+	////
 	ComPtr<IDxcBlob> pShader;
 	ComPtr<IDxcBlobUtf16> pShaderName = nullptr;
 	if (SUCCEEDED(pResults->GetOutput(DXC_OUT_OBJECT, IID_PPV_ARGS(&pShader), &pShaderName)) && pShader != nullptr)
@@ -241,11 +242,10 @@ HRESULT ShipyardShader::CompileShader(const char* shader, const wchar_t* entryPo
 		ReflectionData.Ptr = pReflectionData->GetBufferPointer();
 		ReflectionData.Size = pReflectionData->GetBufferSize();
 
-		ComPtr< ID3D12ShaderReflection > pReflection;
+		ComPtr<ID3D12ShaderReflection> pReflection;
 		pUtils->CreateReflection(&ReflectionData, IID_PPV_ARGS(&pReflection));
 
 		// Use reflection interface here.
-
 	}
 
 	*blob = pShader.Detach();

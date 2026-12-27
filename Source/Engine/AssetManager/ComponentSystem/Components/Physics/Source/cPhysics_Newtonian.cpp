@@ -2,8 +2,8 @@
 
 #include "../cPhysics_Newtonian.h"
 
-cPhysics_Newtonian::cPhysics_Newtonian(const SY::UUID anOwnerId, GameObjectManager *aManager)
-    : Component(anOwnerId, aManager)
+cPhysics_Newtonian::cPhysics_Newtonian(const SY::UUID anOwnerId, GameObjectManager* aManager)
+	: Component(anOwnerId, aManager)
 {
 }
 
@@ -17,10 +17,10 @@ void cPhysics_Newtonian::Update()
 
 bool cPhysics_Newtonian::InspectorView()
 {
-    if (!Component::InspectorView())
-    {
-        return false;
-    }
-    Reflect();
-    return true;
+	if (!Component::InspectorView())
+	{
+		return false;
+	}
+	Reflect();
+	return true;
 }

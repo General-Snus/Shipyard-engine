@@ -36,11 +36,11 @@ class Editor : public Singleton
 	void TopBar();
 
 public:
-	int  Run();
+	int Run();
 	bool Initialize(HWND aHandle);
 	void DoWinProc(Window* window, const MSG& msg);
 
-	RECT                  GetViewportRECT() const;
+	RECT GetViewportRECT() const;
 	Vector2<unsigned int> GetViewportResolution() const;
 
 	bool GetIsGUIActive() const
@@ -71,12 +71,12 @@ public:
 	void FocusObject(const GameObject& focus, bool focusWithOffset = true) const;
 	void AlignObject(const GameObject& focus) const;
 
-	void                      SetActiveScene(std::shared_ptr<Scene> scene);
-	std::shared_ptr<Scene>    GetActiveScene();
+	void SetActiveScene(std::shared_ptr<Scene> scene);
+	std::shared_ptr<Scene> GetActiveScene();
 	std::shared_ptr<Viewport> GetMainViewport();
 
 	std::unordered_map<EditorCallback, Event> m_Callbacks;
-	GameState                                 gameState;
+	GameState gameState;
 
 private:
 	const int tickRate = 60;
@@ -85,14 +85,14 @@ private:
 
 	std::vector<std::filesystem::path> WM_DroppedPath;
 
-	RECT                    ViewportRect;
+	RECT ViewportRect;
 	std::vector<GameObject> m_SelectedGameObjects;
 	std::vector<GameObject> copiedObjects;
-	std::shared_ptr<Scene>  m_ActiveScene;
+	std::shared_ptr<Scene> m_ActiveScene;
 
 	std::vector<std::shared_ptr<EditorWindow>> g_EditorWindows;
 	std::vector<std::shared_ptr<Viewport>> m_Viewports;
-	bool                                   IsGUIActive = false;
+	bool IsGUIActive = false;
 };
 
 inline Editor& GetEditor()

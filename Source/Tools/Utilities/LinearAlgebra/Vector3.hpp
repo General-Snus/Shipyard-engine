@@ -29,12 +29,27 @@ public:
 	// Destructor (compiler generated)
 	~Vector3<T>() = default;
 
-	static constexpr std::size_t size() { return { 3 }; };
+	static constexpr std::size_t size()
+	{
+		return {3};
+	};
 
-	T* begin() { return &x; };
-	T* end() { return &x + size(); };
-	T* begin() const { return &x; };
-	T* end() const { return &x + size(); };
+	T* begin()
+	{
+		return &x;
+	};
+	T* end()
+	{
+		return &x + size();
+	};
+	T* begin() const
+	{
+		return &x;
+	};
+	T* end() const
+	{
+		return &x + size();
+	};
 
 	// Implicit cast operator to any datatype, return initializer list of x, y, z
 	template <class U>
@@ -78,7 +93,8 @@ public:
 		// static_assert(((Indices < -Z) && ...), "Invalid Value");
 		return VectorX<T, sizeof...(Indices)>(getIndex<Indices>()...);
 	}
-	std::string	toString();
+	std::string toString();
+
 private:
 	template <int index>
 	constexpr T getIndex() const
@@ -219,7 +235,7 @@ constexpr Vector3<T>& Vector3<T>::operator=(const T& aTypeT)
 }
 
 template <class T>
-constexpr  bool operator==(const Vector3<T>& aVector, const Vector3<T>& toCompare) noexcept
+constexpr bool operator==(const Vector3<T>& aVector, const Vector3<T>& toCompare) noexcept
 {
 	return (aVector.x == toCompare.x) && (aVector.y == toCompare.y) && (aVector.z == toCompare.z);
 }
@@ -287,13 +303,13 @@ constexpr Vector3<T> Vector3<T>::Cross(const Vector3<T>& aVector) const
 	return Vector3<T>(y * aVector.z - aVector.y * z, z * aVector.x - aVector.z * x, x * aVector.y - aVector.x * y);
 }
 
-template<class T>
+template <class T>
 inline constexpr Vector3<T> Vector3<T>::zero()
 {
 	return Vector3<T>(0, 0, 0);
 }
 
-template<class T>
+template <class T>
 inline constexpr Vector3<T> Vector3<T>::one()
 {
 	return Vector3<T>(1, 1, 1);
@@ -316,7 +332,7 @@ constexpr Vector3<T> Vector3<T>::forward()
 	return Vector3<T>(0, 0, 1);
 }
 
-template<class T>
+template <class T>
 inline std::string Vector3<T>::toString()
 {
 	return std::format("{:3} {:3} {:3}", x, y, z);
@@ -354,19 +370,14 @@ Vector3<T>::Vector3(const VectorX<T, 3>& aVector) : x(aVector[0]), y(aVector[1])
 template <class T>
 bool Vector3<T>::IsNearlyEqual(const Vector3<T>& cmp, float epsilon) const
 {
-
-	return
-		std::abs(x - cmp.x) <= epsilon &&
-		std::abs(y - cmp.y) <= epsilon &&
-		std::abs(z - cmp.z) <= epsilon;
-
+	return std::abs(x - cmp.x) <= epsilon && std::abs(y - cmp.y) <= epsilon && std::abs(z - cmp.z) <= epsilon;
 }
 
 template <class T>
 template <class U>
 constexpr Vector3<T>::operator U() const
 {
-	return { x, y, z };
+	return {x, y, z};
 }
 
 template <class T>
@@ -375,20 +386,16 @@ constexpr T& Vector3<T>::operator[](int value)
 	assert(value >= 0 && value <= 3);
 	switch (value)
 	{
-	case 0:
-	{
+	case 0: {
 		return x;
 	}
-	case 1:
-	{
+	case 1: {
 		return y;
 	}
-	case 2:
-	{
+	case 2: {
 		return z;
 	}
-	default:
-	{
+	default: {
 		return x;
 	}
 	}
@@ -407,20 +414,16 @@ constexpr const T& Vector3<T>::operator[](int value) const
 	assert(value >= 0 && value <= 3);
 	switch (value)
 	{
-	case 0:
-	{
+	case 0: {
 		return x;
 	}
-	case 1:
-	{
+	case 1: {
 		return y;
 	}
-	case 2:
-	{
+	case 2: {
 		return z;
 	}
-	default:
-	{
+	default: {
 		return x;
 	}
 	}

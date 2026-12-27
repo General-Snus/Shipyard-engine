@@ -12,14 +12,14 @@ public:
 	int64_t alignment{};
 
 public:
-	Vector3f Color = { 1, 1, 1 };
+	Vector3f Color = {1, 1, 1};
 	float Power = 15;
 
-	Vector3f Position = { 0, 0, 0 }; // 12
-	float Range = 30;           // 4
+	Vector3f Position = {0, 0, 0}; // 12
+	float Range = 30;			   // 4
 
-	Vector3f Direction = { 0, 0, 1 }; // 12
-	float InnerConeAngle = 15;   // 4
+	Vector3f Direction = {0, 0, 1}; // 12
+	float InnerConeAngle = 15;		// 4
 
 	float OuterConeAngle = 45; // 4
 	int shadowMapIndex = -1;
@@ -59,9 +59,9 @@ struct aligned_int // I love 16 byte alignment
 	int value{};
 
 private:
-	const int padding1{ 0 };
-	const int padding2{ 0 };
-	const int padding3{ 0 };
+	const int padding1{0};
+	const int padding2{0};
+	const int padding3{0};
 };
 
 class alignas(16) PointLight : public Reflectable<PointLight>
@@ -72,11 +72,11 @@ public:
 	int64_t alignment{};
 
 public:
-	Vector3f Color = { 1, 1, 1 };
-	float    Power = 10;
+	Vector3f Color = {1, 1, 1};
+	float Power = 10;
 
-	Vector3f Position = { 0, 0, 0 };
-	float    Range = 20;
+	Vector3f Position = {0, 0, 0};
+	float Range = 20;
 
 	Matrix lightView[6]{};
 	Matrix projection{};
@@ -88,7 +88,7 @@ private:
 	int64_t alignment16{};
 
 public:
-	aligned_int shadowMapIndex[6] = { -1, -1, -1, -1, -1, -1 };
+	aligned_int shadowMapIndex[6] = {-1, -1, -1, -1, -1, -1};
 };
 
 REFL_AUTO(type(PointLight), field(Power), field(Range))
@@ -101,13 +101,13 @@ public:
 	int64_t alignment{};
 
 public:
-	Vector3f Color = { 1, 1, 1 };
-	float    Power = 5; // watt
-	Vector4f Direction = { 0, 0, 1, 1 };
-	Matrix   lightView{};
-	Matrix   projection{};
+	Vector3f Color = {1, 1, 1};
+	float Power = 5; // watt
+	Vector4f Direction = {0, 0, 1, 1};
+	Matrix lightView{};
+	Matrix projection{};
 
-	int             shadowMapIndex = -1;
+	int shadowMapIndex = -1;
 	alignas(4) bool castShadow = true;
 
 private:

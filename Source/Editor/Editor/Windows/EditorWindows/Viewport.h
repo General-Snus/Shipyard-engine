@@ -1,21 +1,21 @@
-#pragma once  
+#pragma once
 #include "Editor/Editor/Windows/Window.h"
 #include "EditorWindow.h"
-#include "Engine/AssetManager/ComponentSystem/Components/CameraComponent.h"  
+#include "Engine/AssetManager/ComponentSystem/Components/CameraComponent.h"
 #include <Tools/Utilities/LinearAlgebra/Matrix4x4.h>
 
 class Transform;
 class TextureHolder;
 class Texture;
 
-class Viewport : public EditorWindow {
+class Viewport : public EditorWindow
+{
 	friend class Editor;
+
 public:
 	// MainViewport is will render from the MainCamera and if no such camera exist it will be black
-	Viewport(bool IsMainViewPort,
-		Vector2ui ViewportResolution = WindowInstance.MonitorResolution(),
-		std::shared_ptr<Scene> sceneToRender = nullptr,
-		std::shared_ptr<TextureHolder> RenderTexture = nullptr);
+	Viewport(bool IsMainViewPort, Vector2ui ViewportResolution = WindowInstance.MonitorResolution(),
+			 std::shared_ptr<Scene> sceneToRender = nullptr, std::shared_ptr<TextureHolder> RenderTexture = nullptr);
 
 	~Viewport() override;
 	void Initialize() override;

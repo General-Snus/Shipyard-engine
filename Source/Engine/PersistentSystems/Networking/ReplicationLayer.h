@@ -14,26 +14,28 @@ class CreateObjectMessage;
 class ReplicationLayer
 {
 	using IdToObject = std::pair<NetworkedId, NetworkObject>;
+
 public:
 	ReplicationLayer();
-	//Fixed network update contains the component updates in the server
+	// Fixed network update contains the component updates in the server
 	void fixedNetworkUpdate(NetworkRunner& runner);
 	void server_ReadIncoming(NetworkRunner& runner);
 	void server_fixedNetworkUpdate(NetworkRunner& runner);
-	// Transform Example: looks at transform, sets networktransform to same and copies data, ensures that its object exists
-	//It then sends the udp messages of its new information 
+	// Transform Example: looks at transform, sets networktransform to same and copies data, ensures that its object
+	// exists
+	// It then sends the udp messages of its new information
 
 	// looks at its network transform data and applies interpolation on it
 	void client_fixedNetworkUpdate(const NetworkRunner& runner) const;
-	void client_ReadIncoming(NetworkRunner& runner); 
+	void client_ReadIncoming(NetworkRunner& runner);
 	void CallbackOnPlayerCreated(std::function<void(NetworkedId)> f);
 	void CreateBallGameObject(NetworkedId& id);
 	void AskServerObjectStatus(const NetworkedId& id, NetworkRunner& runner);
- 
-	//If the id to the object does not exist then we need to create it, in case that we are the server
+
+	// If the id to the object does not exist then we need to create it, in case that we are the server
 	void ReceiveMessage(const NetMessage&);
 	CreateObjectMessage GetObjectSpawnMessage(const NetworkObject& object);
-	//Registers a object to the map, made on the server 
+	// Registers a object to the map, made on the server
 	bool RegisterObject(const NetworkRunner& runner, const NetworkObject& object);
 	bool UnRegisterObject(const NetworkRunner& runner, const NetworkObject& object);
 	void RegisterPlayerAOI(Networking::AreaOfInterest aoi);
@@ -49,16 +51,14 @@ public:
 	}*/
 
 	void Close();
-	constexpr static float  defaultAOIRange = 10.0f;
+	constexpr static float defaultAOIRange = 10.0f;
+
 private:
-	//The position that you expect your replication layer to cull for you from.
+	// The position that you expect your replication layer to cull for you from.
 	Networking::AreaOfInterest aoi;
 	Networking::SyncRates ShouldSpacialCull(Vector3f positionOfObject, Networking::AreaOfInterest remoteZone) const;
-	constexpr static std::array<float, Cast<int>(Networking::SyncRates::count)> syncTimes = {
-		-1.0f,
-		1.f / 20.f,
-		1.f / 100.f
-	};
+	constexpr static std::array<float, Cast<int>(Networking::SyncRates::count)> syncTimes = {-1.0f, 1.f / 20.f,
+																							 1.f / 100.f};
 
 	struct cullerPosition
 	{
@@ -73,14 +73,12 @@ private:
 	QuadTree<cullerPosition> spacialFrequencyCulling;
 	std::vector<std::function<void(NetworkedId)>> callbackList;
 
-	//Suboptimal solution
+	// Suboptimal solution
 	std::unordered_map<NetworkedId, NetworkObject> idToObjectMap;
 
-	//Optimal solution
-	// Explainer: We would want to have it connected per component type so that we can use
-	//std::unordered_map<NetworkedId,NetworkTransform> idToObjectMap;
-	//std::unordered_map<NetworkedId,NetworkColor> idToObjectMap;
-	//std::unordered_map<NetworkedId,NetworkAnyThingElse> idToObjectMap;
-
+	// Optimal solution
+	//  Explainer: We would want to have it connected per component type so that we can use
+	// std::unordered_map<NetworkedId,NetworkTransform> idToObjectMap;
+	// std::unordered_map<NetworkedId,NetworkColor> idToObjectMap;
+	// std::unordered_map<NetworkedId,NetworkAnyThingElse> idToObjectMap;
 };
-

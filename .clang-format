@@ -37,20 +37,8 @@ AllowShortIfStatementsOnASingleLine: Never
 AllowShortLoopsOnASingleLine: false
 
 # Includes: sort and group
-SortIncludes: CaseSensitive
-IncludeBlocks: Regroup
-IncludeIsMainRegex: 'a^'
-IncludeCategories:
-  - Regex: '\.pch\.h[">]'
-    Priority: 0
-  - Regex: '^"(\.\./|\./)'
-    Priority: 1
-  - Regex: '^<(Engine|Editor|Tools|Game)/'
-    Priority: 2
-  - Regex: '^<'
-    Priority: 3
-  - Regex: '^"'
-    Priority: 4
+SortIncludes: Never
+IncludeBlocks: Preserve
 
 # Column limit
 ColumnLimit: 120
@@ -72,6 +60,7 @@ AllowAllParametersOfDeclarationOnNextLine: false
 BinPackParameters: true
 BinPackArguments: true
 AllowAllArgumentsOnNextLine: false
+AlwaysBreakTemplateDeclarations: true
 
 # Comments
 ReflowComments: true

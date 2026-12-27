@@ -3,14 +3,14 @@
 #include "Tools\Utilities\LinearAlgebra\Quaternions.hpp"
 #include "Tools\Utilities\Input\Mapper.hpp"
 #include <cassert>
-#include "cstring" 
+#include "cstring"
 #include "Tools\Utilities\LinearAlgebra\Vector3.hpp"
 
 struct TransformSyncData
 {
 	NetworkedId uniqueComponentId;
 	Vector3<float> myPosition{};
-	Quaternionf    myQuaternion{};
+	Quaternionf myQuaternion{};
 	Vector3<float> myScale = Vector3f(1, 1, 1);
 };
 
@@ -36,6 +36,7 @@ public:
 	}
 
 	constexpr static eNetMessageType type = eNetMessageType::TransformSyncMessage;
+
 private:
 };
 
@@ -90,13 +91,13 @@ public:
 		for (auto& i : componentsName)
 		{
 			i;
-
 		}
 
 		return data;
 	}
 
 	constexpr static eNetMessageType type = eNetMessageType::CreateObjectMessage;
+
 private:
 };
 
@@ -122,6 +123,7 @@ public:
 	}
 
 	constexpr static eNetMessageType type = eNetMessageType::DestroyObjectMessage;
+
 private:
 };
 
@@ -139,7 +141,7 @@ public:
 	{
 		myType = type;
 	}
-	//What is the state of the object on the client
+	// What is the state of the object on the client
 	void SetMessage(const NetworkObjectStatus& someData)
 	{
 		static_assert(NETMESSAGE_BUFFERSIZE > sizeof(someData));
@@ -154,6 +156,7 @@ public:
 	}
 
 	constexpr static eNetMessageType type = eNetMessageType::QueryObjectStatus;
+
 private:
 };
 
@@ -180,6 +183,7 @@ public:
 	}
 
 	constexpr static eNetMessageType type = eNetMessageType::ObjectStatus;
+
 private:
 };
 
@@ -200,7 +204,6 @@ public:
 		memcpy(addr, &someData, sizeof(someData));
 
 		addr += sizeof(someData);
-
 	}
 
 	Networking::AreaOfInterest ReadMessage() const
@@ -211,18 +214,18 @@ public:
 	}
 
 	constexpr static eNetMessageType type = eNetMessageType::PlayerRegistered;
+
 private:
 };
 
 
 class InputEventMessage : public NetMessage
 {
-
 public:
-	struct InputEventMessageData {
+	struct InputEventMessageData
+	{
 		Action action;
 		NetworkedId object;
-
 	};
 
 	InputEventMessage()
@@ -239,7 +242,6 @@ public:
 		memcpy(addr, &someData, sizeof(someData));
 
 		addr += sizeof(someData);
-
 	}
 
 	InputEventMessageData ReadMessage() const
@@ -250,6 +252,6 @@ public:
 	}
 
 	constexpr static eNetMessageType type = eNetMessageType::InputEventMessage;
+
 private:
 };
-

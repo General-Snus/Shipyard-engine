@@ -1,6 +1,6 @@
 #include "AssetManager.pch.h"
 
-#include "../EventController.h" 
+#include "../EventController.h"
 #include "Engine/AssetManager/Objects/AI/AgentSystem/AIEventManager.h"
 #include "Engine/AssetManager/Objects/AI/AgentSystem/Controllers/Controller.h"
 
@@ -17,10 +17,9 @@ bool EventController::Update(GameObject input)
 	{
 		if (transform)
 		{
-
 			pathToTarget = false;
 		}
-		//myPath = GetNavMesh().PathFind(aPosition,end);
+		// myPath = GetNavMesh().PathFind(aPosition,end);
 	}
 
 	return true;

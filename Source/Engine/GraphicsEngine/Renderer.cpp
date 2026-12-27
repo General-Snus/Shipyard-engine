@@ -1,27 +1,26 @@
 #include "GraphicsEngine.pch.h"
-#include "Renderer.h" 
+#include "Renderer.h"
 
 #include "DirectX/DX12/Graphics/CommandList.h"
 #include "DirectX/DX12/Graphics/CommandList.h"
-#include "DirectX/DX12/Graphics/CommandQueue.h" 
-#include "DirectX/DX12/Graphics/CommandQueue.h" 
-#include "DirectX/DX12/Graphics/CommandQueue.h" 
-#include "DirectX/DX12/Graphics/GPU.h" 
-#include "DirectX/DX12/Graphics/GPU.h" 
-#include "DirectX/DX12/Graphics/GPU.h" 
-#include "DirectX/DX12/Graphics/GPU.h" 
-#include "DirectX/DX12/Graphics/GPU.h" 
-#include "DirectX/DX12/Graphics/GPU.h" 
+#include "DirectX/DX12/Graphics/CommandQueue.h"
+#include "DirectX/DX12/Graphics/CommandQueue.h"
+#include "DirectX/DX12/Graphics/CommandQueue.h"
+#include "DirectX/DX12/Graphics/GPU.h"
+#include "DirectX/DX12/Graphics/GPU.h"
+#include "DirectX/DX12/Graphics/GPU.h"
+#include "DirectX/DX12/Graphics/GPU.h"
+#include "DirectX/DX12/Graphics/GPU.h"
 #include "DirectX/DX12/Graphics/PSO.h"
 #include "DirectX/DX12/Graphics/PSO.h"
 #include "DirectX/DX12/Graphics/PSO.h"
 #include "DirectX/DX12/Graphics/PSO.h"
 #include "DirectX/DX12/Graphics/PSO.h"
 #include "DirectX/DX12/Graphics/ResourceStateTracker.h"
-#include "DirectX/DX12/Graphics/RootSignature.h" 
-#include "DirectX/DX12/Graphics/RootSignature.h" 
-#include "DirectX/DX12/Graphics/RootSignature.h" 
-#include "DirectX/DX12/Graphics/RootSignature.h" 
+#include "DirectX/DX12/Graphics/RootSignature.h"
+#include "DirectX/DX12/Graphics/RootSignature.h"
+#include "DirectX/DX12/Graphics/RootSignature.h"
+#include "DirectX/DX12/Graphics/RootSignature.h"
 #include "Engine/AssetManager/ComponentSystem/Components/MeshRenderer.h"
 #include "Engine/AssetManager/ComponentSystem/Components/MeshRenderer.h"
 #include "Engine/AssetManager/ComponentSystem/Components/MeshRenderer.h"
@@ -31,17 +30,17 @@
 
 #include "Editor\Editor\Core\Editor.h"
 #include "Engine/AssetManager/Objects/BaseAssets/ShipyardShader.h"
-#include "Engine/PersistentSystems/Scene.h" 
-#include "Passes/Passes.h" 
+#include "Engine/PersistentSystems/Scene.h"
+#include "Passes/Passes.h"
 #include "Tools/ImGui/backends/imgui_impl_dx12.h"
 #include "Tools/Utilities/Game/Timer.h"
 #include "Tools\ImGui\imgui.h"
-#include <Editor/Editor/Windows/EditorWindows/Viewport.h> 
+#include <Editor/Editor/Windows/EditorWindows/Viewport.h>
 #include <Engine/AssetManager/AssetManager.h>
 #include <Engine/AssetManager/ComponentSystem/Components/LightComponent.h>
 #include <Engine/AssetManager/Objects/BaseAssets/MaterialAsset.h>
 #include <Engine/AssetManager/Objects/BaseAssets/MeshAsset.h>
-#include <Engine/AssetManager/Objects/BaseAssets/TextureAsset.h> 
+#include <Engine/AssetManager/Objects/BaseAssets/TextureAsset.h>
 #include <Tools/ImGui/imgui_notify.h>
 #include <vector>
 
@@ -149,7 +148,8 @@ bool Renderer::ResizeBuffers(Vector2ui resolution)
 	}
 
 	m_DepthBuffer->Reset();
-	m_DepthBuffer->AllocateDepthTexture(resolution, "DepthBuffer", 0.0f, 0u, DXGI_FORMAT_D32_FLOAT, D3D12_RESOURCE_FLAG_ALLOW_DEPTH_STENCIL, D3D12_RESOURCE_STATE_DEPTH_WRITE);
+	m_DepthBuffer->AllocateDepthTexture(resolution, "DepthBuffer", 0.0f, 0u, DXGI_FORMAT_D32_FLOAT,
+										D3D12_RESOURCE_FLAG_ALLOW_DEPTH_STENCIL, D3D12_RESOURCE_STATE_DEPTH_WRITE);
 	m_DepthBuffer->CheckFeatureSupport();
 	m_DepthBuffer->SetView(ViewType::DSV);
 
@@ -177,13 +177,15 @@ void Renderer::SetupDefaultVariables()
 
 	ResourceStateTracker::RemoveGlobalResourceState(m_DepthBuffer->Resource().Get());
 	m_DepthBuffer->Reset();
-	m_DepthBuffer->AllocateDepthTexture(renderResolution, "DepthBuffer", 0.0f, 0u, DXGI_FORMAT_D32_FLOAT, D3D12_RESOURCE_FLAG_ALLOW_DEPTH_STENCIL, D3D12_RESOURCE_STATE_DEPTH_WRITE);
+	m_DepthBuffer->AllocateDepthTexture(renderResolution, "DepthBuffer", 0.0f, 0u, DXGI_FORMAT_D32_FLOAT,
+										D3D12_RESOURCE_FLAG_ALLOW_DEPTH_STENCIL, D3D12_RESOURCE_STATE_DEPTH_WRITE);
 	m_DepthBuffer->CheckFeatureSupport();
 	m_DepthBuffer->SetView(ViewType::DSV);
 
 
 	////Particle
-	GetEngineResources().ForceLoadAsset<TextureHolder>(L"Textures/Default/DefaultParticle_P.dds", defaultParticleTexture);
+	GetEngineResources().ForceLoadAsset<TextureHolder>(L"Textures/Default/DefaultParticle_P.dds",
+													   defaultParticleTexture);
 	defaultParticleTexture->SetTextureType(eTextureType::ParticleMap);
 
 	GetEngineResources().ForceLoadAsset<TextureHolder>(L"Textures/Default/NoiseTable.dds", NoiseTable);
@@ -215,20 +217,19 @@ void Renderer::Init_brdfLUT()
 	const auto commandList = commandQueue->GetCommandList(L"BRDF Creation");
 	const auto graphicCommandList = commandList->GetGraphicsCommandList();
 
-	const Vector2ui size = { 512,512 };
+	const Vector2ui size = {512, 512};
 	BRDLookUpTable = std::make_shared<Texture>();
 	BRDLookUpTable->AllocateTexture(size, L"brdfLUT", Vector4f(), DXGI_FORMAT_R16G16_FLOAT);
 	BRDLookUpTable->SetView(ViewType::SRV);
 	commandList->SetRenderTargets(1, BRDLookUpTable.get(), nullptr);
 	commandList->TrackResource(BRDLookUpTable);
 
-	constexpr std::array rt = { DXGI_FORMAT_R16G16_FLOAT };
+	constexpr std::array rt = {DXGI_FORMAT_R16G16_FLOAT};
 	const PSO brdfPSO = *m_Cache->CreatePSO("Shaders/ScreenspaceQuad_VS.cso", "Shaders/brdfLUT_PS.cso", rt).get();
 
 	const D3D12_VIEWPORT viewPort = {
-		0.0f,0.0f,static_cast<float>(size.x),static_cast<float>(size.y),D3D12_MIN_DEPTH,D3D12_MAX_DEPTH
-	};
-	const D3D12_RECT rect = { 0,0,static_cast<LONG>(size.x),static_cast<LONG>(size.y) };
+		0.0f, 0.0f, static_cast<float>(size.x), static_cast<float>(size.y), D3D12_MIN_DEPTH, D3D12_MAX_DEPTH};
+	const D3D12_RECT rect = {0, 0, static_cast<LONG>(size.x), static_cast<LONG>(size.y)};
 
 	graphicCommandList->RSSetViewports(1, &viewPort);
 	graphicCommandList->RSSetScissorRects(1, &rect);
@@ -262,7 +263,7 @@ void Renderer::Render(const std::vector<std::shared_ptr<Viewport>>& renderViewPo
 {
 	OPTICK_EVENT();
 
-	for (const auto& container : { renderViewPorts, m_CustomSceneRenderPasses })
+	for (const auto& container : {renderViewPorts, m_CustomSceneRenderPasses})
 	{
 		for (auto& viewport : container)
 		{
@@ -273,7 +274,7 @@ void Renderer::Render(const std::vector<std::shared_ptr<Viewport>>& renderViewPo
 	BeginFrame();
 
 	Viewport* gameViewport = nullptr;
-	for (const auto& container : { renderViewPorts, m_CustomSceneRenderPasses })
+	for (const auto& container : {renderViewPorts, m_CustomSceneRenderPasses})
 	{
 		for (auto& viewport : container)
 		{
@@ -300,7 +301,7 @@ void Renderer::Update(const std::vector<std::shared_ptr<Viewport>>& renderViewPo
 	const float delta = TimerInstance.getDeltaTime();
 	debugDrawer.Update(delta);
 
-	for (const auto& container : { renderViewPorts, m_CustomSceneRenderPasses })
+	for (const auto& container : {renderViewPorts, m_CustomSceneRenderPasses})
 	{
 		for (auto& viewport : container)
 		{
@@ -343,7 +344,7 @@ void Renderer::RenderFrame(Viewport& renderViewPort)
 
 	auto scene = renderViewPort.GetAttachedScene()->GetGOM();
 	const auto commandQueue = GetGPU().GetCommandQueue(D3D12_COMMAND_LIST_TYPE_DIRECT);
-	auto       commandList = commandQueue->GetCommandList(L"RenderFrame");
+	auto commandList = commandQueue->GetCommandList(L"RenderFrame");
 	OPTICK_GPU_CONTEXT(commandList->GetGraphicsCommandList().Get());
 
 	OPTICK_GPU_EVENT("RenderFrame");
@@ -402,8 +403,7 @@ void Renderer::PrepareBuffers(std::shared_ptr<CommandList> commandList, Viewport
 							  GameObjectManager& scene)
 {
 	OPTICK_GPU_EVENT("PrepareBuffers");
-	commandList->TransitionBarrier(GetGPU().GetCurrentBackBuffer(),
-								   D3D12_RESOURCE_STATE_RENDER_TARGET);
+	commandList->TransitionBarrier(GetGPU().GetCurrentBackBuffer(), D3D12_RESOURCE_STATE_RENDER_TARGET);
 
 	commandList->ClearRenderTarget(GetGPU().GetCurrentRenderTargetView());
 	commandList->ClearDepth(m_DepthBuffer->GetHandle(ViewType::DSV).cpuPtr);
@@ -414,8 +414,7 @@ void Renderer::PrepareBuffers(std::shared_ptr<CommandList> commandList, Viewport
 
 	const std::array<ID3D12DescriptorHeap*, 2> heaps = {
 		GetGPU().m_ResourceDescriptors[static_cast<int>(eHeapTypes::HEAP_TYPE_CBV_SRV_UAV)]->Heap(),
-		GetGPU().m_ResourceDescriptors[static_cast<int>(eHeapTypes::HEAP_TYPE_SAMPLER)]->Heap()
-	};
+		GetGPU().m_ResourceDescriptors[static_cast<int>(eHeapTypes::HEAP_TYPE_SAMPLER)]->Heap()};
 
 	commandList->GetGraphicsCommandList()->SetDescriptorHeaps(static_cast<UINT>(std::size(heaps)), heaps.data());
 
@@ -432,13 +431,11 @@ void Renderer::PrepareBuffers(std::shared_ptr<CommandList> commandList, Viewport
 
 		commandList->GetGraphicsCommandList()->SetGraphicsRootDescriptorTable(
 			static_cast<int>(eRootBindings::Textures),
-			GetGPU().m_ResourceDescriptors[static_cast<int>(eHeapTypes::HEAP_TYPE_CBV_SRV_UAV)]
-			->GetFirstGpuHandle());
+			GetGPU().m_ResourceDescriptors[static_cast<int>(eHeapTypes::HEAP_TYPE_CBV_SRV_UAV)]->GetFirstGpuHandle());
 
 		commandList->GetGraphicsCommandList()->SetGraphicsRootDescriptorTable(
 			static_cast<int>(eRootBindings::MeshBuffer),
-			GetGPU().m_ResourceDescriptors[static_cast<int>(eHeapTypes::HEAP_TYPE_CBV_SRV_UAV)]
-			->GetFirstGpuHandle());
+			GetGPU().m_ResourceDescriptors[static_cast<int>(eHeapTypes::HEAP_TYPE_CBV_SRV_UAV)]->GetFirstGpuHandle());
 	}
 }
 
@@ -471,7 +468,8 @@ void Renderer::EnvironmentLightPass(std::shared_ptr<CommandList> commandList) co
 
 	{
 		commandList->ClearRenderTargets(environmentLight->GetNumberOfTargets(), environmentLight->RenderTargets());
-		commandList->SetRenderTargets(environmentLight->GetNumberOfTargets(), environmentLight->RenderTargets(), nullptr);
+		commandList->SetRenderTargets(environmentLight->GetNumberOfTargets(), environmentLight->RenderTargets(),
+									  nullptr);
 
 		const auto& pipelineState = environmentLight->GetPipelineState();
 		commandList->GetGraphicsCommandList()->SetPipelineState(pipelineState);
@@ -484,7 +482,7 @@ void Renderer::EnvironmentLightPass(std::shared_ptr<CommandList> commandList) co
 			commandList->TrackResource(gBufferTextures[i]);
 		}
 
-		//commandList->FlushResourceBarriers();
+		// commandList->FlushResourceBarriers();
 		commandList->SetDescriptorTable(static_cast<int>(eRootBindings::GbufferPasses), gBufferTextures);
 
 		commandList->GetGraphicsCommandList()->IASetPrimitiveTopology(D3D_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
@@ -521,8 +519,11 @@ void Renderer::ToneMapperPass(std::shared_ptr<CommandList> commandList, Texture*
 
 void Renderer::ViewportToBackBuffer(Viewport* viewport)
 {
-	if (viewport == nullptr) { return; }
-	//viewport->ViewportResolution = {(float) WindowInstance.Resolution().x,(float) WindowInstance.Resolution().y };
+	if (viewport == nullptr)
+	{
+		return;
+	}
+	// viewport->ViewportResolution = {(float) WindowInstance.Resolution().x,(float) WindowInstance.Resolution().y };
 	viewport->backbufferResolution = WindowInstance.Resolution();
 	viewport->ResolutionUpdate();
 
@@ -537,22 +538,21 @@ void Renderer::ViewportToBackBuffer(Viewport* viewport)
 
 	const std::array<ID3D12DescriptorHeap*, 2> heaps = {
 		GetGPU().m_ResourceDescriptors[static_cast<int>(eHeapTypes::HEAP_TYPE_CBV_SRV_UAV)]->Heap(),
-		GetGPU().m_ResourceDescriptors[static_cast<int>(eHeapTypes::HEAP_TYPE_SAMPLER)]->Heap()
-	};
+		GetGPU().m_ResourceDescriptors[static_cast<int>(eHeapTypes::HEAP_TYPE_SAMPLER)]->Heap()};
 
 	commandList->GetGraphicsCommandList()->SetDescriptorHeaps(static_cast<UINT>(std::size(heaps)), heaps.data());
 
 	commandList->GetGraphicsCommandList()->SetGraphicsRootDescriptorTable(
 		static_cast<int>(eRootBindings::Textures),
-		GetGPU().m_ResourceDescriptors[static_cast<int>(eHeapTypes::HEAP_TYPE_CBV_SRV_UAV)]
-		->GetFirstGpuHandle());
+		GetGPU().m_ResourceDescriptors[static_cast<int>(eHeapTypes::HEAP_TYPE_CBV_SRV_UAV)]->GetFirstGpuHandle());
 
 
 	commandList->SetPipelineState(*copyPSO);
 	OPTICK_GPU_CONTEXT(commandList->GetGraphicsCommandList().Get());
 	OPTICK_GPU_EVENT("CopyTexture");
 
-	commandList->SetDescriptorTable(static_cast<int>(eRootBindings::TargetTexture), viewport->GetTarget()); //Switch out to index bind
+	commandList->SetDescriptorTable(static_cast<int>(eRootBindings::TargetTexture),
+									viewport->GetTarget()); // Switch out to index bind
 	commandList->SetRenderTargets(1, &GetGPU().GetCurrentBackBuffer(), nullptr);
 
 	commandList->SetViewports(GetGPU().m_Viewport);
@@ -567,7 +567,10 @@ void Renderer::ViewportToBackBuffer(Viewport* viewport)
 
 void Renderer::ImGuiPass()
 {
-	if (!GetEditor().GetIsGUIActive()) { return; }
+	if (!GetEditor().GetIsGUIActive())
+	{
+		return;
+	}
 
 	const auto commandQueue = GetGPU().GetCommandQueue(D3D12_COMMAND_LIST_TYPE_DIRECT);
 	const auto commandList = commandQueue->GetCommandList();
@@ -590,8 +593,7 @@ void Renderer::ImGuiPass()
 
 	ID3D12DescriptorHeap* heaps[] = {
 		GetGPU().m_ResourceDescriptors[static_cast<int>(eHeapTypes::HEAP_TYPE_CBV_SRV_UAV)]->Heap(),
-		GetGPU().m_ResourceDescriptors[static_cast<int>(eHeapTypes::HEAP_TYPE_SAMPLER)]->Heap()
-	};
+		GetGPU().m_ResourceDescriptors[static_cast<int>(eHeapTypes::HEAP_TYPE_SAMPLER)]->Heap()};
 	commandList->GetGraphicsCommandList()->SetDescriptorHeaps(static_cast<UINT>(std::size(heaps)), heaps);
 
 	ImGui_ImplDX12_RenderDrawData(ImGui::GetDrawData(), commandList->GetGraphicsCommandList().Get());

@@ -1,4 +1,4 @@
-#pragma once 
+#pragma once
 #include "UUID.h"
 #include <Engine\AssetManager\ComponentSystem\ComponentManager.h>
 #include <Engine\AssetManager\Enums.h>
@@ -25,7 +25,7 @@ public:
 	friend class GameObject;
 	friend class GameobjectAdded;
 	friend class GameobjectDeleted;
-	GameObjectManager(Scene& ref) : m_OwnerScene(ref) {};
+	GameObjectManager(Scene& ref) : m_OwnerScene(ref){};
 	~GameObjectManager();
 	void unload();
 	GameObject CreateGameObject();
@@ -34,23 +34,32 @@ public:
 	void DeleteGameObject(const SY::UUID aGameObjectID, bool force = false);
 	void DeleteGameObject(const GameObject aGameObject, bool force = false);
 
-	template <class T> void RemoveComponent(const SY::UUID aGameObjectID);
+	template <class T>
+	void RemoveComponent(const SY::UUID aGameObjectID);
 
-	template <class T> T& AddComponent(const SY::UUID aGameObjectID);
+	template <class T>
+	T& AddComponent(const SY::UUID aGameObjectID);
 
-	template <class T> T& AddComponent(const SY::UUID aGameObjectID, const T& aComponent);
+	template <class T>
+	T& AddComponent(const SY::UUID aGameObjectID, const T& aComponent);
 	Component* AddBaseComponent(const SY::UUID aGameObjectID, const Component* aComponent);
 
-	template <class T, typename... Args> T& AddComponent(const SY::UUID aGameObjectID, Args... someParameters);
+	template <class T, typename... Args>
+	T& AddComponent(const SY::UUID aGameObjectID, Args... someParameters);
 
-	template <class T> std::vector<T>& GetAllComponents();
-	template <class T> bool GetReadOnly(std::vector<T>& componentVector) const;
+	template <class T>
+	std::vector<T>& GetAllComponents();
+	template <class T>
+	bool GetReadOnly(std::vector<T>& componentVector) const;
 
-	template <class T> T* TryGetComponent(const SY::UUID aGameObjectID);
+	template <class T>
+	T* TryGetComponent(const SY::UUID aGameObjectID);
 
-	template <class T> const bool HasComponent(const SY::UUID aGameObjectID);
+	template <class T>
+	const bool HasComponent(const SY::UUID aGameObjectID);
 
-	template <class T> T& GetComponent(const SY::UUID aGameObjectID);
+	template <class T>
+	T& GetComponent(const SY::UUID aGameObjectID);
 
 	std::vector<Component*> GetAllAttachedComponents(SY::UUID aGameObjectID);
 	std::vector<Component*> CopyAllAttachedComponents(SY::UUID aGameObjectID);
@@ -78,7 +87,8 @@ public:
 	void CustomOrderUpdate();
 	const std::unordered_map<SY::UUID, GameObjectData>& GetAllGameObjects();
 
-	template <class T> void SetUpdatePriority(const UpdatePriority aPriority);
+	template <class T>
+	void SetUpdatePriority(const UpdatePriority aPriority);
 	void Update();
 
 	// Dev function to hide object within a scene from the editor
@@ -88,7 +98,7 @@ public:
 	void OnSiblingChanged(SY::UUID anID, const std::type_info* SourceClass = nullptr);
 
 
-	void Serialize(StreamWriter& writer);
+	void Serialize(TextSerializer& writer);
 
 
 private:
@@ -99,7 +109,8 @@ private:
 	GameObjectData GetData(const SY::UUID aGameObjectID);
 	GameObject CreateGameObject(const SY::UUID aGameObjectID, const GameObjectData& data);
 
-	template <class T> void AddManager();
+	template <class T>
+	void AddManager();
 	void SortUpdateOrder();
 	void DeleteObjects();
 	void AddObjects();
@@ -119,10 +130,11 @@ private:
 };
 
 #pragma region GOM
-template<typename T>
+template <typename T>
 inline auto ReflectedComponentName = refl::reflect<T>().name.str();
 
-template <class T> void GameObjectManager::RemoveComponent(const SY::UUID aGameObjectID)
+template <class T>
+void GameObjectManager::RemoveComponent(const SY::UUID aGameObjectID)
 {
 	OPTICK_EVENT();
 	if (myComponentManagers.contains(ReflectedComponentName<T>))
@@ -132,13 +144,14 @@ template <class T> void GameObjectManager::RemoveComponent(const SY::UUID aGameO
 	}
 }
 
-template <class T> T& GameObjectManager::AddComponent(const SY::UUID aGameObjectID)
+template <class T>
+T& GameObjectManager::AddComponent(const SY::UUID aGameObjectID)
 {
 	OPTICK_EVENT();
 	if (!myComponentManagers.contains(ReflectedComponentName<T>)) // TODO !FUCK THE T TYPE IS
-		// DIFFERENT FOR DIFFERENT
-		// APPLICATIONS, USE REFLECTION
-		// DATA INSTEAD YOU FOOOL
+																  // DIFFERENT FOR DIFFERENT
+																  // APPLICATIONS, USE REFLECTION
+																  // DATA INSTEAD YOU FOOOL
 	{
 		AddManager<T>();
 	}
@@ -146,7 +159,8 @@ template <class T> T& GameObjectManager::AddComponent(const SY::UUID aGameObject
 		->AddComponent(aGameObjectID);
 }
 
-template <class T> T& GameObjectManager::AddComponent(const SY::UUID aGameObjectID, const T& aComponent)
+template <class T>
+T& GameObjectManager::AddComponent(const SY::UUID aGameObjectID, const T& aComponent)
 {
 	OPTICK_EVENT();
 	if (!myComponentManagers.contains(ReflectedComponentName<T>))
@@ -169,7 +183,8 @@ T& GameObjectManager::AddComponent(const SY::UUID aGameObjectID, Args... somePar
 		->AddComponent(aGameObjectID, someParameters...);
 }
 
-template <class T> std::vector<T>& GameObjectManager::GetAllComponents()
+template <class T>
+std::vector<T>& GameObjectManager::GetAllComponents()
 {
 	OPTICK_EVENT();
 	if (!myComponentManagers.contains(ReflectedComponentName<T>))
@@ -180,7 +195,8 @@ template <class T> std::vector<T>& GameObjectManager::GetAllComponents()
 		->GetAllComponents();
 }
 
-template <class T> inline bool GameObjectManager::GetReadOnly(std::vector<T>& componentVector) const
+template <class T>
+inline bool GameObjectManager::GetReadOnly(std::vector<T>& componentVector) const
 {
 	OPTICK_EVENT();
 	if (!myComponentManagers.contains(ReflectedComponentName<T>))
@@ -196,7 +212,8 @@ template <class T> inline bool GameObjectManager::GetReadOnly(std::vector<T>& co
 }
 
 
-template <class T> T* GameObjectManager::TryGetComponent(const SY::UUID aGameObjectID)
+template <class T>
+T* GameObjectManager::TryGetComponent(const SY::UUID aGameObjectID)
 {
 	OPTICK_EVENT();
 	if (myComponentManagers.contains(ReflectedComponentName<T>))
@@ -207,7 +224,8 @@ template <class T> T* GameObjectManager::TryGetComponent(const SY::UUID aGameObj
 	return nullptr;
 }
 
-template <class T> inline const bool GameObjectManager::HasComponent(const SY::UUID aGameObjectID)
+template <class T>
+inline const bool GameObjectManager::HasComponent(const SY::UUID aGameObjectID)
 {
 	OPTICK_EVENT();
 	if (myComponentManagers.contains(ReflectedComponentName<T>))
@@ -218,7 +236,8 @@ template <class T> inline const bool GameObjectManager::HasComponent(const SY::U
 	return false;
 }
 
-template <class T> inline T& GameObjectManager::GetComponent(const SY::UUID aGameObjectID)
+template <class T>
+inline T& GameObjectManager::GetComponent(const SY::UUID aGameObjectID)
 {
 	OPTICK_EVENT();
 	assert(myComponentManagers.contains(ReflectedComponentName<T>) &&
@@ -227,7 +246,8 @@ template <class T> inline T& GameObjectManager::GetComponent(const SY::UUID aGam
 		->GetComponent(aGameObjectID);
 }
 
-template <class T> void GameObjectManager::SetUpdatePriority(const UpdatePriority aPriority)
+template <class T>
+void GameObjectManager::SetUpdatePriority(const UpdatePriority aPriority)
 {
 	OPTICK_EVENT();
 	if (!myComponentManagers.contains(ReflectedComponentName<T>))
@@ -238,7 +258,8 @@ template <class T> void GameObjectManager::SetUpdatePriority(const UpdatePriorit
 	SortUpdateOrder();
 }
 
-template <class T> void GameObjectManager::AddManager()
+template <class T>
+void GameObjectManager::AddManager()
 {
 	OPTICK_EVENT();
 	auto var = ReflectedComponentName<T>;

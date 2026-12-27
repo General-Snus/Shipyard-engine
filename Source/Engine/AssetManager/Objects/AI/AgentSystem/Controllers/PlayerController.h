@@ -1,5 +1,5 @@
 #pragma once
-#include "Controller.h" 
+#include "Controller.h"
 
 
 class PlayerController : public Controller, public Reflectable<PlayerController>
@@ -10,7 +10,7 @@ public:
 	bool Update(GameObject input) override;
 
 private:
-	void InputPosition(const Vector3f& currentPosition); 
-	Vector3f end; 
+	void InputPosition(const Vector3f& currentPosition);
+	Vector3f end;
 };
 REFL_AUTO(type(PlayerController))

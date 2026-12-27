@@ -1,6 +1,6 @@
 #include "../Viewport.h"
 
-#include "DirectX/XTK/Inc/SimpleMath.h" 
+#include "DirectX/XTK/Inc/SimpleMath.h"
 #include "Editor/Editor/Core/Editor.h"
 #include "Editor/Editor/Helpers/ImGuiHelpers.h"
 #include "Engine/AssetManager/ComponentSystem/Components/CameraComponent.h"
@@ -13,8 +13,8 @@
 #include "Optick\include\optick.h"
 #include "Tools/Logging/Logging.h"
 #include "Tools/Utilities/Input/Input.hpp"
-#include "Tools\ImGui\imgui.h" 
-#include "Tools\ImGui\imgui_internal.h" 
+#include "Tools\ImGui\imgui.h"
+#include "Tools\ImGui\imgui_internal.h"
 #include "Tools\Utilities\LinearAlgebra\Vector2.hpp"
 #include "Tools\Utilities\LinearAlgebra\Vector3.hpp"
 #include "Tools\Utilities\LinearAlgebra\Vector4.hpp"
@@ -23,7 +23,7 @@
 #include <Engine/AssetManager/AssetManager.h>
 #include <Engine/PersistentSystems/SceneUtilities.h>
 #include <Font/IconsFontAwesome5.h>
-#include <Tools/ImGui/ImGuizmo.h> 
+#include <Tools/ImGui/ImGuizmo.h>
 #include <filesystem>
 #include <format>
 #include <memory>
@@ -31,20 +31,13 @@
 #include <vector>
 
 ImGuizmo::OPERATION m_CurrentGizmoOperation = ImGuizmo::OPERATION::TRANSLATE;
-ImGuizmo::MODE      m_CurrentGizmoMode = ImGuizmo::MODE::WORLD;
+ImGuizmo::MODE m_CurrentGizmoMode = ImGuizmo::MODE::WORLD;
 
-Viewport::Viewport(
-	bool IsMainViewPort,
-	Vector2ui ViewportResolution,
-	std::shared_ptr<Scene> aScene,
-	std::shared_ptr<TextureHolder> RenderTexture) :
-	m_RenderTarget(RenderTexture),
-	scaledResolution(ViewportResolution),
-	backbufferResolution(ViewportResolution),
-	sceneToRender(aScene),
-	isGameViewport(IsMainViewPort),
-	editorCamera(0, nullptr),
-	EditorWindow(IsMainViewPort ? "Game" : "Scene", (int)(ImGuiWindowFlags_NoScrollbar | ImGuiWindowFlags_MenuBar))
+Viewport::Viewport(bool IsMainViewPort, Vector2ui ViewportResolution, std::shared_ptr<Scene> aScene,
+				   std::shared_ptr<TextureHolder> RenderTexture)
+	: m_RenderTarget(RenderTexture), scaledResolution(ViewportResolution), backbufferResolution(ViewportResolution),
+	  sceneToRender(aScene), isGameViewport(IsMainViewPort), editorCamera(0, nullptr),
+	  EditorWindow(IsMainViewPort ? "Game" : "Scene", (int) (ImGuiWindowFlags_NoScrollbar | ImGuiWindowFlags_MenuBar))
 {
 }
 
@@ -92,9 +85,18 @@ bool Viewport::IsHovered() const
 
 bool Viewport::IsRenderReady() const
 {
-	if (!IsVisible) { return false; }
-	if (!m_RenderTarget->GetRawTexture()->IsValid()) { return false; }
-	if (!GetAttachedScene()) { return false; }
+	if (!IsVisible)
+	{
+		return false;
+	}
+	if (!m_RenderTarget->GetRawTexture()->IsValid())
+	{
+		return false;
+	}
+	if (!GetAttachedScene())
+	{
+		return false;
+	}
 
 	// if you are main and there is a active camera
 	if (isGameViewport)
@@ -139,7 +141,6 @@ void Viewport::Update()
 
 void Viewport::ResolutionUpdate()
 {
-
 }
 
 Vector2f Viewport::getCursorInWindowPostion() const
@@ -162,7 +163,10 @@ const Camera& Viewport::GetCamera() const
 
 Camera& Viewport::GetCamera()
 {
-	if (!GetAttachedScene()) { return editorCamera; }
+	if (!GetAttachedScene())
+	{
+		return editorCamera;
+	}
 	if (isGameViewport)
 	{
 		if (auto* camera = GetAttachedScene()->GetGOM().GetCamera().TryGetComponent<Camera>())
@@ -189,8 +193,9 @@ const Transform& Viewport::GetCameraTransform() const
 Matrix Viewport::Projection() const
 {
 	const auto& ViewportCamera = GetCamera();
-	const auto dxMatrix = DirectX::XMMatrixPerspectiveFovLH(ViewportCamera.FowInRad(), static_cast<float>(scaledResolution.x) / scaledResolution.y,
-		ViewportCamera.nearField, ViewportCamera.farfield);
+	const auto dxMatrix = DirectX::XMMatrixPerspectiveFovLH(ViewportCamera.FowInRad(),
+															static_cast<float>(scaledResolution.x) / scaledResolution.y,
+															ViewportCamera.nearField, ViewportCamera.farfield);
 	return Matrix(&dxMatrix);
 }
 
@@ -213,13 +218,13 @@ void Viewport::RenderImGUi()
 	isWindowFocused = ImGui::IsWindowFocused();
 	IsVisible = ImGui::IsItemVisible();
 
-	//Unsure why Imgui somethimes think available region is negative
-	scaledResolution = { ImGui::GetContentRegionAvail().x, ImGui::GetContentRegionAvail().y };
+	// Unsure why Imgui somethimes think available region is negative
+	scaledResolution = {ImGui::GetContentRegionAvail().x, ImGui::GetContentRegionAvail().y};
 
 	auto& ViewportCamera = GetCamera();
 	ViewportCamera.SetResolution(scaledResolution);
 	const auto cursorPosition = ImGui::GetCursorScreenPos();
-	ImGui::Image(m_RenderTarget, *(ImVec2*)&scaledResolution.x);
+	ImGui::Image(m_RenderTarget, *(ImVec2*) &scaledResolution.x);
 	IsMouseHoverering = isWindowFocused;
 
 	if (IsMouseHoverering)
@@ -232,7 +237,7 @@ void Viewport::RenderImGUi()
 		if (const ImGuiPayload* test = ImGui::AcceptDragDropPayload("ContentAsset_Mesh"))
 		{
 			const std::filesystem::path data = std::string(static_cast<char*>(test->Data), test->DataSize);
-			const std::string           type = GetEngineResources().AssetType(data);
+			const std::string type = GetEngineResources().AssetType(data);
 
 			SceneUtils::AddAssetToScene(data, sceneToRender);
 
@@ -244,7 +249,8 @@ void Viewport::RenderImGUi()
 	if (!IsGameViewport())
 	{
 		ImGuizmo::SetDrawlist();
-		ImGuizmo::SetRect(cursorPosition.x, cursorPosition.y, static_cast<float>(scaledResolution.x), static_cast<float>(scaledResolution.y));
+		ImGuizmo::SetRect(cursorPosition.x, cursorPosition.y, static_cast<float>(scaledResolution.x),
+						  static_cast<float>(scaledResolution.y));
 		auto cameraView = ViewInverse();
 		auto cameraProjection = Projection();
 
@@ -261,7 +267,7 @@ void Viewport::RenderImGUi()
 			Matrix deltaChange;
 			float snapping = 0.0f;
 			const bool transformed = ImGuizmo::Manipulate(&cameraView, &cameraProjection, m_CurrentGizmoOperation,
-				m_CurrentGizmoMode, &worldMatrix, &deltaChange, &snapping);
+														  m_CurrentGizmoMode, &worldMatrix, &deltaChange, &snapping);
 
 			didManipulate |= transformed;
 			if (transformed)
@@ -277,7 +283,7 @@ void Viewport::RenderImGUi()
 				Vector3f tra;
 				Vector3f rot;
 				Vector3f sca;
-				//ImGuizmo::DecomposeMatrixToComponents(&localMatrix,&tra.x,&rot.x,&sca.x);
+				// ImGuizmo::DecomposeMatrixToComponents(&localMatrix,&tra.x,&rot.x,&sca.x);
 				ImGuizmo::DecomposeMatrixToComponents(&deltaChange, &tra.x, &rot.x, &sca.x);
 
 				transform.Scale(sca);
@@ -292,11 +298,11 @@ void Viewport::RenderImGUi()
 		GetCamera().IsInControl(!didManipulate && isWindowFocused);
 	}
 	//}
-	//else
+	// else
 	//{
 	//	isWindowFocused = false;
 	//	IsVisible = false;
-	//} 
+	//}
 	////ImGui::PopStyleVar();
 }
 
@@ -305,11 +311,9 @@ void Viewport::RenderToolbar()
 	const auto& style = ImGui::GetStyle();
 	const auto textRect = ImGui::CalcTextSize(ICON_FA_LOCATION_ARROW);
 	// style.FramePadding can also be used here
-	const auto toolbarItemSize = ImVec2{ textRect.x, 2 * textRect.y };
-	const auto toolbarPos = ImVec2(
-		2.0f * style.WindowPadding.x + ImGui::GetWindowPos().x,
-		100.0f * (style.WindowPadding.y + style.FramePadding.y) + ImGui::GetWindowPos().y
-	);
+	const auto toolbarItemSize = ImVec2{textRect.x, 2 * textRect.y};
+	const auto toolbarPos = ImVec2(2.0f * style.WindowPadding.x + ImGui::GetWindowPos().x,
+								   100.0f * (style.WindowPadding.y + style.FramePadding.y) + ImGui::GetWindowPos().y);
 
 	ImGui::SetNextWindowPos(toolbarPos);
 
@@ -319,23 +323,27 @@ void Viewport::RenderToolbar()
 	{
 		// Bring the toolbar window always on top.
 		ImGui::BringWindowToDisplayFront(ImGui::GetCurrentWindow());
-		//ImGui::PushStyleVar(ImGuiStyleVar_SelectableTextAlign, ImVec2(0.5f, 0.5f));
+		// ImGui::PushStyleVar(ImGuiStyleVar_SelectableTextAlign, ImVec2(0.5f, 0.5f));
 
-		if (ImGui::Selectable(ICON_FA_LOCATION_ARROW, m_CurrentGizmoOperation == ImGuizmo::OPERATION::UNIVERSAL, 0, toolbarItemSize))
+		if (ImGui::Selectable(ICON_FA_LOCATION_ARROW, m_CurrentGizmoOperation == ImGuizmo::OPERATION::UNIVERSAL, 0,
+							  toolbarItemSize))
 		{
 			m_CurrentGizmoOperation = ImGuizmo::OPERATION::UNIVERSAL;
 		}
 		// Move
-		if (ImGui::Selectable(ICON_FA_ARROWS_ALT, m_CurrentGizmoOperation == ImGuizmo::OPERATION::TRANSLATE, 0, toolbarItemSize))
+		if (ImGui::Selectable(ICON_FA_ARROWS_ALT, m_CurrentGizmoOperation == ImGuizmo::OPERATION::TRANSLATE, 0,
+							  toolbarItemSize))
 		{
 			m_CurrentGizmoOperation = ImGuizmo::OPERATION::TRANSLATE;
 		}
 		// Rotate
-		if (ImGui::Selectable(ICON_FA_SYNC_ALT, m_CurrentGizmoOperation == ImGuizmo::OPERATION::ROTATE, 0, toolbarItemSize))
+		if (ImGui::Selectable(ICON_FA_SYNC_ALT, m_CurrentGizmoOperation == ImGuizmo::OPERATION::ROTATE, 0,
+							  toolbarItemSize))
 		{
 			m_CurrentGizmoOperation = ImGuizmo::OPERATION::ROTATE;
 		}
-		if (ImGui::Selectable(ICON_FA_EXPAND, m_CurrentGizmoOperation == ImGuizmo::OPERATION::SCALE, 0, toolbarItemSize))
+		if (ImGui::Selectable(ICON_FA_EXPAND, m_CurrentGizmoOperation == ImGuizmo::OPERATION::SCALE, 0,
+							  toolbarItemSize))
 		{
 			m_CurrentGizmoOperation = ImGuizmo::OPERATION::SCALE;
 		}
@@ -362,28 +370,29 @@ void Viewport::RenderToolbar()
 		}
 
 		// posSnapping
-		if (ImGui::Selectable(ICON_FA_BORDER_ALL, m_CurrentGizmoOperation == ImGuizmo::OPERATION::SCALE, 0, toolbarItemSize))
+		if (ImGui::Selectable(ICON_FA_BORDER_ALL, m_CurrentGizmoOperation == ImGuizmo::OPERATION::SCALE, 0,
+							  toolbarItemSize))
 		{
 			m_CurrentGizmoOperation = ImGuizmo::OPERATION::SCALE;
 		}
 		// rotSnapping
 		if (ImGui::Selectable(std::format("{}{}", ICON_FA_UNDO_ALT, "*").c_str(),
-			m_CurrentGizmoOperation == ImGuizmo::OPERATION::SCALE, 0, toolbarItemSize))
+							  m_CurrentGizmoOperation == ImGuizmo::OPERATION::SCALE, 0, toolbarItemSize))
 		{
 			m_CurrentGizmoOperation = ImGuizmo::OPERATION::SCALE;
 		}
 		// ScaleSnapping
-		if (ImGui::Selectable(ICON_FA_EXPAND_ALT, m_CurrentGizmoOperation == ImGuizmo::OPERATION::SCALE, 0, toolbarItemSize))
+		if (ImGui::Selectable(ICON_FA_EXPAND_ALT, m_CurrentGizmoOperation == ImGuizmo::OPERATION::SCALE, 0,
+							  toolbarItemSize))
 		{
 			m_CurrentGizmoOperation = ImGuizmo::OPERATION::SCALE;
 		}
-		//ImGui::PopStyleVar();
+		// ImGui::PopStyleVar();
 		ImGui::Text("Gizmo ");
 		static bool arg = true;
 		if (ImGui::ToggleButton("DebugDrawerEnabler", &arg))
 		{
-			GetRenderer().debugDrawer.enabled = arg; //TODO fix later
-
+			GetRenderer().debugDrawer.enabled = arg; // TODO fix later
 		}
 		ImGui::EndMenuBar();
 	}

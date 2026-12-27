@@ -4,10 +4,13 @@
 class Inspector : public EditorWindow
 {
 public:
-	Inspector(const char* name = "Inspector") : EditorWindow(name) {}
+	Inspector(const char* name = "Inspector") : EditorWindow(name)
+	{
+	}
 	void Initialize() override;
 	void ToFront();
 	void RenderImGUi() override;
+
 private:
 	bool toFront = false;
 };

@@ -2,8 +2,8 @@
 
 #include "Tools/Utilities/Input/Input.hpp"
 #include "Windows/Window.h"
-#include "imgui.h" 
-#include <Engine/PersistentSystems/Networking/NetMessage/StringMessages.h> 
+#include "imgui.h"
+#include <Engine/PersistentSystems/Networking/NetMessage/StringMessages.h>
 #include <Engine/PersistentSystems/Networking/NetworkRunner.h>
 
 void ChatWindow::Initialize()
@@ -19,7 +19,8 @@ void ChatWindow::RenderImGUi()
 {
 	if (ImGui::InputText("Nickname:", userHandle.data(), 32))
 	{
-		const std::string message = userHandle.data(); // String wont register size diff  and size will be zero if we dont do this
+		const std::string message =
+			userHandle.data(); // String wont register size diff  and size will be zero if we dont do this
 		NicknameMessage msg;
 		msg.SetMessage(message);
 		Runner.Send(msg, NetworkConnection::Protocol::TCP);

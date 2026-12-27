@@ -23,7 +23,7 @@
 #include <Tools/Utilities/LinearAlgebra/Vectors.hpp>
 #include <Tools/Utilities/Math.hpp>
 
-//Assetmanager includes, need solution cause pch is actually bad
+// Assetmanager includes, need solution cause pch is actually bad
 #include "ComponentSystem\Component.h"
 #include "ComponentSystem\GameObject.h"
 #include "ComponentSystem\Components\Transform.h"
@@ -39,9 +39,9 @@
 #include <cassert>
 #include <cctype>
 #include <cmath>
-#include <concepts> 
+#include <concepts>
 #include <exception>
-#include <filesystem> 
+#include <filesystem>
 #include <fstream>
 #include <functional>
 #include <iostream>
@@ -62,7 +62,7 @@
 #include <typeinfo>
 #include <unordered_map>
 #include <unordered_set>
-#include <vector> 
+#include <vector>
 
 #include "ComponentSystem/UUID.h"
 #include <Editor/Editor/Defines.h>

@@ -2,7 +2,6 @@
 
 BinaryFileSerializer::BinaryFileSerializer(std::filesystem::path path) : path(path)
 {
-
 	if (path.has_parent_path())
 	{
 		std::error_code code;
@@ -22,12 +21,14 @@ BinaryFileSerializer::~BinaryFileSerializer()
 
 void BinaryFileSerializer::Write(const char* data, size_t size)
 {
-	data; size;
+	data;
+	size;
 
 	stream.write(data, size);
 }
 
 void BinaryFileDeserializer::Read(const char* data, size_t size)
 {
-	data; size;
+	data;
+	size;
 }

@@ -9,7 +9,9 @@ class Controller;
 
 enum class eAIEvent
 {
-	playerHacking, stop ,count
+	playerHacking,
+	stop,
+	count
 };
 struct AIEvent
 {
@@ -20,17 +22,17 @@ struct AIEvent
 
 class AIEventManager
 {
-public:  
-	void RegisterListener(const eAIEvent eventType,Controller* aController);
-	void Update(); 
+public:
+	void RegisterListener(const eAIEvent eventType, Controller* aController);
+	void Update();
 	static AIEventManager& Instance()
 	{
 		static AIEventManager instance;
 		return instance;
 	};
-private: 
-	AIEventManager(); 
-	void DispatchEvent(const AIEvent& aEvent); 
-	std::unordered_map<eAIEvent, std::vector<Controller*>> eventListener;  
+
+private:
+	AIEventManager();
+	void DispatchEvent(const AIEvent& aEvent);
+	std::unordered_map<eAIEvent, std::vector<Controller*>> eventListener;
 };
- 

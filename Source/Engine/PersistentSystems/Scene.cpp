@@ -18,6 +18,7 @@ void Scene::merge(const Scene& scene)
 	m_GameObjectManager.Merge(scene.m_GameObjectManager);
 }
 
-void Scene::unload() {
+void Scene::unload()
+{
 	m_GameObjectManager.unload();
 }

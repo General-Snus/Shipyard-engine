@@ -8,7 +8,7 @@
 #include "Engine/PersistentSystems/Scene.h"
 
 void SteeringBehaviour::LookAt(cPhysics_Kinematic* kinematic, Vector3f TargetDirection, Vector3f forward,
-                               float               strength)
+							   float strength)
 {
 	OPTICK_EVENT();
 	TargetDirection.Normalize();
@@ -26,7 +26,8 @@ void SteeringBehaviour::LookAt(cPhysics_Kinematic* kinematic, Vector3f TargetDir
 Vector3f SteeringBehaviour::SetPositionInBounds(Vector3f position, float mapsize)
 {
 	OPTICK_EVENT();
-	return position = {(Math::Mod<float>((position.x), mapsize)), position.y, (Math::Mod<float>((position.z), mapsize))};
+	return position = {(Math::Mod<float>((position.x), mapsize)), position.y,
+					   (Math::Mod<float>((position.z), mapsize))};
 }
 
 void SteeringBehaviour::DampenVelocity(cPhysics_Kinematic* kinematic, float strength)
@@ -50,11 +51,11 @@ void SteeringBehaviour::VelocityMatching(cPhysics_Kinematic* kinematic, Vector3f
 	kinematic->ph_acceleration += acceleration;
 }
 
-void SteeringBehaviour::Cohesion(cPhysics_Kinematic*             kinematic, Vector3f   position,
-                                 MultipleTargets_PollingStation* pollingStation, float radius, float strength)
+void SteeringBehaviour::Cohesion(cPhysics_Kinematic* kinematic, Vector3f position,
+								 MultipleTargets_PollingStation* pollingStation, float radius, float strength)
 {
 	OPTICK_EVENT();
-	int            count = 0;
+	int count = 0;
 	const Vector3f CoM = pollingStation->GetCoMWithinCircle(position, radius, count);
 	if (count)
 	{
@@ -77,10 +78,10 @@ void SteeringBehaviour::Wander(cPhysics_Kinematic* kinematic, Vector3f forward, 
 }
 
 bool SteeringBehaviour::Arrive(cPhysics_Kinematic* kinematic, Vector3f targetPosition, Vector3f yourPosition,
-                               float               targetRadius, float slowRadius, float        timeToMaxSpeed)
+							   float targetRadius, float slowRadius, float timeToMaxSpeed)
 {
-	Vector3f    targetVelocity;
-	Vector3f    direction = (targetPosition - yourPosition);
+	Vector3f targetVelocity;
+	Vector3f direction = (targetPosition - yourPosition);
 	const float distance = direction.Length();
 	direction.Normalize();
 
@@ -107,8 +108,8 @@ bool SteeringBehaviour::Arrive(cPhysics_Kinematic* kinematic, Vector3f targetPos
 }
 
 void SteeringBehaviour::Separation(const std::vector<MultipleTargets_PollingStation::DataTuple>& arg,
-                                   cPhysics_Kinematic* physicsComponent, const Vector3f& position,
-                                   const SY::UUID IgnoreID, SeparationSettings settings)
+								   cPhysics_Kinematic* physicsComponent, const Vector3f& position,
+								   const SY::UUID IgnoreID, SeparationSettings settings)
 {
 	OPTICK_EVENT();
 	for (const auto& i : arg)
@@ -118,7 +119,7 @@ void SteeringBehaviour::Separation(const std::vector<MultipleTargets_PollingStat
 			continue;
 		}
 
-		Vector3f    direction = (i.positionData - position);
+		Vector3f direction = (i.positionData - position);
 		const float distance = direction.Length();
 
 		// Try closest AABB point
@@ -136,11 +137,11 @@ void SteeringBehaviour::Separation(const std::vector<MultipleTargets_PollingStat
 	}
 }
 
-void SteeringBehaviour::Separation(const Vector3f  positionToSeparateFrom, cPhysics_Kinematic* physicsComponent,
-                                   const Vector3f& position, SeparationSettings                settings)
+void SteeringBehaviour::Separation(const Vector3f positionToSeparateFrom, cPhysics_Kinematic* physicsComponent,
+								   const Vector3f& position, SeparationSettings settings)
 {
 	OPTICK_EVENT();
-	Vector3f    direction = (positionToSeparateFrom - position);
+	Vector3f direction = (positionToSeparateFrom - position);
 	const float distance = direction.Length();
 
 	if (distance < settings.threshold)
@@ -153,15 +154,15 @@ void SteeringBehaviour::Separation(const Vector3f  positionToSeparateFrom, cPhys
 }
 
 // no moving backward just move out from wall like a sane person
-void SteeringBehaviour::WallSeparation(const Vector3f      positionToSeparateFrom, const Vector3f wallNormal,
-                                       cPhysics_Kinematic* physicsComponent, const Vector3f&      position,
-                                       SeparationSettings  settings)
+void SteeringBehaviour::WallSeparation(const Vector3f positionToSeparateFrom, const Vector3f wallNormal,
+									   cPhysics_Kinematic* physicsComponent, const Vector3f& position,
+									   SeparationSettings settings)
 {
 	OPTICK_EVENT();
 	const Vector3f AntiNormal = -wallNormal;
 
 	const Vector3f direction = (positionToSeparateFrom - position);
-	const float    distance = direction.Length();
+	const float distance = direction.Length();
 	const Vector3f moveDirection =
 		(-AntiNormal * direction.Dot(AntiNormal) - AntiNormal * 0.0001f).GetNormalized(); // GetMathed
 

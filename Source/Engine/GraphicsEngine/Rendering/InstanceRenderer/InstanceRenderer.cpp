@@ -1,15 +1,15 @@
 #include "GraphicsEngine.pch.h"
-//#include <Engine/GraphicsEngine/InterOp/RHI.h>
-//#include "InstanceRenderer.h"
+// #include <Engine/GraphicsEngine/InterOp/RHI.h>
+// #include "InstanceRenderer.h"
 //
-//#include <Engine\AssetManager\Objects\BaseAssets\MaterialAsset.h>
-//#include <Tools\Optick\include\optick.h>
+// #include <Engine\AssetManager\Objects\BaseAssets\MaterialAsset.h>
+// #include <Tools\Optick\include\optick.h>
 //
-//void InstanceRenderer::Init()
+// void InstanceRenderer::Init()
 //{
-//}
+// }
 //
-//void InstanceRenderer::Execute(bool isShadowPass)
+// void InstanceRenderer::Execute(bool isShadowPass)
 //{
 //	OPTICK_EVENT();
 //	if (isShadowPass)
@@ -85,18 +85,18 @@
 //			}
 //		}
 //	}
-//}
+// }
 //
-//void InstanceRenderer::AddInstance(const std::shared_ptr<Mesh>& aRenderData)
+// void InstanceRenderer::AddInstance(const std::shared_ptr<Mesh>& aRenderData)
 //{
 //	instanceRenderData[aRenderData] = aRenderData;
-//}
+// }
 //
-//void InstanceRenderer::Clear()
+// void InstanceRenderer::Clear()
 //{
 //	for (const auto& [key,value] : instanceRenderData)
 //	{
 //		value->myMesh->myInstances.clear();
 //	}
 //	instanceRenderData.clear();
-//}
+// }

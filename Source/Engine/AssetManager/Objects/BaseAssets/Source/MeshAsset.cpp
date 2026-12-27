@@ -10,7 +10,7 @@
 #include "Engine/AssetManager/AssetManager.h"
 #include "Engine/GraphicsEngine/Renderer.h"
 #include "Engine/GraphicsEngine/Rendering/Vertex.h"
-#include <Engine/GraphicsEngine/GraphicsEngineUtilities.h>  
+#include <Engine/GraphicsEngine/GraphicsEngineUtilities.h>
 #include "Editor\Editor\Helpers\ImGuiHelpers.h"
 #include <Tools/Utilities/Math.hpp>
 
@@ -30,9 +30,9 @@ void Mesh::FillMaterialPaths(const aiScene* scene)
 	for (auto& [key, matPath] : idToMaterial)
 	{
 		std::filesystem::path texturePath;
-		int                   textureLoaded = 0;
-		Vector4f              color;
-		auto                  material = scene->mMaterials[key];
+		int textureLoaded = 0;
+		Vector4f color;
+		auto material = scene->mMaterials[key];
 
 		Material::DataMaterial dataMat;
 		dataMat.textures.resize(4);
@@ -150,8 +150,8 @@ void Mesh::FillMaterialPaths(const aiScene* scene)
 std::shared_ptr<TextureHolder> Mesh::GetEditorIcon()
 {
 	OPTICK_EVENT();
-	auto imageTexture =
-		GetEngineResources().LoadAsset<TextureHolder>(std::format("INTERNAL_IMAGE_UI_{}", AssetPath.filename().string()));
+	auto imageTexture = GetEngineResources().LoadAsset<TextureHolder>(
+		std::format("INTERNAL_IMAGE_UI_{}", AssetPath.filename().string()));
 	const std::shared_ptr<Mesh> mesh = GetEngineResources().LoadAsset<Mesh>(AssetPath, true);
 
 	if (!imageTexture->isLoadedComplete)
@@ -159,8 +159,7 @@ std::shared_ptr<TextureHolder> Mesh::GetEditorIcon()
 		const bool meshReady = mesh->isLoadedComplete && !mesh->isBeingLoaded;
 		if (!imageTexture->isBeingLoaded && meshReady)
 		{
-			GraphicsEngineUtilities::GenerateSceneForIcon(mesh, imageTexture,
-														  GetRenderer().GetDefaultMaterial());
+			GraphicsEngineUtilities::GenerateSceneForIcon(mesh, imageTexture, GetRenderer().GetDefaultMaterial());
 		}
 		else
 		{
@@ -188,8 +187,7 @@ bool Mesh::InspectorView()
 			const bool meshReady = mesh->isLoadedComplete && !mesh->isBeingLoaded;
 			if (!imageTexture->isBeingLoaded && meshReady)
 			{
-				GraphicsEngineUtilities::GenerateSceneForIcon(mesh, imageTexture,
-															  GetRenderer().GetDefaultMaterial());
+				GraphicsEngineUtilities::GenerateSceneForIcon(mesh, imageTexture, GetRenderer().GetDefaultMaterial());
 			}
 			else
 			{
@@ -203,7 +201,7 @@ bool Mesh::InspectorView()
 			ImGui::TableNextColumn();
 			ImGui::Text("Static Mesh");
 			ImGui::TableNextColumn();
-			ImGui::Image(imageTexture, { 100, 100 });
+			ImGui::Image(imageTexture, {100, 100});
 			ImGui::EndTable();
 		}
 		ImGui::Separator();
@@ -242,9 +240,9 @@ void Mesh::Init()
 	Assimp::Importer importer;
 	const aiScene* scene = importer.ReadFile(
 		AssetPath.string(), static_cast<unsigned int>(aiProcess_CalcTangentSpace) | aiProcess_Triangulate |
-		aiProcess_ValidateDataStructure | aiProcess_SortByPType | aiProcess_GenBoundingBoxes |
-		aiProcess_GlobalScale | aiProcessPreset_TargetRealtime_MaxQuality |
-		aiProcess_ConvertToLeftHanded);
+								aiProcess_ValidateDataStructure | aiProcess_SortByPType | aiProcess_GenBoundingBoxes |
+								aiProcess_GlobalScale | aiProcessPreset_TargetRealtime_MaxQuality |
+								aiProcess_ConvertToLeftHanded);
 
 	const auto exception = importer.GetErrorString();
 	if (importer.GetException())
@@ -262,7 +260,7 @@ void Mesh::Init()
 	// If the import failed, report it
 	if (nullptr == scene)
 	{
-		const std::string    message = "Failed to load mesh " + AssetPath.string();
+		const std::string message = "Failed to load mesh " + AssetPath.string();
 		const std::exception failedMeshLoad(message.c_str());
 		LOGGER.Critical(failedMeshLoad, 2);
 		return;
@@ -270,7 +268,7 @@ void Mesh::Init()
 
 	for (size_t i = 0; i < scene->mNumMeshes; i++)
 	{
-		Element    element;
+		Element element;
 		const bool succeded = processMesh(scene->mMeshes[i], scene, element);
 
 		if (succeded)
@@ -296,14 +294,15 @@ bool Mesh::processMesh(aiMesh* mesh, const aiScene* scene, Element& outElement)
 	std::vector<uint32_t> mdlIndicies;
 	mdlIndicies.reserve(mesh->mNumFaces * 3);
 
-	std::string  name = mesh->mName.C_Str();
+	std::string name = mesh->mName.C_Str();
 	std::wstring wname = Helpers::string_cast<std::wstring>(name).c_str();
 
 	for (unsigned int i = 0; i < mesh->mNumVertices; i++)
 	{
 		auto position = Vector3f(mesh->mVertices[i].x, mesh->mVertices[i].y, mesh->mVertices[i].z);
-		auto color = Vector4f(Math::RandomEngine::randomInRange<float>(0, 1), Math::RandomEngine::randomInRange<float>(0, 1),
-			Math::RandomEngine::randomInRange<float>(0, 1), 1.0f);
+		auto color =
+			Vector4f(Math::RandomEngine::randomInRange<float>(0, 1), Math::RandomEngine::randomInRange<float>(0, 1),
+					 Math::RandomEngine::randomInRange<float>(0, 1), 1.0f);
 
 		auto boneId = Vector4<unsigned int>(0, 0, 0, 0);
 
@@ -382,10 +381,8 @@ bool Mesh::processMesh(aiMesh* mesh, const aiScene* scene, Element& outElement)
 	outElement.Stride = sizeof(Vertex);
 	outElement.MaterialIndex = mesh->mMaterialIndex;
 
-	outElement.Bounds = {
-		Vector3f(mesh->mAABB.mMin.x, mesh->mAABB.mMin.y, mesh->mAABB.mMin.z),
-		Vector3f(mesh->mAABB.mMax.x, mesh->mAABB.mMax.y, mesh->mAABB.mMax.z)
-	};
+	outElement.Bounds = {Vector3f(mesh->mAABB.mMin.x, mesh->mAABB.mMin.y, mesh->mAABB.mMin.z),
+						 Vector3f(mesh->mAABB.mMax.x, mesh->mAABB.mMax.y, mesh->mAABB.mMax.z)};
 
 	return true;
 }

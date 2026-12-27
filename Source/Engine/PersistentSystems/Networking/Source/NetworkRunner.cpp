@@ -3,9 +3,9 @@
 #include "PersistentSystems.pch.h"
 
 
-#include "../NetworkRunner.h" 
-#include "Engine/PersistentSystems/Networking/NetMessage/StringMessages.h" 
-#include "Engine/PersistentSystems/Networking/NetMessage/PlayerSyncMessage.h"  
+#include "../NetworkRunner.h"
+#include "Engine/PersistentSystems/Networking/NetMessage/StringMessages.h"
+#include "Engine/PersistentSystems/Networking/NetMessage/PlayerSyncMessage.h"
 #include "Editor/Editor/Windows/Window.h"
 #include "Tools\Utilities\Game\Timer.h"
 
@@ -31,7 +31,8 @@ void CleanupWinsock()
 NetworkRunner::NetworkRunner() = default;
 NetworkRunner::~NetworkRunner()
 {
-	connection.Close(); CleanupWinsock();
+	connection.Close();
+	CleanupWinsock();
 };
 
 NetworkConnection::Status NetworkRunner::StartSession(SessionConfiguration configuration)
@@ -41,12 +42,13 @@ NetworkConnection::Status NetworkRunner::StartSession(SessionConfiguration confi
 	if (!InitializeWinsock())
 	{
 		LOGGER.ErrTrace("WINSOCK INIT FAILED");
-		return NetworkConnection::Status::failed;;
+		return NetworkConnection::Status::failed;
+		;
 	}
 
 	Close();
 
-	//Refresh uuid
+	// Refresh uuid
 	runnerID = NetworkedId::Generate();
 
 
@@ -83,7 +85,7 @@ NetworkConnection::Status NetworkRunner::StartSession(SessionConfiguration confi
 		HasStateAuthority = true;
 		HasInputAuthority = true;
 
-		//Start acceptance thread
+		// Start acceptance thread
 		if (receiveTCP.joinable())
 		{ // Server uses tcp for accaptence, servers tcp newConnection to client is handeled in the remotes
 			receiveTCP.request_stop();
@@ -105,8 +107,7 @@ NetworkConnection::Status NetworkRunner::StartSession(SessionConfiguration confi
 			receiveTCP.request_stop();
 			receiveTCP.join();
 		}
-		receiveTCP = std::jthread([this](std::stop_token s)
-		{
+		receiveTCP = std::jthread([this](std::stop_token s) {
 			this->collectReceivedMessages(s, runnerID, NetworkConnection::Protocol::TCP);
 		});
 
@@ -119,15 +120,14 @@ NetworkConnection::Status NetworkRunner::StartSession(SessionConfiguration confi
 
 	if (Initialized)
 	{
-		//Both server and client should listen to UDP
+		// Both server and client should listen to UDP
 		if (receiveUDP.joinable())
 		{
 			receiveUDP.request_stop();
 			receiveUDP.join();
 		}
 
-		receiveUDP = std::jthread([this](std::stop_token s)
-		{
+		receiveUDP = std::jthread([this](std::stop_token s) {
 			this->collectReceivedMessages(s, runnerID, NetworkConnection::Protocol::UDP);
 		});
 	}
@@ -139,20 +139,23 @@ NetworkConnection::Status NetworkRunner::StartSession(SessionConfiguration confi
 void NetworkRunner::Update()
 {
 	OPTICK_EVENT();
-	if (!Initialized) { return; }
+	if (!Initialized)
+	{
+		return;
+	}
 
 	Runner.ZeroDataRates();
 	moveMessageMapToRead();
 	heartBeatSystem.Update(*this);
 
-	//Handle runtime messages
+	// Handle runtime messages
 	layer.fixedNetworkUpdate(*this);
 	if (!IsServer)
 	{
 		return;
 	}
 
-	//Server processes custom messages here
+	// Server processes custom messages here
 	for (auto& [type, messagesToProcess] : messagesMap)
 	{
 		for (auto& incomingMessage : messagesToProcess)
@@ -167,17 +170,15 @@ void NetworkRunner::ProcessIncoming(const eNetMessageType& type, RecievedMessage
 	OPTICK_EVENT();
 	switch (type)
 	{
-	case eNetMessageType::ChatMessage:
-	{
-		const auto          message = std::bit_cast<ChatMessage>(incomingMessage.message);
+	case eNetMessageType::ChatMessage: {
+		const auto message = std::bit_cast<ChatMessage>(incomingMessage.message);
 		ChatMessage outMessage(message.GetId());
 		outMessage.SetMessage(NameOfConnection(message.GetId()) + ": " + message.ReadMessage());
 		incomingMessage.message = static_cast<NetMessage>(outMessage);
 		Broadcast(outMessage, NetworkConnection::Protocol::TCP);
 	}
 	break;
-	case eNetMessageType::NewConnection:
-	{
+	case eNetMessageType::NewConnection: {
 		const auto& message = incomingMessage.message.AsMessage<HandshakeMessage>();
 		if (incomingMessage.idFrom == runnerID)
 		{
@@ -203,8 +204,7 @@ void NetworkRunner::ProcessIncoming(const eNetMessageType& type, RecievedMessage
 		}*/
 	}
 	break;
-	case eNetMessageType::NicknameSet:
-	{
+	case eNetMessageType::NicknameSet: {
 		const auto message = std::bit_cast<NicknameMessage>(incomingMessage.message);
 		if (incomingMessage.idFrom == runnerID)
 		{
@@ -218,9 +218,8 @@ void NetworkRunner::ProcessIncoming(const eNetMessageType& type, RecievedMessage
 		}
 	}
 	break;
-	case eNetMessageType::Quit:
-	{
-		const auto          message = std::bit_cast<QuitMessage>(incomingMessage.message);
+	case eNetMessageType::Quit: {
+		const auto message = std::bit_cast<QuitMessage>(incomingMessage.message);
 		ChatMessage outMessage(message.GetId());
 		outMessage.SetMessage(NameOfConnection(message.GetId()) + " Left the server");
 		Broadcast(outMessage, NetworkConnection::Protocol::TCP);
@@ -235,7 +234,7 @@ void NetworkRunner::ProcessIncoming(const eNetMessageType& type, RecievedMessage
 	case eNetMessageType::Count:
 		break;
 	default:
-		//For all not custom proccessed messages, sendem to everyone
+		// For all not custom proccessed messages, sendem to everyone
 		Broadcast(incomingMessage.message, incomingMessage.protocol);
 		break;
 	}
@@ -271,12 +270,7 @@ bool NetworkRunner::Send(NetMessage& message, NetworkConnection::Protocol protoc
 	if (IsServer)
 	{
 		std::scoped_lock lock(addMessageLock);
-		RecievedMessage recv{
-			message,
-			connection.Address(),
-			runnerID,
-			protocol
-		};
+		RecievedMessage recv{message, connection.Address(), runnerID, protocol};
 
 		threadedMessageMap[message.myType].emplace_back(recv);
 		return true;
@@ -284,7 +278,7 @@ bool NetworkRunner::Send(NetMessage& message, NetworkConnection::Protocol protoc
 	else
 	{
 		sentDataPerFrame += sizeof(message);
-		//Connection is bound to server 
+		// Connection is bound to server
 		switch (protocol)
 		{
 		case NetworkConnection::Protocol::UDP:
@@ -310,7 +304,10 @@ bool NetworkRunner::SendTo(const Remote* remote, NetMessage& message, NetworkCon
 	switch (protocol)
 	{
 	case NetworkConnection::Protocol::UDP:
-		if (!remote->hasConnectedOverUDP) { return false; }
+		if (!remote->hasConnectedOverUDP)
+		{
+			return false;
+		}
 		return connection.SendUDP(remote->serverUDPAddress, message);
 		break;
 	case NetworkConnection::Protocol::TCP:
@@ -410,7 +407,7 @@ Remote* NetworkRunner::IdToRemote(NetworkedId id)
 	return nullptr;
 }
 
-//Make the actuall client time lerping please and thanks
+// Make the actuall client time lerping please and thanks
 ServerTimePoint NetworkRunner::serverTime() const
 {
 	return ServerClock::now();
@@ -427,10 +424,9 @@ void NetworkRunner::ZeroDataRates()
 		remote.readDataPerFrame = 0;
 		remote.sentDataPerFrame = 0;
 	}
-
 }
-//The data uplink as server is the combined send on all remotes and its udp socket
-//The data uplink of a client is just the runners send of tcp and udp socket
+// The data uplink as server is the combined send on all remotes and its udp socket
+// The data uplink of a client is just the runners send of tcp and udp socket
 float NetworkRunner::uplinkRate()
 {
 	if (IsServer)
@@ -448,8 +444,8 @@ float NetworkRunner::uplinkRate()
 		return float(sentDataPerFrame) * TimerInstance.getDeltaTime();
 	}
 }
-//The data downlink as server is the combined read of all remotes and its udp socket
-//The data downlink of a client is just the runners read of tcp and udp socket
+// The data downlink as server is the combined read of all remotes and its udp socket
+// The data downlink of a client is just the runners read of tcp and udp socket
 float NetworkRunner::downlinkRate()
 {
 	if (IsServer)
@@ -494,7 +490,7 @@ bool NetworkRunner::registerObject(const NetworkObject& object)
 /// <summary>
 /// Only Clients can register players, server will always be aware so no culling can be done by server.
 /// If its wished to cull for both server and client player either do it manually or run a headless server config
-/// </summary> 
+/// </summary>
 bool NetworkRunner::RegisterPlayer(const NetworkObject& object) const
 {
 	OPTICK_EVENT();
@@ -585,10 +581,8 @@ void NetworkRunner::acceptNewClients(std::stop_token stop_token)
 					client.Close();
 					client.isConnected = true;
 					client.remoteConnection = newConnection;
-					client.receiveTCP = std::jthread([&client](std::stop_token s)
-					{
-						client.collectReceivedMessages(s);
-					});
+					client.receiveTCP =
+						std::jthread([&client](std::stop_token s) { client.collectReceivedMessages(s); });
 
 					newConnection = {};
 					break;
@@ -598,7 +592,8 @@ void NetworkRunner::acceptNewClients(std::stop_token stop_token)
 	}
 }
 
-void NetworkRunner::collectReceivedMessages(std::stop_token stop_token, NetworkedId recieversOwnId, NetworkConnection::Protocol protocol)
+void NetworkRunner::collectReceivedMessages(std::stop_token stop_token, NetworkedId recieversOwnId,
+											NetworkConnection::Protocol protocol)
 {
 	OPTICK_THREAD("NetworkRunner::collectReceivedMessages");
 	if (!Initialized)
@@ -623,11 +618,7 @@ void NetworkRunner::collectReceivedMessages(std::stop_token stop_token, Networke
 
 				std::scoped_lock lock(addMessageLock);
 
-				RecievedMessage recv{
-					incomingMessage,
-					recievedFromAddress,
-					incomingMessage.GetId()
-				};
+				RecievedMessage recv{incomingMessage, recievedFromAddress, incomingMessage.GetId()};
 
 				if (heartBeatSystem.RecieveMessage(*this, recv))
 				{
@@ -652,11 +643,7 @@ void NetworkRunner::collectReceivedMessages(std::stop_token stop_token, Networke
 
 				std::scoped_lock lock(addMessageLock);
 
-				RecievedMessage recv{
-					incomingMessage,
-					recievedFromAddress,
-					incomingMessage.GetId()
-				};
+				RecievedMessage recv{incomingMessage, recievedFromAddress, incomingMessage.GetId()};
 
 				threadedMessageMap[incomingMessage.myType].emplace_back(recv);
 			}
@@ -696,11 +683,7 @@ void NetworkRunner::moveMessageMapToRead()
 			{
 				assert(remote.id == message.message.GetId());
 
-				RecievedMessage recv{
-					message.message,
-					message.from,
-					remote.id
-				};
+				RecievedMessage recv{message.message, message.from, remote.id};
 				messagesMap[message.message.myType].emplace_back(recv);
 			}
 			remote.Consume();

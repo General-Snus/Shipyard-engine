@@ -23,7 +23,7 @@ enum class Keys : int
 	CAPITAL = 0x14,
 
 	KANA = 0x15,
-	HANGEUL = 0x15,  /* old name - should be here for compatibility */
+	HANGEUL = 0x15, /* old name - should be here for compatibility */
 	HANGUL = 0x15,
 	JUNJA = 0x17,
 	FINAL = 0x18,
@@ -38,8 +38,8 @@ enum class Keys : int
 	MODECHANGE = 0x1F,
 
 	SPACE = 0x20,
-	PRIOR = 0x21, //page up
-	NEXT = 0x22, //page down
+	PRIOR = 0x21, // page up
+	NEXT = 0x22,  // page down
 	END = 0x23,
 	HOME = 0x24,
 	LEFT = 0x25,
@@ -130,13 +130,13 @@ enum class Keys : int
 	NUMLOCK = 0x90,
 	SCROLL = 0x91,
 
-	OEM_NEC_EQUAL = 0x92,   // '=' key on numpad
+	OEM_NEC_EQUAL = 0x92, // '=' key on numpad
 
 	OEM_FJ_JISHO = 0x92,   // 'Dictionary' key
-	OEM_FJ_MASSHOU = 0x93,   // 'Unregister word' key
-	OEM_FJ_TOUROKU = 0x94,   // 'Register word' key
-	OEM_FJ_LOYA = 0x95,   // 'Left OYAYUBI' key
-	OEM_FJ_ROYA = 0x96,   // 'Right OYAYUBI' key
+	OEM_FJ_MASSHOU = 0x93, // 'Unregister word' key
+	OEM_FJ_TOUROKU = 0x94, // 'Register word' key
+	OEM_FJ_LOYA = 0x95,	   // 'Left OYAYUBI' key
+	OEM_FJ_ROYA = 0x96,	   // 'Right OYAYUBI' key
 
 	LSHIFT = 0xA0,
 	RSHIFT = 0xA1,
@@ -165,49 +165,49 @@ enum class Keys : int
 	LAUNCH_APP1 = 0xB6,
 	LAUNCH_APP2 = 0xB7,
 
-	OEM_1 = 0xBA,   // ';:' for US
+	OEM_1 = 0xBA,	   // ';:' for US
 	OEM_PLUS = 0xBB,   // '+' any country
-	OEM_COMMA = 0xBC,   // ',' any country
-	OEM_MINUS = 0xBD,   // '-' any country
-	OEM_PERIOD = 0xBE,   // '.' any country
-	OEM_2 = 0xBF,   // '/?' for US
-	OEM_3 = 0xC0,   // '`~' for US
+	OEM_COMMA = 0xBC,  // ',' any country
+	OEM_MINUS = 0xBD,  // '-' any country
+	OEM_PERIOD = 0xBE, // '.' any country
+	OEM_2 = 0xBF,	   // '/?' for US
+	OEM_3 = 0xC0,	   // '`~' for US
 
-	GAMEPAD_A = 0xC3, // reserved
-	GAMEPAD_B = 0xC4, // reserved
-	GAMEPAD_X = 0xC5, // reserved
-	GAMEPAD_Y = 0xC6, // reserved
-	GAMEPAD_RIGHT_SHOULDER = 0xC7, // reserved
-	GAMEPAD_LEFT_SHOULDER = 0xC8, // reserved
-	GAMEPAD_LEFT_TRIGGER = 0xC9, // reserved
-	GAMEPAD_RIGHT_TRIGGER = 0xCA, // reserved
-	GAMEPAD_DPAD_UP = 0xCB, // reserved
-	GAMEPAD_DPAD_DOWN = 0xCC, // reserved
-	GAMEPAD_DPAD_LEFT = 0xCD, // reserved
-	GAMEPAD_DPAD_RIGHT = 0xCE, // reserved
-	GAMEPAD_MENU = 0xCF, // reserved
-	GAMEPAD_VIEW = 0xD0, // reserved
-	GAMEPAD_LEFT_THUMBSTICK_BUTTON = 0xD1, // reserved
+	GAMEPAD_A = 0xC3,						// reserved
+	GAMEPAD_B = 0xC4,						// reserved
+	GAMEPAD_X = 0xC5,						// reserved
+	GAMEPAD_Y = 0xC6,						// reserved
+	GAMEPAD_RIGHT_SHOULDER = 0xC7,			// reserved
+	GAMEPAD_LEFT_SHOULDER = 0xC8,			// reserved
+	GAMEPAD_LEFT_TRIGGER = 0xC9,			// reserved
+	GAMEPAD_RIGHT_TRIGGER = 0xCA,			// reserved
+	GAMEPAD_DPAD_UP = 0xCB,					// reserved
+	GAMEPAD_DPAD_DOWN = 0xCC,				// reserved
+	GAMEPAD_DPAD_LEFT = 0xCD,				// reserved
+	GAMEPAD_DPAD_RIGHT = 0xCE,				// reserved
+	GAMEPAD_MENU = 0xCF,					// reserved
+	GAMEPAD_VIEW = 0xD0,					// reserved
+	GAMEPAD_LEFT_THUMBSTICK_BUTTON = 0xD1,	// reserved
 	GAMEPAD_RIGHT_THUMBSTICK_BUTTON = 0xD2, // reserved
-	GAMEPAD_LEFT_THUMBSTICK_UP = 0xD3, // reserved
-	GAMEPAD_LEFT_THUMBSTICK_DOWN = 0xD4, // reserved
-	GAMEPAD_LEFT_THUMBSTICK_RIGHT = 0xD5, // reserved
-	GAMEPAD_LEFT_THUMBSTICK_LEFT = 0xD6, // reserved
-	GAMEPAD_RIGHT_THUMBSTICK_UP = 0xD7, // reserved
-	GAMEPAD_RIGHT_THUMBSTICK_DOWN = 0xD8, // reserved
-	GAMEPAD_RIGHT_THUMBSTICK_RIGHT = 0xD9, // reserved
-	GAMEPAD_RIGHT_THUMBSTICK_LEFT = 0xDA, // reserved
+	GAMEPAD_LEFT_THUMBSTICK_UP = 0xD3,		// reserved
+	GAMEPAD_LEFT_THUMBSTICK_DOWN = 0xD4,	// reserved
+	GAMEPAD_LEFT_THUMBSTICK_RIGHT = 0xD5,	// reserved
+	GAMEPAD_LEFT_THUMBSTICK_LEFT = 0xD6,	// reserved
+	GAMEPAD_RIGHT_THUMBSTICK_UP = 0xD7,		// reserved
+	GAMEPAD_RIGHT_THUMBSTICK_DOWN = 0xD8,	// reserved
+	GAMEPAD_RIGHT_THUMBSTICK_RIGHT = 0xD9,	// reserved
+	GAMEPAD_RIGHT_THUMBSTICK_LEFT = 0xDA,	// reserved
 
-	OEM_4 = 0xDB,  //  '[{' for US
-	OEM_5 = 0xDC,  //  '\|' for US
-	OEM_6 = 0xDD,  //  ']}' for US
-	OEM_7 = 0xDE,  //  ''"' for US
+	OEM_4 = 0xDB, //  '[{' for US
+	OEM_5 = 0xDC, //  '\|' for US
+	OEM_6 = 0xDD, //  ']}' for US
+	OEM_7 = 0xDE, //  ''"' for US
 	OEM_8 = 0xDF,
 
-	OEM_AX = 0xE1,  //  'AX' key on Japanese AX kbd
-	OEM_102 = 0xE2,  //  "<>" or "\|" on RT 102-key kbd.
-	ICO_HELP = 0xE3,  //  Help key on ICO
-	ICO_00 = 0xE4,  //  00 key on ICO
+	OEM_AX = 0xE1,	 //  'AX' key on Japanese AX kbd
+	OEM_102 = 0xE2,	 //  "<>" or "\|" on RT 102-key kbd.
+	ICO_HELP = 0xE3, //  Help key on ICO
+	ICO_00 = 0xE4,	 //  00 key on ICO
 
 	PROCESSKEY = 0xE5,
 

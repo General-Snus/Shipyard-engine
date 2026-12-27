@@ -35,100 +35,100 @@ namespace BehaviourTreeAICommands
 {
 class IsTargetInSight : public Reflectable<IsTargetInSight>, public BrainTree::Leaf
 {
-  public:
-    reflectable(IsTargetInSight);
-    using BrainTree::Leaf::Leaf;
+public:
+	reflectable(IsTargetInSight);
+	using BrainTree::Leaf::Leaf;
 
-    Status update() override;
+	Status update() override;
 
-  private:
+private:
 };
 
 class IsTargetInRange : public Reflectable<IsTargetInRange>, public BrainTree::Leaf
 {
-  public:
-    reflectable(IsTargetInRange);
-    using BrainTree::Leaf::Leaf;
+public:
+	reflectable(IsTargetInRange);
+	using BrainTree::Leaf::Leaf;
 
-    Status update() override;
+	Status update() override;
 };
 
 class IsTargetAlive : public Reflectable<IsTargetAlive>, public BrainTree::Leaf
 {
-  public:
-    reflectable(IsTargetAlive);
-    using BrainTree::Leaf::Leaf;
+public:
+	reflectable(IsTargetAlive);
+	using BrainTree::Leaf::Leaf;
 
-    Status update() override;
+	Status update() override;
 
-  private:
+private:
 };
 
 class IsDead : public Reflectable<IsDead>, public BrainTree::Decorator
 {
-  public:
-    reflectable(IsDead);
-    Status update() override;
+public:
+	reflectable(IsDead);
+	Status update() override;
 
-  private:
+private:
 };
 
 class IsHealthy : public Reflectable<IsHealthy>, public BrainTree::Decorator
 {
-  public:
-    reflectable(IsHealthy);
+public:
+	reflectable(IsHealthy);
 
-    Status update() override;
+	Status update() override;
 
-  private:
+private:
 };
 
 // Action functions
 class ShootAtTarget : public Reflectable<ShootAtTarget>, public BrainTree::Leaf
 {
-  public:
-    reflectable(ShootAtTarget);
-    using BrainTree::Leaf::Leaf;
+public:
+	reflectable(ShootAtTarget);
+	using BrainTree::Leaf::Leaf;
 
-    Status update() override;
+	Status update() override;
 };
 class Retreat : public Reflectable<Retreat>, public BrainTree::Leaf
 {
-  public:
-    reflectable(Retreat);
-    using BrainTree::Leaf::Leaf;
+public:
+	reflectable(Retreat);
+	using BrainTree::Leaf::Leaf;
 
-    Status update() override;
+	Status update() override;
 };
 class MoveFreely : public Reflectable<MoveFreely>, public BrainTree::Leaf
 {
-  public:
-    reflectable(MoveFreely);
-    using BrainTree::Leaf::Leaf;
+public:
+	reflectable(MoveFreely);
+	using BrainTree::Leaf::Leaf;
 
-    Status update() override;
+	Status update() override;
 };
 class AlignToTarget : public Reflectable<AlignToTarget>, public BrainTree::Leaf
 {
-  public:
-    reflectable(AlignToTarget);
-    using BrainTree::Leaf::Leaf;
+public:
+	reflectable(AlignToTarget);
+	using BrainTree::Leaf::Leaf;
 
-    Status update() override;
+	Status update() override;
 };
 class DeathSpin : public Reflectable<DeathSpin>, public BrainTree::Leaf
 {
-  public:
-    reflectable(DeathSpin);
-    using BrainTree::Leaf::Leaf;
+public:
+	reflectable(DeathSpin);
+	using BrainTree::Leaf::Leaf;
 
-    Status update() override;
+	Status update() override;
 };
 class IsFullyHealed : public Reflectable<IsFullyHealed>, public BrainTree::Decorator
 {
-  public:
-    reflectable(IsFullyHealed);
-    Status update() override;
+public:
+	reflectable(IsFullyHealed);
+	Status update() override;
 };
 
 } // namespace BehaviourTreeAICommands

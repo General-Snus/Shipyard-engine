@@ -64,14 +64,14 @@ bool IntersectionAABBRay(const AABB3D<T> aAABB, const Ray<T>& aRay)
 
 
 		{
-			bool       inside = true;
-			char       quadrant[3]{};
-			int        whichPlane;
+			bool inside = true;
+			char quadrant[3]{};
+			int whichPlane;
 			Vector3<T> tAtIntersectionOfPlane;
 			Vector3<T> candidatePlane;
 
-			//i = x,y,z for less code
-			//decides if in the area between min and max
+			// i = x,y,z for less code
+			// decides if in the area between min and max
 			for (int i = 0; i < 3; i++)
 			{
 				if (rayOrigin[i] < minPoint[i])
@@ -102,7 +102,8 @@ bool IntersectionAABBRay(const AABB3D<T> aAABB, const Ray<T>& aRay)
 
 			for (int i = 0; i < 3; i++)
 			{
-				//If i am not in the volume that extrudes from the normal of the face1. and my direction toward that origin is not 0 
+				// If i am not in the volume that extrudes from the normal of the face1. and my direction toward that
+				// origin is not 0
 				if (quadrant[i] != MIDDLE && rayDirection[i] != 0.)
 				{
 					tAtIntersectionOfPlane[i] = (candidatePlane[i] - rayOrigin[i]) / rayDirection[i];
@@ -113,7 +114,7 @@ bool IntersectionAABBRay(const AABB3D<T> aAABB, const Ray<T>& aRay)
 				}
 			}
 
-			//The largest t value is the intersected plane. Check what axis it corresponds to.
+			// The largest t value is the intersected plane. Check what axis it corresponds to.
 			whichPlane = 0;
 			for (int i = 1; i < 3; i++)
 			{
@@ -131,7 +132,7 @@ bool IntersectionAABBRay(const AABB3D<T> aAABB, const Ray<T>& aRay)
 			{
 				if (whichPlane != i)
 				{
-					//Set the coordinates in the plane of intersection
+					// Set the coordinates in the plane of intersection
 					hitPoint[i] = rayOrigin[i] + tAtIntersectionOfPlane[whichPlane] * rayDirection[i];
 					if (hitPoint[i] < minPoint[i] || hitPoint[i] > maxPoint[i])
 					{
@@ -165,14 +166,14 @@ bool IntersectionAABBRay(const AABB3D<T> aAABB, const Ray<T>& aRay, Vector3<T>& 
 
 
 		{
-			bool       inside = true;
-			char       quadrant[3]{};
-			int        whichPlane;
+			bool inside = true;
+			char quadrant[3]{};
+			int whichPlane;
 			Vector3<T> tAtIntersectionOfPlane;
 			Vector3<T> candidatePlane;
 
-			//i = x,y,z for less code
-			//decides if in the area between min and max
+			// i = x,y,z for less code
+			// decides if in the area between min and max
 			for (int i = 0; i < 3; i++)
 			{
 				if (rayOrigin[i] < minPoint[i])
@@ -203,7 +204,8 @@ bool IntersectionAABBRay(const AABB3D<T> aAABB, const Ray<T>& aRay, Vector3<T>& 
 
 			for (int i = 0; i < 3; i++)
 			{
-				//If i am not in the volume that extrudes from the normal of the face1. and my direction toward that origin is not 0 
+				// If i am not in the volume that extrudes from the normal of the face1. and my direction toward that
+				// origin is not 0
 				if (quadrant[i] != MIDDLE && rayDirection[i] != 0.)
 				{
 					tAtIntersectionOfPlane[i] = (candidatePlane[i] - rayOrigin[i]) / rayDirection[i];
@@ -214,7 +216,7 @@ bool IntersectionAABBRay(const AABB3D<T> aAABB, const Ray<T>& aRay, Vector3<T>& 
 				}
 			}
 
-			//The largest t value is the intersected plane. Check what axis it corresponds to.
+			// The largest t value is the intersected plane. Check what axis it corresponds to.
 			whichPlane = 0;
 			for (int i = 1; i < 3; i++)
 			{
@@ -232,7 +234,7 @@ bool IntersectionAABBRay(const AABB3D<T> aAABB, const Ray<T>& aRay, Vector3<T>& 
 			{
 				if (whichPlane != i)
 				{
-					//Set the coordinates in the plane of intersection
+					// Set the coordinates in the plane of intersection
 					hitPoint[i] = rayOrigin[i] + tAtIntersectionOfPlane[whichPlane] * rayDirection[i];
 					if (hitPoint[i] < minPoint[i] || hitPoint[i] > maxPoint[i])
 					{
@@ -271,7 +273,7 @@ template <class T>
 bool IntersectionSphereRay(const Sphere<T>& aSphere, const Ray<T>& aRay)
 {
 	Vector3<T> centerToPoint = aSphere.GetCenter() - aRay.GetOrigin();
-	T          Scalar = centerToPoint.Dot(aRay.GetUnitVector());
+	T Scalar = centerToPoint.Dot(aRay.GetUnitVector());
 	Vector3<T> ClosestPoint = aRay.GetOrigin() + aRay.GetUnitVector() * Scalar;
 	Vector3<T> fromCenterToPoint = ClosestPoint - aSphere.GetCenter();
 
@@ -281,14 +283,14 @@ bool IntersectionSphereRay(const Sphere<T>& aSphere, const Ray<T>& aRay)
 	}
 	return false;
 }
- 
+
 template <class T>
 bool IntersectionCircleRay(const Circle<T>& aCircle, const Ray2d<T>& aRay)
 {
-	Vector2<T>       centerToPoint = aCircle.GetCenter() - aRay.GetOrigin();
-	T                Scalar = centerToPoint.Dot(aRay.GetUnitVector());
+	Vector2<T> centerToPoint = aCircle.GetCenter() - aRay.GetOrigin();
+	T Scalar = centerToPoint.Dot(aRay.GetUnitVector());
 	const Vector2<T> ClosestPoint = aRay.GetOrigin() + aRay.GetUnitVector() * Scalar;
-	Vector2<T>       fromCenterToPoint = ClosestPoint - aCircle.GetCenter();
+	Vector2<T> fromCenterToPoint = ClosestPoint - aCircle.GetCenter();
 
 	if (fromCenterToPoint.Length() <= aCircle.GetRadius())
 	{

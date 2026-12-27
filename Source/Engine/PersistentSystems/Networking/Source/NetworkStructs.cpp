@@ -3,9 +3,9 @@
 #include "../NetMessage/NetMessage.h"
 #include "../NetworkStructs.h"
 #include <Networking/NetMessage/StringMessages.h>
-#include <WinSock2.h> 
+#include <WinSock2.h>
 #include <stdio.h>
-#include <string.h>  
+#include <string.h>
 #include <ws2tcpip.h>
 
 #pragma comment(lib, "Ws2_32.lib")
@@ -21,7 +21,7 @@ bool IsSocketBound(NetworkSocket socket)
 	int addrLen = sizeof(localAddr);
 
 	// Attempt to get the local address and port
-	if (getsockname(socket, (sockaddr*)&localAddr, &addrLen) == SOCKET_ERROR)
+	if (getsockname(socket, (sockaddr*) &localAddr, &addrLen) == SOCKET_ERROR)
 	{
 		LOGGER.ErrC("getsockname failed ", GetWSAErrorString(WSAGetLastError()));
 		return false;
@@ -41,7 +41,6 @@ bool IsSocketBound(NetworkSocket socket)
 }
 
 
-
 NetworkConnection::Status NetworkConnection::StartAsServer(NetAddress serverAddress, SessionConfiguration cfg)
 {
 	OPTICK_EVENT();
@@ -54,9 +53,9 @@ NetworkConnection::Status NetworkConnection::StartAsServer(NetAddress serverAddr
 		return failed;
 	}
 
-	sockaddr  server = tcpConnectionAddress.as_sockaddr();
+	sockaddr server = tcpConnectionAddress.as_sockaddr();
 
-	//We bind both udp and tcp
+	// We bind both udp and tcp
 	if (bind(TCPSocket, &server, sizeof(server)) == SOCKET_ERROR)
 	{
 		LOGGER.ErrC("Failed to bind TCP: ", WSAGetLastError());
@@ -66,7 +65,7 @@ NetworkConnection::Status NetworkConnection::StartAsServer(NetAddress serverAddr
 	}
 
 	BOOL optval = TRUE;
-	auto result = setsockopt(UDPSocket, SOL_SOCKET, SO_REUSEADDR, (const char*)&optval, sizeof(optval));
+	auto result = setsockopt(UDPSocket, SOL_SOCKET, SO_REUSEADDR, (const char*) &optval, sizeof(optval));
 	if (result == SOCKET_ERROR)
 	{
 		LOGGER.ErrC("Failed to set sockopt to reuse: ", WSAGetLastError());
@@ -77,10 +76,11 @@ NetworkConnection::Status NetworkConnection::StartAsServer(NetAddress serverAddr
 
 	sockaddr_in udpServerAddr{};
 	udpServerAddr.sin_family = AF_INET;
-	udpServerAddr.sin_addr.S_un.S_addr = htonl(INADDR_ANY);;
+	udpServerAddr.sin_addr.S_un.S_addr = htonl(INADDR_ANY);
+	;
 	udpServerAddr.sin_port = htons(DEFAULT_PORT);
 
-	if (bind(UDPSocket, (sockaddr*)&udpServerAddr, sizeof(sockaddr_in)) == SOCKET_ERROR)
+	if (bind(UDPSocket, (sockaddr*) &udpServerAddr, sizeof(sockaddr_in)) == SOCKET_ERROR)
 	{
 		LOGGER.ErrC("Failed to bind UPD: ", WSAGetLastError());
 		Close();
@@ -88,7 +88,7 @@ NetworkConnection::Status NetworkConnection::StartAsServer(NetAddress serverAddr
 		return status;
 	}
 
-	//UDP is connectionless so no listen
+	// UDP is connectionless so no listen
 	if (listen(TCPSocket, SOMAXCONN) == SOCKET_ERROR)
 	{
 		LOGGER.ErrC("Failed to listen on TCP socket: ", WSAGetLastError());
@@ -112,7 +112,7 @@ NetworkConnection::Status NetworkConnection::AutoHostOrClient(NetAddress serverA
 		status = StartAsServer(tcpConnectionAddress, cfg);
 	}
 
-	return  status;
+	return status;
 }
 
 NetworkConnection::Status NetworkConnection::StartAsClient(NetAddress serverAddress, SessionConfiguration cfg)
@@ -126,7 +126,7 @@ NetworkConnection::Status NetworkConnection::StartAsClient(NetAddress serverAddr
 	}
 
 
-	sockaddr  server = tcpConnectionAddress.as_sockaddr();
+	sockaddr server = tcpConnectionAddress.as_sockaddr();
 	if (connect(TCPSocket, &server, sizeof(server)) == SOCKET_ERROR)
 	{
 		LOGGER.WarnC("Could not connect to server: ", GetWSAErrorString(WSAGetLastError()));
@@ -135,30 +135,29 @@ NetworkConnection::Status NetworkConnection::StartAsClient(NetAddress serverAddr
 		return status;
 	}
 
-	//sockaddr_in udpClientAddr = NetAddress().as_sockaddr_in(); 
-	//if(bind(UDPSocket,(sockaddr*)&udpClientAddr,sizeof(udpClientAddr)) == SOCKET_ERROR) {
+	// sockaddr_in udpClientAddr = NetAddress().as_sockaddr_in();
+	// if(bind(UDPSocket,(sockaddr*)&udpClientAddr,sizeof(udpClientAddr)) == SOCKET_ERROR) {
 	//	LOGGER.ErrC("Failed to bind UDP: ",GetWSAErrorString(WSAGetLastError()));
 	//	Close();
 	//	status = failed;
 	//	return status;
-	//}
+	// }
 
-	return status = Status::initializedAsClient;;
+	return status = Status::initializedAsClient;
+	;
 }
 
 NetworkConnection::Status NetworkConnection::StartAsRemoteConnection(NetAddress remote, NetworkSocket socket)
 {
 	Close();
 
-	//TODO check that accept socket status was all gut
+	// TODO check that accept socket status was all gut
 	TCPSocket = socket;
 	UDPSocket = INVALID_SOCKET;
 	status = Status::initialized;
 	tcpConnectionAddress = remote;
 	return status;
 }
-
-
 
 
 NetworkConnection::Status NetworkConnection::OpenSockets(SessionConfiguration cfg)
@@ -197,7 +196,7 @@ bool NetworkConnection::Accept(NetworkConnection* returningConnection) const
 	assert(returningConnection);
 	if (!returningConnection)
 	{
-		return  false;
+		return false;
 	}
 
 	sockaddr addr{};
@@ -210,15 +209,14 @@ bool NetworkConnection::Accept(NetworkConnection* returningConnection) const
 	}
 	else
 	{
-		sockaddr_in address = *(sockaddr_in*)&addr;
+		sockaddr_in address = *(sockaddr_in*) &addr;
 		NetAddress netAddr;
-		netAddr.family = (NetAddress::AddressFamily)address.sin_family;
+		netAddr.family = (NetAddress::AddressFamily) address.sin_family;
 		netAddr.address = address.sin_addr.S_un.S_addr;
 		netAddr.port = address.sin_port;
 
 		returningConnection->StartAsRemoteConnection(netAddr, socket);
 		return true;
-
 	}
 }
 
@@ -256,7 +254,7 @@ bool NetworkConnection::TCP(NetworkSocket throughSocket, NetMessage& message)
 {
 	OPTICK_EVENT();
 	message.timePoint = std::chrono::high_resolution_clock::now();
-	if (send(throughSocket, (const char*)&message, sizeof(message), 0) == SOCKET_ERROR)
+	if (send(throughSocket, (const char*) &message, sizeof(message), 0) == SOCKET_ERROR)
 	{
 		LOGGER.ErrC("TCP SEND FAILED: ", errno);
 		LOGGER.ErrC("TCP SEND FAILED: ", GetWSAErrorString(WSAGetLastError()));
@@ -280,7 +278,7 @@ bool NetworkConnection::UDP(NetAddress toAddress, NetworkSocket throughSocket, N
 	OPTICK_EVENT();
 	message.timePoint = std::chrono::high_resolution_clock::now();
 	auto addr = toAddress.as_sockaddr();
-	if (sendto(throughSocket, (const char*)&message, sizeof(message), 0, &addr, sizeof(addr)) == SOCKET_ERROR)
+	if (sendto(throughSocket, (const char*) &message, sizeof(message), 0, &addr, sizeof(addr)) == SOCKET_ERROR)
 	{
 		LOGGER.ErrC("UDP SEND FAILED: ", errno);
 		LOGGER.ErrC("UDP SEND FAILED: ", GetWSAErrorString(WSAGetLastError()));
@@ -289,7 +287,8 @@ bool NetworkConnection::UDP(NetAddress toAddress, NetworkSocket throughSocket, N
 	return true;
 }
 
-bool NetworkConnection::ReceiveUDP(NetMessage* message, NetAddress* receivedFrom, const int bufferSize, bool blocking, const float msTimeout) const
+bool NetworkConnection::ReceiveUDP(NetMessage* message, NetAddress* receivedFrom, const int bufferSize, bool blocking,
+								   const float msTimeout) const
 {
 	OPTICK_EVENT();
 	blocking;
@@ -302,16 +301,16 @@ bool NetworkConnection::ReceiveUDP(NetMessage* message, NetAddress* receivedFrom
 
 	if (bufferSize > 512)
 	{
-		throw	std::overflow_error("To large buffer, max size is 512");
+		throw std::overflow_error("To large buffer, max size is 512");
 	}
 
 	if (message->GetBuffer() == nullptr || receivedFrom == nullptr)
 	{
-		throw	std::bad_alloc();
+		throw std::bad_alloc();
 	}
 
 	sockaddr_in other{};
-	int         length = sizeof(other);
+	int length = sizeof(other);
 
 	/*u_long iMode = !blocking;
 	auto iResult = ioctlsocket(UDPSocket,FIONBIO,&iMode);
@@ -322,17 +321,19 @@ bool NetworkConnection::ReceiveUDP(NetMessage* message, NetAddress* receivedFrom
 
 	if (msTimeout > 0)
 	{
-		struct timeval tv {};
-		tv.tv_sec = (long)(msTimeout / 1000.f);
-		tv.tv_usec = (long)msTimeout;
+		struct timeval tv
+		{
+		};
+		tv.tv_sec = (long) (msTimeout / 1000.f);
+		tv.tv_usec = (long) msTimeout;
 
 		// Set the receive timeout
-		if (setsockopt(UDPSocket, SOL_SOCKET, SO_RCVTIMEO, (const char*)&tv, sizeof(tv)) < 0)
+		if (setsockopt(UDPSocket, SOL_SOCKET, SO_RCVTIMEO, (const char*) &tv, sizeof(tv)) < 0)
 		{
 			perror("Error setting socket timeout");
 		}
 	}
-	auto receivedLength = recvfrom(UDPSocket, (char*)message, 1024, 0, (sockaddr*)&other, &length);
+	auto receivedLength = recvfrom(UDPSocket, (char*) message, 1024, 0, (sockaddr*) &other, &length);
 	if (receivedLength == SOCKET_ERROR || receivedLength > MAX_NETMESSAGE_SIZE)
 	{
 		return false;
@@ -345,7 +346,8 @@ bool NetworkConnection::ReceiveUDP(NetMessage* message, NetAddress* receivedFrom
 	}
 }
 
-int NetworkConnection::ReceiveTCP(NetMessage* message, NetAddress* receivedFrom, const int bufferSize, bool blocking, const float msTimeout) const
+int NetworkConnection::ReceiveTCP(NetMessage* message, NetAddress* receivedFrom, const int bufferSize, bool blocking,
+								  const float msTimeout) const
 {
 	OPTICK_EVENT();
 	assert(bufferSize <= 512);
@@ -357,36 +359,38 @@ int NetworkConnection::ReceiveTCP(NetMessage* message, NetAddress* receivedFrom,
 
 	if (bufferSize > 512)
 	{
-		throw	std::overflow_error("To large buffer, max size is 512");
+		throw std::overflow_error("To large buffer, max size is 512");
 	}
 
 	if (message->GetBuffer() == nullptr || receivedFrom == nullptr)
 	{
-		throw	std::bad_alloc();
+		throw std::bad_alloc();
 	}
 	blocking;
-	// If iMode = 0, blocking is enabled; 
-	// If iMode != 0, non-blocking mode is enabled. 
-	//u_long iMode = !blocking;
-	//auto iResult = ioctlsocket(TCPSocket,FIONBIO,&iMode);
-	//if(iResult != NO_ERROR) {
+	// If iMode = 0, blocking is enabled;
+	// If iMode != 0, non-blocking mode is enabled.
+	// u_long iMode = !blocking;
+	// auto iResult = ioctlsocket(TCPSocket,FIONBIO,&iMode);
+	// if(iResult != NO_ERROR) {
 	//	throw std::exception("Cant really fail tbh");
 	//}
 
 	if (msTimeout > 0)
 	{
-		struct timeval tv {};
-		tv.tv_sec = (long)(msTimeout / 1000.f);
-		tv.tv_usec = (long)msTimeout;
+		struct timeval tv
+		{
+		};
+		tv.tv_sec = (long) (msTimeout / 1000.f);
+		tv.tv_usec = (long) msTimeout;
 
 		// Set the receive timeout
-		if (setsockopt(TCPSocket, SOL_SOCKET, SO_RCVTIMEO, (const char*)&tv, sizeof(tv)) < 0)
+		if (setsockopt(TCPSocket, SOL_SOCKET, SO_RCVTIMEO, (const char*) &tv, sizeof(tv)) < 0)
 		{
 			throw std::exception("Shit went bad when setting timeout");
 		}
 	}
 
-	auto receivedLength = recv(TCPSocket, (char*)message, bufferSize, 0);
+	auto receivedLength = recv(TCPSocket, (char*) message, bufferSize, 0);
 
 	if (receivedLength == 0 && bufferSize != 0)
 	{
@@ -406,7 +410,9 @@ int NetworkConnection::ReceiveTCP(NetMessage* message, NetAddress* receivedFrom,
 	}
 }
 
-NetAddress::NetAddress() : NetAddress(LOCALHOST, DEFAULT_PORT) {}
+NetAddress::NetAddress() : NetAddress(LOCALHOST, DEFAULT_PORT)
+{
+}
 NetAddress::NetAddress(const std::string& Ip, unsigned short hostshortPort, AddressFamily family) : family(family)
 {
 	if (inet_pton(AF_INET, Ip.c_str(), &this->address) != 1)
@@ -451,14 +457,15 @@ sockaddr NetAddress::as_sockaddr() const
 
 bool NetAddress::isValid() const
 {
-	if (port > 65535) return false;
+	if (port > 65535)
+		return false;
 	switch (family)
 	{
 	case AddressFamily::ipv4:
 	case AddressFamily::ipv6:
 		break;
 	default:
-		return false; //unsupported
+		return false; // unsupported
 	}
 
 	auto sa = as_sockaddr_in();
@@ -473,173 +480,172 @@ bool NetAddress::isValid() const
 
 namespace Networking
 {
-	SocketSettings GetSocketSettings(unsigned long long sock)
+SocketSettings GetSocketSettings(unsigned long long sock)
+{
+	SocketSettings settings = {0};
+	int optionValue{};
+	int optionLength = sizeof(optionValue);
+
+	// Retrieve the receive buffer size (SO_RCVBUF)
+	if (getsockopt(sock, SOL_SOCKET, SO_RCVBUF, (char*) &optionValue, &optionLength) == SOCKET_ERROR)
 	{
-		SocketSettings settings = { 0 };
-		int optionValue{};
-		int optionLength = sizeof(optionValue);
-
-		// Retrieve the receive buffer size (SO_RCVBUF)
-		if (getsockopt(sock, SOL_SOCKET, SO_RCVBUF, (char*)&optionValue, &optionLength) == SOCKET_ERROR)
-		{
-			std::cerr << "Failed to get SO_RCVBUF: " << WSAGetLastError() << std::endl;
-		}
-		else
-		{
-			settings.receiveBufferSize = optionValue;
-		}
-
-		// Retrieve the send buffer size (SO_RCVBUF)
-		if (getsockopt(sock, SOL_SOCKET, SO_RCVBUF, (char*)&optionValue, &optionLength) == SOCKET_ERROR)
-		{
-			std::cerr << "Failed to get SO_SNDBUF: " << WSAGetLastError() << std::endl;
-		}
-		else
-		{
-			settings.sendBufferSize = optionValue;
-		}
-
-		// Retrieve whether address reuse is enabled (SO_REUSEADDR)
-		if (getsockopt(sock, SOL_SOCKET, SO_REUSEADDR, (char*)&optionValue, &optionLength) == SOCKET_ERROR)
-		{
-			std::cerr << "Failed to get SO_REUSEADDR: " << WSAGetLastError() << std::endl;
-		}
-		else
-		{
-			settings.reuseAddress = (optionValue != 0);
-		}
-		u_long mode = 0;
-		// Retrieve socket blocking mode (SO_BLOCKING) - usually 1 for blocking, 0 for non-blocking
-		if (ioctlsocket(sock, FIONBIO, &mode) == SOCKET_ERROR)
-		{
-			std::cerr << "Failed to get SO_BLOCKING: " << WSAGetLastError() << std::endl;
-		}
-		else
-		{
-			settings.isBlocking = (mode == 0);
-		}
-
-		// Retrieve TCP_NODELAY (for TCP sockets)
-		if (getsockopt(sock, IPPROTO_TCP, TCP_NODELAY, (char*)&optionValue, &optionLength) == SOCKET_ERROR)
-		{
-			std::cerr << "Failed to get TCP_NODELAY: " << WSAGetLastError() << std::endl;
-		}
-		else
-		{
-			settings.tcpNoDelay = (optionValue != 0);
-		}
-
-		// Retrieve maximum segment size for TCP (TCP_MAXSEG)
-		if (getsockopt(sock, IPPROTO_TCP, TCP_MAXSEG, (char*)&optionValue, &optionLength) == SOCKET_ERROR)
-		{
-			std::cerr << "Failed to get TCP_MAXSEG: " << WSAGetLastError() << std::endl;
-		}
-		else
-		{
-			settings.maxSegmentSize = optionValue;
-		}
-
-		// Retrieve TCP KeepAlive options
-		// KeepAlive Idle time (TCP_KEEPIDLE)
-		if (getsockopt(sock, IPPROTO_TCP, TCP_KEEPIDLE, (char*)&optionValue, &optionLength) == SOCKET_ERROR)
-		{
-			std::cerr << "Failed to get TCP_KEEPIDLE: " << WSAGetLastError() << std::endl;
-		}
-		else
-		{
-			settings.keepIdle = optionValue;
-		}
-
-		// KeepAlive Interval time (TCP_KEEPINTVL)
-		if (getsockopt(sock, IPPROTO_TCP, TCP_KEEPINTVL, (char*)&optionValue, &optionLength) == SOCKET_ERROR)
-		{
-			std::cerr << "Failed to get TCP_KEEPINTVL: " << WSAGetLastError() << std::endl;
-		}
-		else
-		{
-			settings.keepInterval = optionValue;
-		}
-
-		// KeepAlive count (TCP_KEEPCNT)
-		if (getsockopt(sock, IPPROTO_TCP, TCP_KEEPCNT, (char*)&optionValue, &optionLength) == SOCKET_ERROR)
-		{
-			std::cerr << "Failed to get TCP_KEEPCNT: " << WSAGetLastError() << std::endl;
-		}
-		else
-		{
-			settings.keepCount = optionValue;
-		}
-
-		return settings;
+		std::cerr << "Failed to get SO_RCVBUF: " << WSAGetLastError() << std::endl;
 	}
-	std::string GetWSAErrorString(int error)
+	else
 	{
-		switch (error)
-		{
-			CASE(WSABASEERR)
-				CASE(WSAEINTR)
-				CASE(WSAEBADF)
-				CASE(WSAEACCES)
-				CASE(WSAEFAULT)
-				CASE(WSAEINVAL)
-				CASE(WSAEMFILE)
-				CASE(WSAEWOULDBLOCK)
-				CASE(WSAEINPROGRESS)
-				CASE(WSAEALREADY)
-				CASE(WSAENOTSOCK)
-				CASE(WSAEDESTADDRREQ)
-				CASE(WSAEMSGSIZE)
-				CASE(WSAEPROTOTYPE)
-				CASE(WSAENOPROTOOPT)
-				CASE(WSAEPROTONOSUPPORT)
-				CASE(WSAESOCKTNOSUPPORT)
-				CASE(WSAEOPNOTSUPP)
-				CASE(WSAEPFNOSUPPORT)
-				CASE(WSAEAFNOSUPPORT)
-				CASE(WSAEADDRINUSE)
-				CASE(WSAEADDRNOTAVAIL)
-				CASE(WSAENETDOWN)
-				CASE(WSAENETUNREACH)
-				CASE(WSAENETRESET)
-				CASE(WSAECONNABORTED)
-				CASE(WSAECONNRESET)
-				CASE(WSAENOBUFS)
-				CASE(WSAEISCONN)
-				CASE(WSAENOTCONN)
-				CASE(WSAESHUTDOWN)
-				CASE(WSAETOOMANYREFS)
-				CASE(WSAETIMEDOUT)
-				CASE(WSAECONNREFUSED)
-				CASE(WSAELOOP)
-				CASE(WSAENAMETOOLONG)
-				CASE(WSAEHOSTDOWN)
-				CASE(WSAEHOSTUNREACH)
-				CASE(WSAENOTEMPTY)
-				CASE(WSAEPROCLIM)
-				CASE(WSAEUSERS)
-				CASE(WSAEDQUOT)
-				CASE(WSAESTALE)
-				CASE(WSAEREMOTE)
-				CASE(WSAEDISCON)
-				CASE(WSASYSNOTREADY)
-				CASE(WSAVERNOTSUPPORTED)
-				CASE(WSANOTINITIALISED)
-				CASE(WSAHOST_NOT_FOUND)
-				CASE(WSATRY_AGAIN)
-				CASE(WSANO_RECOVERY)
-				CASE(WSANO_DATA)
-		default:
-			{
-				return std::format("Not a Winsock error (%d)", error);;
-			}
-		}
+		settings.receiveBufferSize = optionValue;
+	}
+
+	// Retrieve the send buffer size (SO_RCVBUF)
+	if (getsockopt(sock, SOL_SOCKET, SO_RCVBUF, (char*) &optionValue, &optionLength) == SOCKET_ERROR)
+	{
+		std::cerr << "Failed to get SO_SNDBUF: " << WSAGetLastError() << std::endl;
+	}
+	else
+	{
+		settings.sendBufferSize = optionValue;
+	}
+
+	// Retrieve whether address reuse is enabled (SO_REUSEADDR)
+	if (getsockopt(sock, SOL_SOCKET, SO_REUSEADDR, (char*) &optionValue, &optionLength) == SOCKET_ERROR)
+	{
+		std::cerr << "Failed to get SO_REUSEADDR: " << WSAGetLastError() << std::endl;
+	}
+	else
+	{
+		settings.reuseAddress = (optionValue != 0);
+	}
+	u_long mode = 0;
+	// Retrieve socket blocking mode (SO_BLOCKING) - usually 1 for blocking, 0 for non-blocking
+	if (ioctlsocket(sock, FIONBIO, &mode) == SOCKET_ERROR)
+	{
+		std::cerr << "Failed to get SO_BLOCKING: " << WSAGetLastError() << std::endl;
+	}
+	else
+	{
+		settings.isBlocking = (mode == 0);
+	}
+
+	// Retrieve TCP_NODELAY (for TCP sockets)
+	if (getsockopt(sock, IPPROTO_TCP, TCP_NODELAY, (char*) &optionValue, &optionLength) == SOCKET_ERROR)
+	{
+		std::cerr << "Failed to get TCP_NODELAY: " << WSAGetLastError() << std::endl;
+	}
+	else
+	{
+		settings.tcpNoDelay = (optionValue != 0);
+	}
+
+	// Retrieve maximum segment size for TCP (TCP_MAXSEG)
+	if (getsockopt(sock, IPPROTO_TCP, TCP_MAXSEG, (char*) &optionValue, &optionLength) == SOCKET_ERROR)
+	{
+		std::cerr << "Failed to get TCP_MAXSEG: " << WSAGetLastError() << std::endl;
+	}
+	else
+	{
+		settings.maxSegmentSize = optionValue;
+	}
+
+	// Retrieve TCP KeepAlive options
+	// KeepAlive Idle time (TCP_KEEPIDLE)
+	if (getsockopt(sock, IPPROTO_TCP, TCP_KEEPIDLE, (char*) &optionValue, &optionLength) == SOCKET_ERROR)
+	{
+		std::cerr << "Failed to get TCP_KEEPIDLE: " << WSAGetLastError() << std::endl;
+	}
+	else
+	{
+		settings.keepIdle = optionValue;
+	}
+
+	// KeepAlive Interval time (TCP_KEEPINTVL)
+	if (getsockopt(sock, IPPROTO_TCP, TCP_KEEPINTVL, (char*) &optionValue, &optionLength) == SOCKET_ERROR)
+	{
+		std::cerr << "Failed to get TCP_KEEPINTVL: " << WSAGetLastError() << std::endl;
+	}
+	else
+	{
+		settings.keepInterval = optionValue;
+	}
+
+	// KeepAlive count (TCP_KEEPCNT)
+	if (getsockopt(sock, IPPROTO_TCP, TCP_KEEPCNT, (char*) &optionValue, &optionLength) == SOCKET_ERROR)
+	{
+		std::cerr << "Failed to get TCP_KEEPCNT: " << WSAGetLastError() << std::endl;
+	}
+	else
+	{
+		settings.keepCount = optionValue;
+	}
+
+	return settings;
+}
+std::string GetWSAErrorString(int error)
+{
+	switch (error)
+	{
+		CASE(WSABASEERR)
+		CASE(WSAEINTR)
+		CASE(WSAEBADF)
+		CASE(WSAEACCES)
+		CASE(WSAEFAULT)
+		CASE(WSAEINVAL)
+		CASE(WSAEMFILE)
+		CASE(WSAEWOULDBLOCK)
+		CASE(WSAEINPROGRESS)
+		CASE(WSAEALREADY)
+		CASE(WSAENOTSOCK)
+		CASE(WSAEDESTADDRREQ)
+		CASE(WSAEMSGSIZE)
+		CASE(WSAEPROTOTYPE)
+		CASE(WSAENOPROTOOPT)
+		CASE(WSAEPROTONOSUPPORT)
+		CASE(WSAESOCKTNOSUPPORT)
+		CASE(WSAEOPNOTSUPP)
+		CASE(WSAEPFNOSUPPORT)
+		CASE(WSAEAFNOSUPPORT)
+		CASE(WSAEADDRINUSE)
+		CASE(WSAEADDRNOTAVAIL)
+		CASE(WSAENETDOWN)
+		CASE(WSAENETUNREACH)
+		CASE(WSAENETRESET)
+		CASE(WSAECONNABORTED)
+		CASE(WSAECONNRESET)
+		CASE(WSAENOBUFS)
+		CASE(WSAEISCONN)
+		CASE(WSAENOTCONN)
+		CASE(WSAESHUTDOWN)
+		CASE(WSAETOOMANYREFS)
+		CASE(WSAETIMEDOUT)
+		CASE(WSAECONNREFUSED)
+		CASE(WSAELOOP)
+		CASE(WSAENAMETOOLONG)
+		CASE(WSAEHOSTDOWN)
+		CASE(WSAEHOSTUNREACH)
+		CASE(WSAENOTEMPTY)
+		CASE(WSAEPROCLIM)
+		CASE(WSAEUSERS)
+		CASE(WSAEDQUOT)
+		CASE(WSAESTALE)
+		CASE(WSAEREMOTE)
+		CASE(WSAEDISCON)
+		CASE(WSASYSNOTREADY)
+		CASE(WSAVERNOTSUPPORTED)
+		CASE(WSANOTINITIALISED)
+		CASE(WSAHOST_NOT_FOUND)
+		CASE(WSATRY_AGAIN)
+		CASE(WSANO_RECOVERY)
+		CASE(WSANO_DATA)
+	default: {
+		return std::format("Not a Winsock error (%d)", error);
+		;
+	}
 	}
 }
+} // namespace Networking
 
 NetworkedId NetworkedId::Generate()
 {
 	return NetworkedId(uuid::v4::UUID::New());
-
 }
 
-NetworkedId::NetworkedId() : id(uuid::v4::UUID::New()) {};
+NetworkedId::NetworkedId() : id(uuid::v4::UUID::New()){};

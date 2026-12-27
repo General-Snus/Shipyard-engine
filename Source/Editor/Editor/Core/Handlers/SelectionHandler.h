@@ -7,8 +7,8 @@
 class SelectionHandler : Handler
 {
 	friend class HandlerCollection;
-public:
 
+public:
 	std::vector<GameObject>& GetSelectedGameObjects()
 	{
 		// Todo ensure saftey from other steps

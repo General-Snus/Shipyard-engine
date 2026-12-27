@@ -15,7 +15,8 @@ public:
 	void InitWith3Points(const Vector3<T>& aPoint0, const Vector3<T>& aPoint1, const Vector3<T>& aPoint2);
 	// Init the plane with a point and a normal, the same as the constructor above.
 	void InitWithPointAndNormal(const Vector3<T>& aPoint, const Vector3<T>& aNormal);
-	// Returns whether a point is inside the plane: it is inside when the point is on the plane or on the side the normal is pointing away from.
+	// Returns whether a point is inside the plane: it is inside when the point is on the plane or on the side the
+	// normal is pointing away from.
 	bool IsInside(const Vector3<T>& aPosition) const;
 	// Returns the normal of the plane.
 	const Vector3<T>& GetNormal() const;

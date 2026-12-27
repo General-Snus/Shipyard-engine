@@ -8,9 +8,8 @@
 
 void GraphicsDebugger::RenderImGUi()
 {
-
 	constexpr auto& debugFilter = magic_enum::enum_names<DebugFilter>();
-	constexpr auto  enumCount = magic_enum::enum_count<DebugFilter>();
+	constexpr auto enumCount = magic_enum::enum_count<DebugFilter>();
 
 	std::vector<const char*> testArray;
 	for_sequence<enumCount>([&testArray](auto i) constexpr { testArray.emplace_back(debugFilter[i].data()); });

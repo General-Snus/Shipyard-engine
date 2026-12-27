@@ -52,7 +52,7 @@ bool EngineResourcesLoader::ForceLoadAsset(const std::filesystem::path& identifi
 	if (useExact)
 	{
 		Identifier = std::filesystem::relative(identifierPath, workingDirectory); // Might invoke unexpected behaviour
-		// but stops you from duplication
+																				  // but stops you from duplication
 
 		// TODO FIgure out if use exact is even a good thing to have? Can i automate
 		// without any sliver of doubt?

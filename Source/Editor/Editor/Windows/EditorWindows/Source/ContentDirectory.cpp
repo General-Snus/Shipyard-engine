@@ -1,22 +1,21 @@
 #define NOMINMAX
 #include "../ContentDirectory.h"
 #include "Editor/Editor/Helpers/ImGuiHelpers.h"
-#include "Engine/AssetManager/Objects/BaseAssets/MaterialAsset.h"  
-#include <Editor/Editor/Core/Editor.h>  
-#include <Editor/Editor/Windows/EditorWindows/CustomFuncWindow.h> 
+#include "Engine/AssetManager/Objects/BaseAssets/MaterialAsset.h"
+#include <Editor/Editor/Core/Editor.h>
+#include <Editor/Editor/Windows/EditorWindows/CustomFuncWindow.h>
 #include <Engine/AssetManager/AssetManager.h>
 #include <Engine/AssetManager/Objects/BaseAssets/MeshAsset.h>
 #include <Engine/AssetManager/Objects/BaseAssets/TextureAsset.h>
 #include <Font/IconsFontAwesome5.h>
 #include <ShlObj.h>
 #include <Tools/Utilities/Game/Timer.h>
-#include <Tools/Utilities/Input/Input.hpp> 
+#include <Tools/Utilities/Input/Input.hpp>
 #include <ranges>
 #include <shellapi.h>
 
-ContentDirectory::ContentDirectory() :
-	m_CurrentPath(GetEngineResources().Directory()),
-	EditorWindow("Directory", ImGuiWindowFlags_MenuBar)
+ContentDirectory::ContentDirectory()
+	: m_CurrentPath(GetEngineResources().Directory()), EditorWindow("Directory", ImGuiWindowFlags_MenuBar)
 {
 }
 
@@ -35,7 +34,7 @@ void ContentDirectory::Node(const int index, const float cellWidth)
 	const auto& extension = path.extension();
 
 	const std::shared_ptr<TextureHolder> imageTexture = IconFromExtension(extension, path, data.isDirectory);
-	ImGui::ImageButton(fileName.string().c_str(), imageTexture, { cellWidth,cellWidth });
+	ImGui::ImageButton(fileName.string().c_str(), imageTexture, {cellWidth, cellWidth});
 	if (ImGui::BeginDragDropSource(ImGuiDragDropFlags_SourceAllowNullID))
 	{
 		OPTICK_EVENT("BeginDragDropSource");
@@ -59,8 +58,8 @@ void ContentDirectory::Node(const int index, const float cellWidth)
 		}
 		if (ImGui::Selectable("Show in Explorer"))
 		{
-			PIDLIST_ABSOLUTE pidl = ILCreateFromPathW(
-				absolute(GetEngineResources().Directory() / path).wstring().c_str());
+			PIDLIST_ABSOLUTE pidl =
+				ILCreateFromPathW(absolute(GetEngineResources().Directory() / path).wstring().c_str());
 			if (pidl)
 			{
 				SHOpenFolderAndSelectItems(pidl, 0, nullptr, 0);
@@ -71,18 +70,15 @@ void ContentDirectory::Node(const int index, const float cellWidth)
 		{
 			if (auto asset = GetEngineResources().TryLoadAsset(path))
 			{
-				auto newWindow = std::make_shared<CustomFuncWindow>(
-					asset->GetAssetPath().filename().string().c_str(),
-					0,
-					std::bind(&AssetBase::InspectorView, asset)
-				);
+				auto newWindow = std::make_shared<CustomFuncWindow>(asset->GetAssetPath().filename().string().c_str(),
+																	0, std::bind(&AssetBase::InspectorView, asset));
 				GetEditor().AddWindow(newWindow);
 			}
 		}
 		if (ImGui::Selectable("Open External"))
 		{
-			ShellExecute(nullptr, nullptr, (GetEngineResources().Directory() / path).wstring().c_str(), nullptr, nullptr,
-						 SW_SHOW);
+			ShellExecute(nullptr, nullptr, (GetEngineResources().Directory() / path).wstring().c_str(), nullptr,
+						 nullptr, SW_SHOW);
 		}
 		if (ImGui::Selectable("Delete"))
 		{
@@ -103,7 +99,7 @@ void ContentDirectory::Node(const int index, const float cellWidth)
 		if (ImGui::Selectable("Copy Path"))
 		{
 			const char* output = absolute((GetEngineResources().Directory() / path)).string().c_str();
-			const size_t  len = strlen(output) + 1;
+			const size_t len = strlen(output) + 1;
 			const HGLOBAL hMem = GlobalAlloc(GMEM_MOVEABLE, len);
 			memcpy(GlobalLock(hMem), output, len);
 			GlobalUnlock(hMem);
@@ -144,8 +140,8 @@ void ContentDirectory::Node(const int index, const float cellWidth)
 		}
 		else
 		{
-			ShellExecute(nullptr, nullptr, (GetEngineResources().Directory() / path).wstring().c_str(), nullptr, nullptr,
-						 SW_SHOW);
+			ShellExecute(nullptr, nullptr, (GetEngineResources().Directory() / path).wstring().c_str(), nullptr,
+						 nullptr, SW_SHOW);
 		}
 	}
 	ImGui::Text(fileName.string().c_str());
@@ -180,8 +176,7 @@ void ContentDirectory::RenderImGUi()
 	if (!keyTerm.empty())
 	{
 		OPTICK_EVENT("sorting");
-		std::ranges::sort(m_CurrentDirectoryPaths, [=](const auto& a, const auto& b)
-		{
+		std::ranges::sort(m_CurrentDirectoryPaths, [=](const auto& a, const auto& b) {
 			return Math::Levenshtein::distance(a.name, keyTerm) < Math::Levenshtein::distance(b.name, keyTerm);
 		});
 	}
@@ -197,9 +192,9 @@ void ContentDirectory::RenderImGUi()
 	const float cellHeight = cellSize + style.FramePadding.y * 2.0f + ImGui::CalcTextSize("asd\nasd").y;
 
 	const float contentFolderWidth = ImGui::GetContentRegionAvail().x;
-	const auto  columnCount = std::max(static_cast<int>(contentFolderWidth / cellWidth), 1);
-	const int   clipperSize = std::max(
-		static_cast<int>(std::round(static_cast<float>(m_CurrentDirectoryPaths.size()) / columnCount)), 1);
+	const auto columnCount = std::max(static_cast<int>(contentFolderWidth / cellWidth), 1);
+	const int clipperSize =
+		std::max(static_cast<int>(std::round(static_cast<float>(m_CurrentDirectoryPaths.size()) / columnCount)), 1);
 
 	if (ImGui::BeginTable("Table", columnCount))
 	{
@@ -246,11 +241,10 @@ void ContentDirectory::FillPaths(const std::string& keyTerm)
 		{
 			OPTICK_EVENT("Iteration");
 			const std::string fileName = it.path().filename().string();
-			const auto        relativePath = relative(it.path(), GetEngineResources().Directory());
+			const auto relativePath = relative(it.path(), GetEngineResources().Directory());
 
-			is_directory(it.path())
-				? m_CurrentDirectoryPaths.emplace_back(fileName, relativePath, true)
-				: m_CurrentDirectoryPaths.emplace_back(fileName, relativePath, false);
+			is_directory(it.path()) ? m_CurrentDirectoryPaths.emplace_back(fileName, relativePath, true)
+									: m_CurrentDirectoryPaths.emplace_back(fileName, relativePath, false);
 		}
 	}
 	else
@@ -259,11 +253,10 @@ void ContentDirectory::FillPaths(const std::string& keyTerm)
 		{
 			OPTICK_EVENT("Iteration");
 			const std::string fileName = it.path().filename().string();
-			const auto        relativePath = relative(it.path(), GetEngineResources().Directory());
+			const auto relativePath = relative(it.path(), GetEngineResources().Directory());
 
-			is_directory(it.path())
-				? m_CurrentDirectoryPaths.emplace_back(fileName, relativePath, true)
-				: m_CurrentDirectoryPaths.emplace_back(fileName, relativePath, false);
+			is_directory(it.path()) ? m_CurrentDirectoryPaths.emplace_back(fileName, relativePath, true)
+									: m_CurrentDirectoryPaths.emplace_back(fileName, relativePath, false);
 		}
 	}
 }
@@ -281,7 +274,7 @@ void ContentDirectory::DoMoveOperation()
 
 	for (auto& pathToMoveFrom : paths | std::ranges::views::reverse)
 	{
-		bool       overwrite = false;
+		bool overwrite = false;
 		const bool exists = std::filesystem::exists(m_hoveredPath / pathToMoveFrom.filename());
 		if (exists)
 		{
@@ -296,7 +289,7 @@ void ContentDirectory::DoMoveOperation()
 			{
 				ImGui::Text(
 					std::format("{} already exists here! Changes cannot be undone", pathToMoveFrom.filename().string())
-					.c_str());
+						.c_str());
 				ImGui::Separator();
 
 				if (ImGui::Button("Overwrite", ImVec2(120, 0)))

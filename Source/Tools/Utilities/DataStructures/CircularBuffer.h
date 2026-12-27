@@ -2,14 +2,16 @@
 #include "../TemplateHelpers.h"
 #include <array>
 
-template<typename T,size_t size>
+template <typename T, size_t size>
 class CircularBuffer
 {
 public:
-	T& Add(const T& add) {
+	T& Add(const T& add)
+	{
 		data[index] = add;
 		index = (index + 1) % size;
-		if(currentSize < size) {
+		if (currentSize < size)
+		{
 			++currentSize;
 		}
 
@@ -20,47 +22,54 @@ public:
 		return data[at % size];
 	};
 
-	T& operator [](int idx) {
+	T& operator[](int idx)
+	{
 		return data[idx];
 	}
 
 	// Iterator support
-	auto begin() {
+	auto begin()
+	{
 		return data.begin();
 	}
 
-	auto end() {
+	auto end()
+	{
 		return data.begin() + currentSize;
 	}
 
-	auto begin() const {
+	auto begin() const
+	{
 		return data.begin();
 	}
 
-	auto end() const {
+	auto end() const
+	{
 		return data.begin() + currentSize;
 	}
 
-	//Sum of all added values
+	// Sum of all added values
 	T Sum() const;
 
-	constexpr size_t Count() const {
+	constexpr size_t Count() const
+	{
 		return size;
 	}
+
 private:
 	int index = 0;
 	int currentSize = 0;
-	std::array<T,size> data;
+	std::array<T, size> data;
 };
 
-template<typename T, size_t size>
+template <typename T, size_t size>
 T CircularBuffer<T, size>::Sum() const
 {
 	static_assert(Arithmetic<T>);
-    T sum{};
-    for (int i = 0; i < currentSize; ++i)
-    {
-        sum += data[i];
-    }
-    return sum;
+	T sum{};
+	for (int i = 0; i < currentSize; ++i)
+	{
+		sum += data[i];
+	}
+	return sum;
 }

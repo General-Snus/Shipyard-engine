@@ -47,15 +47,14 @@ void cPhysics_Kinematic::InitPrimitive()
 	GetRenderer().debugDrawer.AddDebugLine(position, position + ph_velocity, Vector3f(1.0f, 0.0f, 0.0f), .01f);
 
 	// Acceleration
-	GetRenderer().debugDrawer.AddDebugLine(position, position + ph_acceleration, Vector3f(0.0f, 0.0f, 1.0f),
-	                                                .01f);
+	GetRenderer().debugDrawer.AddDebugLine(position, position + ph_acceleration, Vector3f(0.0f, 0.0f, 1.0f), .01f);
 }
 
 void cPhysics_Kinematic::Update()
 {
 	OPTICK_EVENT();
 	const float delta = TimerInstance.getDeltaTime();
-	auto&       transform = GetComponent<Transform>();
+	auto& transform = GetComponent<Transform>();
 	ph_velocity += ph_acceleration * delta;
 	ph_Angular_velocity += ph_Angular_acceleration * delta;
 
@@ -80,7 +79,7 @@ void cPhysics_Kinematic::Update()
 	if (localVelocity)
 	{
 		transform.Rotate(ph_Angular_velocity * delta);
-		const auto     globalVelocity = Vector4f(ph_velocity, 0);
+		const auto globalVelocity = Vector4f(ph_velocity, 0);
 		const Vector4f localVel = globalVelocity * transform.LocalMatrix();
 		transform.Move(Vector3f(localVel.x, localVel.y, localVel.z) * delta);
 		return;

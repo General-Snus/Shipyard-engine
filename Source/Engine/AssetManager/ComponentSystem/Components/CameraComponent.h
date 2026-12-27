@@ -6,7 +6,8 @@
 #include <Tools/Utilities/Error.hpp>
 #include <Tools/Utilities/LinearAlgebra/Matrix4x4.h>
 
-enum class DebugFilter {
+enum class DebugFilter
+{
 	NoFilter = 0,
 	WorldPosition,
 	VertetexWorldNormal,
@@ -32,7 +33,8 @@ enum class DebugFilter {
 	count
 };
 
-class Camera : public Reflectable<Camera>, public Component, SerializableTag {
+class Camera : public Reflectable<Camera>, public Component, SerializableTag
+{
 public:
 	reflectable(Camera);
 	explicit Camera(const SY::UUID anOwnerId, GameObjectManager* aManager);
@@ -89,19 +91,20 @@ public:
 
 	inline void SetResolution(Vector2ui aResolution)
 	{
-		resolution.x = (float)aResolution.x;
-		resolution.y = (float)aResolution.y;
+		resolution.x = (float) aResolution.x;
+		resolution.y = (float) aResolution.y;
 	};
 
-	static void Serialize(StreamWriter& writer, Camera& data)
+	static void Serialize(TextSerializer& writer, Camera& data)
 	{
-		writer; data;
+		writer;
+		data;
 		throw NotImplemented();
 	}
 
 private:
 	Transform localTransform;
-	Vector2f resolution = { (float)(WindowInstance.Width()), (float)(WindowInstance.Height()) };
+	Vector2f resolution = {(float) (WindowInstance.Width()), (float) (WindowInstance.Height())};
 	bool IsInControll = false;
 	Matrix m_Projection;
 	Matrix m_CachedViewMatrix;

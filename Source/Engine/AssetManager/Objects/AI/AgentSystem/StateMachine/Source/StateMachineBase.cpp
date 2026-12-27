@@ -16,7 +16,7 @@ void StateMachineBase::ChangeState(int aStateID)
 	{
 		mySavedStates.at(myCurrentState)->Exit();
 	}
-	assert(mySavedStates.contains(aStateID)&& "State does not exist");
+	assert(mySavedStates.contains(aStateID) && "State does not exist");
 	myCurrentState = aStateID;
 	mySavedStates.at(myCurrentState)->Enter();
 	LOGGER.Log(std::format("Entered {} state", magic_enum::enum_name(static_cast<eStates>(myCurrentState))));
@@ -30,7 +30,7 @@ void StateMachineBase::AddState(int aStateID, std::shared_ptr<StateBase> arg)
 
 void StateMachineBase::RemoveState(int aStateID)
 {
-	assert(mySavedStates.contains(aStateID)&& "State does not exist");
+	assert(mySavedStates.contains(aStateID) && "State does not exist");
 	if (aStateID == myCurrentState)
 	{
 		myCurrentState = -1;
@@ -41,7 +41,7 @@ void StateMachineBase::RemoveState(int aStateID)
 
 void StateMachineBase::SetState(int aStateID)
 {
-	assert(mySavedStates.contains(aStateID)&& "State does not exist");
+	assert(mySavedStates.contains(aStateID) && "State does not exist");
 	if (myCurrentState != -1)
 	{
 		mySavedStates.at(myCurrentState)->Exit();

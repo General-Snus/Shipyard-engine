@@ -70,19 +70,17 @@ void cPhysXStaticBody::makeShape(const Collider* collider, const Transform& tran
 {
 	switch (collider->GetColliderType())
 	{
-	case eColliderType::BOX:
-	{
+	case eColliderType::BOX: {
 		const auto aabb = collider->GetColliderAssetOfType<ColliderAssetBox>();
-		//aabb->UpdateWithTransform(transform.unmodified_WorldMatrix());
+		// aabb->UpdateWithTransform(transform.unmodified_WorldMatrix());
 		const auto& aabbData = aabb->box();
 		auto geometry = PxBoxGeometry(aabbData.GetXSize() / 2, aabbData.GetYSize() / 2, aabbData.GetZSize() / 2);
 		shape = Shipyard_PhysXInstance.CreateShape(data, &geometry);
 		break;
 	}
-	case eColliderType::AABB:
-	{
+	case eColliderType::AABB: {
 		const auto aabb = collider->GetColliderAssetOfType<ColliderAssetAABB>();
-		//aabb->UpdateWithTransform(transform.unmodified_WorldMatrix());
+		// aabb->UpdateWithTransform(transform.unmodified_WorldMatrix());
 		const auto& aabbData = aabb->ScaledAABB();
 		auto geometry = PxBoxGeometry(aabbData.GetXSize() / 2, aabbData.GetYSize() / 2, aabbData.GetZSize() / 2);
 		shape = Shipyard_PhysXInstance.CreateShape(data, &geometry);
@@ -137,15 +135,13 @@ void cPhysXStaticBody::makeShape(const Collider* collider, const Transform& tran
 	//	PxRigidActorExt::createExclusiveShape(*data,PxBoxGeometry(rayData.GetWidth(),rayData.GetHeight(),rayData.GetDepth()),*mMaterial);
 	//	break;
 	// }
-	case eColliderType::CONVEX:
-	{
+	case eColliderType::CONVEX: {
 		const auto convex = collider->GetColliderAssetOfType<ColliderAssetConvex>();
 		const auto convexData = convex->GetColliderMesh();
 		// PxRigidActorExt::createExclusiveShape(*data,PxConvexMeshGeometry(Shipyard_PhysX::CookMesh(convexData)),*Shipyard_PhysXInstance.GetDefaultMaterial());
 		break;
 	}
-	case eColliderType::PLANAR:
-	{
+	case eColliderType::PLANAR: {
 		// TODO: reenable planar mesh gen
 		// const auto convex = collider->GetColliderAssetOfType<ColliderAssetPlanar>();
 		// const auto convexData = convex->GetColliderMesh();
@@ -182,25 +178,24 @@ void cPhysXStaticBody::updateShape(const Collider* collider, const Transform& tr
 {
 	switch (collider->GetColliderType())
 	{
-	case eColliderType::AABB:
-	{
+	case eColliderType::AABB: {
 		const auto aabb = collider->GetColliderAssetOfType<ColliderAssetAABB>();
 		aabb->UpdateWithTransform(transform.unmodified_WorldMatrix());
 		const auto& aabbData = aabb->ScaledAABB();
 
-		const auto xScale = 1.0f;//transform.unmodified_WorldMatrix().magnitudeOfRow(0);
-		const auto yScale = 1.0f;//transform.unmodified_WorldMatrix().magnitudeOfRow(1);
-		const auto zScale = 1.0f;//transform.unmodified_WorldMatrix().magnitudeOfRow(2); 
+		const auto xScale = 1.0f; // transform.unmodified_WorldMatrix().magnitudeOfRow(0);
+		const auto yScale = 1.0f; // transform.unmodified_WorldMatrix().magnitudeOfRow(1);
+		const auto zScale = 1.0f; // transform.unmodified_WorldMatrix().magnitudeOfRow(2);
 
-		auto geometry = PxBoxGeometry(xScale * aabbData.GetXSize() / 2, yScale * aabbData.GetYSize() / 2, zScale * aabbData.GetZSize() / 2);
-		//const auto pxMatrix = PxMat44T<float>(*&transform.unmodified_WorldMatrix());
-		//shape->setLocalPose(PxTransform(pxMatrix));
+		auto geometry = PxBoxGeometry(xScale * aabbData.GetXSize() / 2, yScale * aabbData.GetYSize() / 2,
+									  zScale * aabbData.GetZSize() / 2);
+		// const auto pxMatrix = PxMat44T<float>(*&transform.unmodified_WorldMatrix());
+		// shape->setLocalPose(PxTransform(pxMatrix));
 		shape->setGeometry(geometry);
 
 		break;
 	}
-	case eColliderType::BOX:
-	{
+	case eColliderType::BOX: {
 		const auto colliderAsset = collider->GetColliderAssetOfType<ColliderAssetBox>();
 		colliderAsset->UpdateWithTransform(transform.unmodified_WorldMatrix());
 		const auto& aabbData = colliderAsset->box();
@@ -263,15 +258,13 @@ void cPhysXStaticBody::updateShape(const Collider* collider, const Transform& tr
 	//	PxRigidActorExt::createExclusiveShape(*data,PxBoxGeometry(rayData.GetWidth(),rayData.GetHeight(),rayData.GetDepth()),*mMaterial);
 	//	break;
 	// }
-	case eColliderType::CONVEX:
-	{
+	case eColliderType::CONVEX: {
 		const auto convex = collider->GetColliderAssetOfType<ColliderAssetConvex>();
 		const auto convexData = convex->GetColliderMesh();
 		// PxRigidActorExt::createExclusiveShape(*data,PxConvexMeshGeometry(Shipyard_PhysX::CookMesh(convexData)),*Shipyard_PhysXInstance.GetDefaultMaterial());
 		break;
 	}
-	case eColliderType::PLANAR:
-	{
+	case eColliderType::PLANAR: {
 		// TODO: reenable planar mesh gen
 		// const auto convex = collider->GetColliderAssetOfType<ColliderAssetPlanar>();
 		// const auto convexData = convex->GetColliderMesh();
@@ -288,16 +281,15 @@ void cPhysXStaticBody::updateShape(const Collider* collider, const Transform& tr
 		break;
 	}
 
-	auto pxTransform = [](const Transform& aTransform)
-	{
+	auto pxTransform = [](const Transform& aTransform) {
 		const Vector3f pos = aTransform.GetPosition(WORLD);
 		const Quaternionf quat = aTransform.GetQuatF();
-		return PxTransform(PxVec3(pos.x, pos.y, pos.z),
-			PxQuat(quat.x, quat.y, quat.z, quat.w));
+		return PxTransform(PxVec3(pos.x, pos.y, pos.z), PxQuat(quat.x, quat.y, quat.z, quat.w));
 	};
 
 	auto quat = Quaternion(transform.unmodified_WorldMatrix().rotationMatrix()); // shits fucked here around
-	//const PxMat44T<float> pxMatrix = PxMat44T<float>(&mat3x3.Transpose(),transform.unmodified_WorldMatrix().position());
+	// const PxMat44T<float> pxMatrix =
+	// PxMat44T<float>(&mat3x3.Transpose(),transform.unmodified_WorldMatrix().position());
 	quat.Normalize();
 	data->setGlobalPose(PxTransform(transform.unmodified_WorldMatrix().position(), quat));
 }

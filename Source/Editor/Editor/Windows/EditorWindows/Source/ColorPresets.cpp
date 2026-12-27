@@ -22,7 +22,7 @@ void ColorPresets::RenderImGUi()
 		ImGui::NextColumn();
 		ImGui::Text("Remove color: ");
 		ImGui::SameLine();
-		if (ImGui::Button(("##Delete" + Name).c_str(), { 25, 25 }))
+		if (ImGui::Button(("##Delete" + Name).c_str(), {25, 25}))
 		{
 			ColorManagerInstance.m_NamedColor.erase(Name);
 		}
@@ -39,7 +39,6 @@ void ColorPresets::RenderImGUi()
 	}
 	else
 	{
-
 		static std::vector<std::string> keys;
 		keys.reserve(ColorManagerInstance.m_NamedColor.size());
 		keys.clear();
@@ -50,13 +49,13 @@ void ColorPresets::RenderImGUi()
 
 		static int selected_item1 = -1;
 		if (ImGui::ComboAutoSelect("Blend value 1", selected_item1, keys, item_getter1, autoselect_search_vector,
-			ImGuiComboFlags_HeightSmall))
+								   ImGuiComboFlags_HeightSmall))
 		{
 		}
 
 		static int selected_item2 = -1;
 		if (ImGui::ComboAutoSelect("Blend value 2", selected_item2, keys, item_getter1, autoselect_search_vector,
-			ImGuiComboFlags_HeightSmall))
+								   ImGuiComboFlags_HeightSmall))
 		{
 		}
 

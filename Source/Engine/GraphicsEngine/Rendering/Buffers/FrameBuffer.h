@@ -20,33 +20,33 @@ DECLSPEC_ALIGN(16) struct FrameBuffer
 	Vector3f camera_position;
 	float pad1;
 
-	Vector3f camera_forward; 
-	float pad2; 
+	Vector3f camera_forward;
+	float pad2;
 
-	Vector2f  camera_jitter;
-	float  camera_near;
-	float  camera_far;
+	Vector2f camera_jitter;
+	float camera_near;
+	float camera_far;
 
-	Vector4f ambient_color; 
+	Vector4f ambient_color;
 	Vector4f sun_direction;
 	Vector4f sun_color;
 	Vector4f cascade_splits;
 
-	Vector2ui  display_resolution;
-	Vector2ui  render_resolution;
+	Vector2ui display_resolution;
+	Vector2ui render_resolution;
 
-	Vector2f  mouse_normalized_coords;
-	float  delta_time;
-	float  total_time;
+	Vector2f mouse_normalized_coords;
+	float delta_time;
+	float total_time;
 
 	// Should i be using cstint instead of normal?
-	uint32_t render_mode; 
-	int32_t  lights_idx;
-	int32_t  light_count;
-	int32_t  lights_matrices_idx;
+	uint32_t render_mode;
+	int32_t lights_idx;
+	int32_t light_count;
+	int32_t lights_matrices_idx;
 
-	int32_t  env_map_idx;
-	int32_t  meshes_idx;
-	int32_t  materials_idx;
-	int32_t  instances_idx;
+	int32_t env_map_idx;
+	int32_t meshes_idx;
+	int32_t materials_idx;
+	int32_t instances_idx;
 };

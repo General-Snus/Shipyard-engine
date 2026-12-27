@@ -36,7 +36,7 @@ bool Reflection::ImGuiReflect(Color& ref, const std::string& identifier)
 
 	if (blendColor)
 	{
-		bool       changed = false;
+		bool changed = false;
 		static int selected_item1 = -1;
 		changed |= ComboAutoSelect("Blend value 1", selected_item1, keys, item_getter1, autoselect_search_vector,
 								   ImGuiComboFlags_HeightSmall);
@@ -47,12 +47,10 @@ bool Reflection::ImGuiReflect(Color& ref, const std::string& identifier)
 		static float blendFactor = 0.5f;
 		changed |= ImGui::SliderFloat("Blend", &blendFactor, 0.0f, 1.0f);
 		ImGui::SameLine();
-		const bool     var1 = selected_item1 == -1 || keys.size() < selected_item1;
-		const bool     var2 = selected_item2 == -1 || keys.size() < selected_item2;
-		const Vector4f blend1 =
-			var1 ? Vector4f(1, 1, 1, 1) : ColorManagerInstance.GetColor(keys.at(selected_item1));
-		const Vector4f blend2 =
-			var2 ? Vector4f(1, 1, 1, 1) : ColorManagerInstance.GetColor(keys.at(selected_item2));
+		const bool var1 = selected_item1 == -1 || keys.size() < selected_item1;
+		const bool var2 = selected_item2 == -1 || keys.size() < selected_item2;
+		const Vector4f blend1 = var1 ? Vector4f(1, 1, 1, 1) : ColorManagerInstance.GetColor(keys.at(selected_item1));
+		const Vector4f blend2 = var2 ? Vector4f(1, 1, 1, 1) : ColorManagerInstance.GetColor(keys.at(selected_item2));
 
 		const Vector4f color = Color::RGBLerp(blend1, blend2, blendFactor);
 		if (changed)
@@ -64,16 +62,15 @@ bool Reflection::ImGuiReflect(Color& ref, const std::string& identifier)
 	}
 	else
 	{
-		const int preSelected = static_cast<int>(std::distance(ColorManagerInstance.m_NamedColor.begin(),
-			ColorManagerInstance.m_NamedColor.find(
-				ref.m_ColorName)));
+		const int preSelected = static_cast<int>(std::distance(
+			ColorManagerInstance.m_NamedColor.begin(), ColorManagerInstance.m_NamedColor.find(ref.m_ColorName)));
 
 		static int selected_item1 = -1;
 
 		selected_item1 = preSelected != ColorManagerInstance.m_NamedColor.size() ? preSelected : -1;
 
 		if (ComboAutoSelect("Preset", selected_item1, keys, item_getter1, autoselect_search_vector,
-			ImGuiComboFlags_HeightSmall) &&
+							ImGuiComboFlags_HeightSmall) &&
 			selected_item1 != -1)
 		{
 			returnArg = true;

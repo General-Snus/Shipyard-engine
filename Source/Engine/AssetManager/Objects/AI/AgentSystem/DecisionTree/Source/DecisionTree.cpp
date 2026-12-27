@@ -1,6 +1,6 @@
 #include "AssetManager.pch.h"
 
-#include "../DecisionTree.h" 
+#include "../DecisionTree.h"
 DecisionTree::Node::Node(const std::function<bool(GameObject)>& func) : myCondition(func)
 {
 }
@@ -18,8 +18,8 @@ DecisionTree::DecisionTree()
 DecisionTree::~DecisionTree()
 {
 }
-//template<typename f> 
-//inline void DecicionTree::AddNodeAt(int at,bool(f::* func))
+// template<typename f>
+// inline void DecicionTree::AddNodeAt(int at,bool(f::* func))
 //{
 //	if(at >= myNodes.size())
 //	{
@@ -27,13 +27,13 @@ DecisionTree::~DecisionTree()
 //	}
 //
 //	myNodes.try_emplace(at,Node(func));
-//}
+// }
 
 void DecisionTree::AddNodeAt(int at, const std::function<bool(GameObject)>& func)
 {
 	if (at >= myNodes.size())
 	{
-		//myNodes.resize(at*2); // It was at this moment he knew, he fucked up        this is ass
+		// myNodes.resize(at*2); // It was at this moment he knew, he fucked up        this is ass
 	}
 
 	myNodes.try_emplace(at, Node(func));
@@ -68,7 +68,7 @@ bool DecisionTree::RunTree(GameObject input)
 		return false;
 	}
 
-	//Limit to max possible iterations
+	// Limit to max possible iterations
 	int TargetNode = 0;
 	for (size_t i = 0; i < myNodes.size(); i++)
 	{
@@ -86,7 +86,6 @@ bool DecisionTree::RunTree(GameObject input)
 			break;
 		}
 	}
-
 
 
 	return true;
@@ -119,7 +118,7 @@ void DecisionTree::ReorderTree()
 
 std::array<int, 2> DecisionTree::GetChildOf(int node)
 {
-	std::array<int, 2> returnArray = { -1,-1 };
+	std::array<int, 2> returnArray = {-1, -1};
 	if (myNodes.contains((node * 2) + 1)) // true
 	{
 		returnArray[0] = (node * 2) + 1;

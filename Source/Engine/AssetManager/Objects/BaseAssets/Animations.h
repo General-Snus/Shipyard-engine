@@ -16,8 +16,7 @@ struct Frame
 class Skeleton : public Reflectable<Skeleton>, public AssetBase
 {
 public:
-	reflectable(Skeleton)
-		void Init() override;
+	reflectable(Skeleton) void Init() override;
 	Skeleton(const std::filesystem::path& aFilePath);
 	std::vector<Bone> myBones;
 	std::string myName;

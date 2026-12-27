@@ -8,14 +8,17 @@ class CustomRange
 public:
 	class Iterator
 	{
-		T* current;	
+		T* current;
 
 	public:
 		Iterator(T* ptr) : current(ptr)
 		{
 		}
 
-		T& operator*() { return *current; }
+		T& operator*()
+		{
+			return *current;
+		}
 
 		Iterator& operator++()
 		{
@@ -33,6 +36,12 @@ public:
 	{
 	}
 
-	Iterator begin() { return Iterator(begin_ptr); }
-	Iterator end() { return Iterator(end_ptr); }
+	Iterator begin()
+	{
+		return Iterator(begin_ptr);
+	}
+	Iterator end()
+	{
+		return Iterator(end_ptr);
+	}
 };

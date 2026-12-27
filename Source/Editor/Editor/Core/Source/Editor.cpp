@@ -4,7 +4,7 @@
 #include "../Editor.h"
 #include "Editor/Editor/Defines.h"
 #include "Editor/Editor/Helpers/ImGuiHelpers.h"
-#include "Editor/Editor/Windows/EditorWindows/ColorPresets.h"  
+#include "Editor/Editor/Windows/EditorWindows/ColorPresets.h"
 #include "Editor/Editor/Windows/EditorWindows/Console.h"
 #include "Editor/Editor/Windows/EditorWindows/ContentDirectory.h"
 #include "Editor/Editor/Windows/EditorWindows/Hierarchy.h"
@@ -12,13 +12,13 @@
 #include "Editor/Editor/Windows/EditorWindows/Viewport.h"
 #include "Engine/AssetManager/AssetManager.h"
 #include "Engine/AssetManager/ComponentSystem/ComponentManager.h"
-#include "Engine/AssetManager/ComponentSystem/Components/MeshRenderer.h" 
+#include "Engine/AssetManager/ComponentSystem/Components/MeshRenderer.h"
 #include "Engine/GraphicsEngine/Renderer.h"
 #include "Engine/PersistentSystems/Scene.h"
 #include "Engine/PersistentSystems/System/SceneGraph/WorldGraph.h"
 #include "ImGuizmo.h"
 #include "Tools/Utilities/Input/EnumKeys.h"
-#include "Tools/Utilities/LinearAlgebra/Vectors.hpp" 
+#include "Tools/Utilities/LinearAlgebra/Vectors.hpp"
 #include "Tools/Utilities/System/Event.h"
 #include "imgui_tex_inspect.h"
 #include "minwindef.h"
@@ -29,19 +29,19 @@
 #include <Editor/Editor/Windows/EditorWindows/CustomFuncWindow.h>
 #include <Editor/Editor/Windows/EditorWindows/FrameStatistics.h>
 #include <Editor/Editor/Windows/EditorWindows/GraphicsDebugger.h>
-#include <Editor/Editor/Windows/EditorWindows/History.h> 
+#include <Editor/Editor/Windows/EditorWindows/History.h>
 #include <Editor/Editor/Windows/Window.h>
 #include <Engine/AssetManager/ComponentSystem/Components/Physics/cPhysXDynamicBody.h>
-#include <Engine/AssetManager/ComponentSystem/Components/Physics/cPhysics_Kinematic.h> 
-#include <Engine/AssetManager/ComponentSystem/Components/Transform.h> 
-#include <Engine/AssetManager/ComponentSystem/GameObject.h> 
+#include <Engine/AssetManager/ComponentSystem/Components/Physics/cPhysics_Kinematic.h>
+#include <Engine/AssetManager/ComponentSystem/Components/Transform.h>
+#include <Engine/AssetManager/ComponentSystem/GameObject.h>
 #include <External/Optick/include/optick.h>
 #include <External/nlohmann/json.hpp>
 
 #include <Tools/ImGui/Font/IconsFontAwesome6.h>
-#include <Tools/ImGui/backends/imgui_impl_dx12.h> 
-#include <Tools/ImGui/backends/imgui_impl_win32.h>  
-#include <Tools/ImGui/imgui.h> 
+#include <Tools/ImGui/backends/imgui_impl_dx12.h>
+#include <Tools/ImGui/backends/imgui_impl_win32.h>
+#include <Tools/ImGui/imgui.h>
 #include <Tools/ImGui/imgui_internal.h>
 
 #include <Tools/Logging/Logging.h>
@@ -49,17 +49,17 @@
 #include <Tools/Utilities/Game/Timer.h>
 #include <Tools/Utilities/Input/Input.hpp>
 #include <Tools/Utilities/System/ServiceLocator.h>
-#include <Tools/Utilities/System/ThreadPool.hpp> 
+#include <Tools/Utilities/System/ThreadPool.hpp>
 #include <Windows.h>
-#include <Windows/EditorWindows/ImageViewer.h> 
+#include <Windows/EditorWindows/ImageViewer.h>
 #include <Windows/EditorWindows/NetworkSettings.h>
-#include <cassert> 
+#include <cassert>
 #include <filesystem>
-#include <format> 
+#include <format>
 #include <fstream>
-#include <memory> 
+#include <memory>
 #include <shellapi.h>
-#include <string> 
+#include <string>
 #include <vector>
 #if PHYSX
 #include <Engine/PersistentSystems/Physics/PhysXInterpeter.h>
@@ -68,7 +68,8 @@
 #include "Tools\Utilities\Input\Mapper.hpp"
 #include "Windows\EditorWindows\EditorWindow.h"
 
-enum Theme {
+enum Theme
+{
 	light,
 	dark,
 	builtIn
@@ -183,7 +184,6 @@ static void SetupImGuiStyle(Theme theme)
 	colors[ImGuiCol_ModalWindowDimBg] = ImVec4(0.15f, 0.15f, 0.15f, 1.00f);
 
 
-
 	auto path = GetEngineResources().Directory() / "Theme.json";
 	if (theme != builtIn && exists(path))
 	{
@@ -241,7 +241,8 @@ static void SetupImGuiStyle(Theme theme)
 			style.Colors[ImGuiCol_ScrollbarBg] = secondary.GetRGBA();
 			style.Colors[ImGuiCol_ScrollbarGrab] = Detail.GetRGBA();
 			style.Colors[ImGuiCol_ScrollbarGrabActive] = Vector4f(Detail.GetRGB() * onClick, 1.0f);
-			style.Colors[ImGuiCol_ScrollbarGrabHovered] = Vector4f(Detail.GetRGB() * onHover, 1.0f); ;
+			style.Colors[ImGuiCol_ScrollbarGrabHovered] = Vector4f(Detail.GetRGB() * onHover, 1.0f);
+			;
 
 			style.Colors[ImGuiCol_CheckMark] = Detail.GetRGBA();
 			style.Colors[ImGuiCol_SliderGrab] = Detail.GetRGBA();
@@ -270,7 +271,6 @@ static void SetupImGuiStyle(Theme theme)
 			style.Colors[ImGuiCol_PlotLinesHovered] = Vector4f(Detail.GetRGB() * onHover, 1.0f);
 			style.Colors[ImGuiCol_PlotHistogram] = Detail.GetRGBA();
 			style.Colors[ImGuiCol_PlotHistogramHovered] = Vector4f(Detail.GetRGB() * onHover, 1.0f);
-
 		}
 		catch (const nlohmann::json::exception& e)
 		{
@@ -282,7 +282,7 @@ static void SetupImGuiStyle(Theme theme)
 
 static void LoadFont()
 {
-	bool     haveLoadedFont = false;
+	bool haveLoadedFont = false;
 	ImGuiIO& io = ImGui::GetIO();
 
 	auto path = GetEngineResources().Directory() / "Theme.json";
@@ -296,13 +296,14 @@ static void LoadFont()
 
 		try
 		{
-			float                 fontSize = json["FontSize"];
+			float fontSize = json["FontSize"];
 			std::filesystem::path FontPath = json["FontPath"];
 
 			const std::string backupFont = GetEngineResources().Directory().string() + "/Fonts/roboto/Roboto-Light.ttf";
-			const std::string backupBoldFont = GetEngineResources().Directory().string() + "/Fonts/roboto/Roboto-Bold.ttf";
-			const std::string awsomeFont = GetEngineResources().Directory().string() +
-				"/Fonts/FontAwesome/fa-solid-900.ttf";
+			const std::string backupBoldFont =
+				GetEngineResources().Directory().string() + "/Fonts/roboto/Roboto-Bold.ttf";
+			const std::string awsomeFont =
+				GetEngineResources().Directory().string() + "/Fonts/FontAwesome/fa-solid-900.ttf";
 			const std::string font_path = GetEngineResources().Directory().string() + (FontPath).string();
 
 			if (!io.Fonts->AddFontFromFileTTF(font_path.c_str(), fontSize))
@@ -310,8 +311,8 @@ static void LoadFont()
 				io.Fonts->AddFontFromFileTTF(backupFont.c_str(), 16.0f);
 			}
 
-			static constexpr ImWchar icons_ranges[] = { ICON_MIN_FA, ICON_MAX_16_FA, 0 };
-			ImFontConfig             icons_config;
+			static constexpr ImWchar icons_ranges[] = {ICON_MIN_FA, ICON_MAX_16_FA, 0};
+			ImFontConfig icons_config;
 			icons_config.MergeMode = true;
 			icons_config.PixelSnapH = true;
 			icons_config.GlyphMinAdvanceX = fontSize * (2.f / 3.f);
@@ -336,7 +337,7 @@ static void LoadFont()
 
 	if (!haveLoadedFont)
 	{
-		ImFontConfig      font_config{};
+		ImFontConfig font_config{};
 		const std::string backupFont = GetEngineResources().Directory().string() + "/Fonts/roboto/Roboto-Light.ttf";
 		io.Fonts->AddFontFromFileTTF(backupFont.c_str(), 16.0f, &font_config);
 		font_config.MergeMode = true;
@@ -402,7 +403,7 @@ bool Editor::Initialize(HWND aHandle)
 	ImGuiTexInspect::CreateContext();
 
 	ImGuiIO& io = ImGui::GetIO();
-	//io.ConfigFlags |= ImGuiConfigFlags_NavEnableGamepad;
+	// io.ConfigFlags |= ImGuiConfigFlags_NavEnableGamepad;
 	io.ConfigFlags |= ImGuiConfigFlags_DockingEnable;
 	io.ConfigFlags |= ImGuiConfigFlags_ViewportsEnable;
 	io.ConfigFlags |= ImGuiConfigFlags_NavEnableKeyboard;
@@ -436,7 +437,7 @@ bool Editor::Initialize(HWND aHandle)
 	Scene::activeManager().SetUpdatePriority<cPhysics_Kinematic>(UpdatePriority::Physics);
 	Scene::activeManager().SetUpdatePriority<cPhysXDynamicBody>(UpdatePriority::Physics);
 	// Force no write to thread after this?
-	//WorldGraph::InitializeWorld();
+	// WorldGraph::InitializeWorld();
 
 	m_Callbacks[EditorCallback::ObjectSelected] = Event();
 	m_Callbacks[EditorCallback::SceneChange] = Event();
@@ -458,11 +459,10 @@ void Editor::DoWinProc(Window* window, const MSG& aMessage)
 {
 	switch (aMessage.message)
 	{
-	case WM_DROPFILES:
-	{
+	case WM_DROPFILES: {
 		const auto hDrop = reinterpret_cast<HDROP>(aMessage.wParam);
 		const UINT numFiles = DragQueryFileW(hDrop, 0xFFFFFFFF, nullptr,
-			0); // Get the number of dropped files
+											 0); // Get the number of dropped files
 		WM_DroppedPath.clear();
 		for (UINT i = 0; i < numFiles; i++)
 		{
@@ -471,7 +471,7 @@ void Editor::DoWinProc(Window* window, const MSG& aMessage)
 			std::wstring filePath;
 			filePath.resize(filePathLength + 1); // Create a buffer to hold the file path
 			DragQueryFile(hDrop, i, filePath.data(),
-				filePathLength + 1); // Get the file path
+						  filePathLength + 1); // Get the file path
 			WM_DroppedPath.emplace_back(filePath);
 		}
 
@@ -487,9 +487,8 @@ void Editor::DoWinProc(Window* window, const MSG& aMessage)
 		{
 			break;
 		}
-	case WM_EXITSIZEMOVE:
-	{
-		//GetRenderer().ResizeBuffers(window->Resolution());
+	case WM_EXITSIZEMOVE: {
+		// GetRenderer().ResizeBuffers(window->Resolution());
 		for (const auto& viewport : m_Viewports)
 		{
 			viewport->ResolutionUpdate();
@@ -521,7 +520,6 @@ void Editor::DoWinProc(Window* window, const MSG& aMessage)
 
 int Editor::Run()
 {
-
 	OPTICK_FRAME("Main Thread");
 	auto static nextTick = GetTickCount64();
 
@@ -547,7 +545,7 @@ int Editor::Run()
 	{
 		SetIsGUIActive(!GetIsGUIActive());
 	}
-	//bruh
+	// bruh
 
 	return 0;
 }
@@ -562,16 +560,9 @@ void Editor::UpdateImGui()
 
 	ImGui::DockSpaceOverViewport();
 
-	g_EditorWindows.erase(
-	std::remove_if(
-		g_EditorWindows.begin(),
-		g_EditorWindows.end(),
-		[](const auto& window)
-	{
-		return !window || !window->m_KeepWindow;
-	}),
-	g_EditorWindows.end()
-	);
+	g_EditorWindows.erase(std::remove_if(g_EditorWindows.begin(), g_EditorWindows.end(),
+										 [](const auto& window) { return !window || !window->m_KeepWindow; }),
+						  g_EditorWindows.end());
 
 	TopBar();
 
@@ -609,7 +600,7 @@ void Editor::Copy()
 
 void Editor::Paste()
 {
-	//auto& selected = GetSelectedGameObjects();
+	// auto& selected = GetSelectedGameObjects();
 	CommandPacket packet;
 	for (auto& object : copiedObjects)
 	{
@@ -655,7 +646,7 @@ void Editor::FocusObject(const GameObject& focus, bool focusWithOffset) const
 			const Vector3f offset = -direction * radiusOffset;
 			const Vector3f newPosition = position + offset;
 			ref.LookAt(position, Vector3f::up());
-			//ref.SetPosition(newPosition);
+			// ref.SetPosition(newPosition);
 		}
 	}
 }
@@ -756,7 +747,7 @@ void Editor::AddViewPort()
 {
 	OPTICK_EVENT();
 	static int ViewportIndex = 0;
-	auto       viewport = std::make_shared<Viewport>(!static_cast<bool>(ViewportIndex));
+	auto viewport = std::make_shared<Viewport>(!static_cast<bool>(ViewportIndex));
 	viewport->ViewportIndex = ViewportIndex;
 	ViewportIndex++;
 	m_Viewports.emplace_back(viewport);
@@ -786,9 +777,10 @@ void Editor::TopBar()
 			}
 			if (ImGui::Selectable("Save Scene"))
 			{
-				FileWriter writer = FileWriter("TestWrite.asset");
-				this->GetActiveScene()->GetGOM().Serialize(writer);
-				writer.Write("hello world", 12);
+				// TODO: Fix serialization - FileWriter/StreamWriter removed in refactor
+				// FileWriter writer = FileWriter("TestWrite.asset");
+				// this->GetActiveScene()->GetGOM().Serialize(writer);
+				// writer.Write("hello world", 12);
 				// Here we can open the binary scene file
 			}
 
@@ -798,7 +790,8 @@ void Editor::TopBar()
 		{
 			if (ImGui::Selectable("ImGuiDemoWindow"))
 			{
-				auto window = std::make_shared<CustomFuncWindow>("Demo window", 0, &ImGui::ShowDemoWindow, static_cast<bool*>(nullptr));
+				auto window = std::make_shared<CustomFuncWindow>("Demo window", 0, &ImGui::ShowDemoWindow,
+																 static_cast<bool*>(nullptr));
 				AddWindow(window);
 			}
 
@@ -895,7 +888,6 @@ void Editor::TopBar()
 		ImGui::Button("+");
 
 
-
 		ImGui::EndMainMenuBar();
 	}
 
@@ -936,11 +928,11 @@ void Editor::TopBar()
 	}
 
 
-	//const auto [first,last] =
+	// const auto [first,last] =
 	//	std::ranges::remove_if(g_EditorWindows.begin(),g_EditorWindows.end(),
 	//		[](const std::shared_ptr<EditorWindow>& window) { return !window->m_KeepWindow; });
 	//
-	//g_EditorWindows.erase(first,last);
+	// g_EditorWindows.erase(first,last);
 }
 
 

@@ -5,24 +5,9 @@ namespace SceneUtils
 
 {
 
-	bool AddAssetToScene(const std::filesystem::path& aPath,const std::shared_ptr<Scene>& aAsset);
+bool AddAssetToScene(const std::filesystem::path& aPath, const std::shared_ptr<Scene>& aAsset);
 
 
+bool AddAssetToObject(const std::filesystem::path& aPath, GameObject& aScene);
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-	bool AddAssetToObject(const std::filesystem::path& aPath,  GameObject& aScene);
-
-}
+} // namespace SceneUtils

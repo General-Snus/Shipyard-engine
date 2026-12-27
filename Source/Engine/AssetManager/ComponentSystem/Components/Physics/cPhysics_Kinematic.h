@@ -13,9 +13,10 @@ public:
 	void UpdatePrimitive();
 	void Update() override;
 	bool InspectorView() override;
-	static void Serialize(StreamWriter& writer, cPhysics_Kinematic& data)
+	static void Serialize(TextSerializer& writer, cPhysics_Kinematic& data)
 	{
-		writer; data;
+		writer;
+		data;
 		throw NotImplemented();
 	}
 

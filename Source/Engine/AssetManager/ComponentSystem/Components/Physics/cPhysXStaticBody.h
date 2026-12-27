@@ -26,7 +26,7 @@ public:
 
 private:
 	physx::PxRigidStatic* data;
-	physx::PxShape* shape = {}; //TODO: FIX THIS
+	physx::PxShape* shape = {}; // TODO: FIX THIS
 };
 
 REFL_AUTO(type(cPhysXStaticBody))

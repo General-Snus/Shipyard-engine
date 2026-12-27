@@ -58,9 +58,7 @@ void GameState::StartPlaySession()
 	GetEditor().SetActiveScene(m_GameScene);
 
 
-	SessionConfiguration config = {
-		SessionConfiguration::GameMode::AutoHostOrClient
-	};
+	SessionConfiguration config = {SessionConfiguration::GameMode::AutoHostOrClient};
 
 	Runner.StartSession(config);
 
@@ -124,8 +122,8 @@ void GameState::Init()
 	}
 	catch (const std::exception& e)
 	{
-		//IsLoading = false;
-		//IsPlaying = false;
+		// IsLoading = false;
+		// IsPlaying = false;
 		LOGGER.Err(e.what());
 	}
 }
@@ -142,8 +140,8 @@ void GameState::Start()
 	}
 	catch (const std::exception& e)
 	{
-		//IsLoading = false;
-		//IsPlaying = false;
+		// IsLoading = false;
+		// IsPlaying = false;
 		LOGGER.Err(e.what());
 	}
 }
@@ -184,8 +182,8 @@ void GameState::Update(float delta)
 	}
 	catch (const std::exception& e)
 	{
-		//IsLoading = false;
-		//IsPlaying = false;
+		// IsLoading = false;
+		// IsPlaying = false;
 		LOGGER.Err(e.what());
 	}
 }

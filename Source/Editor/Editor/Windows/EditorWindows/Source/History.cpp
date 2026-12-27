@@ -8,7 +8,7 @@ void History::RenderImGUi()
 	OPTICK_EVENT();
 	// if (ImGui::BeginChild("ScrollingRegion"))
 	{
-		size_t     size = 0;
+		size_t size = 0;
 		const auto cursor = CommandBuffer::mainEditorCommandBuffer().getCursor();
 		for (const auto& command : CommandBuffer::mainEditorCommandBuffer().getCommandList())
 		{
@@ -32,5 +32,5 @@ void History::RenderImGUi()
 			size++;
 		}
 	}
-	// ImGui::EndChild(); 
+	// ImGui::EndChild();
 }

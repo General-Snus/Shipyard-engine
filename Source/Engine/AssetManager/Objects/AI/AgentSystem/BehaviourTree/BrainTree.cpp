@@ -6,37 +6,37 @@
 namespace BrainTree
 {
 
-void Blackboard::setStatus(Node *ptr, Node::Status status)
+void Blackboard::setStatus(Node* ptr, Node::Status status)
 {
-    nodeStatus[ptr] = status;
+	nodeStatus[ptr] = status;
 }
 
-Node::Status Blackboard::getStatus(Node *ptr)
+Node::Status Blackboard::getStatus(Node* ptr)
 {
-    return nodeStatus[ptr];
+	return nodeStatus[ptr];
 }
 
-std::unordered_map<Node *, Node::Status> &Blackboard::getAllStatus()
+std::unordered_map<Node*, Node::Status>& Blackboard::getAllStatus()
 {
-    return nodeStatus;
+	return nodeStatus;
 }
 
 Node::Status Node::tick()
 {
-    if (m_Status != Status::Running)
-    {
-        initialize();
-    }
+	if (m_Status != Status::Running)
+	{
+		initialize();
+	}
 
-    m_Status = update();
+	m_Status = update();
 
-    getBlackboard()->setStatus(this, m_Status);
-    if (m_Status != Status::Running)
-    {
-        terminate(m_Status);
-    }
+	getBlackboard()->setStatus(this, m_Status);
+	if (m_Status != Status::Running)
+	{
+		terminate(m_Status);
+	}
 
-    return m_Status;
+	return m_Status;
 }
 
 } // namespace BrainTree

@@ -1,7 +1,8 @@
-#pragma once 
+#pragma once
 #include <Engine\AssetManager\Enums.h>
 #include <Tools/Reflection/refl.hpp>
 #include <Tools/Utilities/IO/TextSerializer.h>
+#include <Tools/Utilities/IO/BinarySerializer.h>
 #include <Tools/Utilities/TemplateHelpers.h>
 
 class GameObjectManager;
@@ -59,12 +60,11 @@ private:
 	UpdatePriority myUpdatePriority = UpdatePriority::Normal;
 };
 
-template<class T> class ComponentManager : public ComponentManagerBase
+template <class T>
+class ComponentManager : public ComponentManagerBase
 {
 public:
-	ComponentManager(GameObjectManager* manager) : ComponentManagerBase(manager, refl::reflect<T>().name.str())
-	{
-	};
+	ComponentManager(GameObjectManager* manager) : ComponentManagerBase(manager, refl::reflect<T>().name.str()){};
 
 	~ComponentManager() = default;
 	void Destroy() override;
@@ -83,7 +83,8 @@ public:
 	Component* AddComponent(SY::UUID aGameObjectID, const Component* aComponent) override;
 	T& AddComponent(const SY::UUID aGameObjectID);
 	T& AddComponent(const SY::UUID aGameObjectID, const T& aComponent);
-	template <typename... Args> T& AddComponent(const SY::UUID aGameObjectID, Args... someParameters);
+	template <typename... Args>
+	T& AddComponent(const SY::UUID aGameObjectID, Args... someParameters);
 
 	const bool HasComponent(const SY::UUID aGameObjectID) const;
 
@@ -100,7 +101,7 @@ public:
 	void OnSiblingChanged(const SY::UUID aGameObjectID, const std::type_info* SourceClass = nullptr) override;
 
 
-	void Serialize(StreamWriter& writer) override;
+	void Serialize(TextSerializer& writer) override;
 	void Deserialize(BinaryDeserializer& reader) override;
 
 
@@ -109,14 +110,16 @@ private:
 };
 
 
-template<class T>
-inline void ComponentManager<T>::Serialize(StreamWriter& writer)
+template <class T>
+inline void ComponentManager<T>::Serialize(TextSerializer& writer)
 {
 	if constexpr (IsDerived<SerializableTag, T>)
 	{
 		for (auto& i : myComponents)
 		{
-			static_assert(requires{ T::Serialize(writer, i); }, "You need to define a public static Serialize(Writer& w,T& data) to use the SerializableTag");
+			static_assert(
+				requires { T::Serialize(writer, i); },
+				"You need to define a public static Serialize(Writer& w,T& data) to use the SerializableTag");
 			T::Serialize(writer, i);
 		}
 	}
@@ -128,7 +131,8 @@ inline void ComponentManager<T>::Deserialize(BinaryDeserializer& reader)
 	reader;
 }
 
-template <class T> inline void ComponentManager<T>::Destroy()
+template <class T>
+inline void ComponentManager<T>::Destroy()
 {
 	for (auto& ref : myComponents)
 	{
@@ -140,12 +144,13 @@ template <class T> inline void ComponentManager<T>::Destroy()
 	myComponents.clear();
 }
 
-template <class T> void ComponentManager<T>::Merge(const ComponentManagerBase* other, SY::UUID gameobjectRebaseIndex)
+template <class T>
+void ComponentManager<T>::Merge(const ComponentManagerBase* other, SY::UUID gameobjectRebaseIndex)
 {
-	const ComponentManager<T>* copieSource = dynamic_cast<const ComponentManager<T> *>(other);
+	const ComponentManager<T>* copieSource = dynamic_cast<const ComponentManager<T>*>(other);
 
-	const auto startEndpoint = (unsigned)myComponents.size();
-	myComponents.reserve(startEndpoint + (unsigned)copieSource->myComponents.size());
+	const auto startEndpoint = (unsigned) myComponents.size();
+	myComponents.reserve(startEndpoint + (unsigned) copieSource->myComponents.size());
 
 	for (const T& i : copieSource->myComponents)
 	{
@@ -160,7 +165,8 @@ template <class T> void ComponentManager<T>::Merge(const ComponentManagerBase* o
 	}
 }
 
-template <class T> void ComponentManager<T>::RebaseSelf(SY::UUID gameobjectRebaseIndex, GameObjectManager* newManager)
+template <class T>
+void ComponentManager<T>::RebaseSelf(SY::UUID gameobjectRebaseIndex, GameObjectManager* newManager)
 {
 	myManager = newManager;
 
@@ -181,12 +187,14 @@ template <class T> void ComponentManager<T>::RebaseSelf(SY::UUID gameobjectRebas
 	myGameObjectIDtoVectorIndex = newIDToVector;
 }
 
-template <class T> Component* ComponentManager<T>::TryGetBaseComponent(const SY::UUID aGameObjectID)
+template <class T>
+Component* ComponentManager<T>::TryGetBaseComponent(const SY::UUID aGameObjectID)
 {
 	return static_cast<Component*>(TryGetComponent(aGameObjectID));
 }
 
-template <class T> T& ComponentManager<T>::AddComponent(const SY::UUID aGameObjectID)
+template <class T>
+T& ComponentManager<T>::AddComponent(const SY::UUID aGameObjectID)
 {
 	if (HasComponent(aGameObjectID))
 	{
@@ -212,7 +220,8 @@ inline Component* ComponentManager<T>::AddComponent(const SY::UUID aGameObjectID
 	return nullptr;
 }
 
-template <class T> inline T& ComponentManager<T>::AddComponent(const SY::UUID aGameObjectID, const T& aComponent)
+template <class T>
+inline T& ComponentManager<T>::AddComponent(const SY::UUID aGameObjectID, const T& aComponent)
 {
 	if (HasComponent(aGameObjectID))
 	{
@@ -245,21 +254,25 @@ inline T& ComponentManager<T>::AddComponent(const SY::UUID aGameObjectID, Args..
 	return myComponents.back();
 }
 
-template <class T> inline const bool ComponentManager<T>::HasComponent(const SY::UUID aGameObjectID) const
+template <class T>
+inline const bool ComponentManager<T>::HasComponent(const SY::UUID aGameObjectID) const
 {
 	return myGameObjectIDtoVectorIndex.find(aGameObjectID) != myGameObjectIDtoVectorIndex.end();
 }
 
-template <class T> inline std::vector<T>& ComponentManager<T>::GetAllComponents()
+template <class T>
+inline std::vector<T>& ComponentManager<T>::GetAllComponents()
 {
 	return myComponents;
 }
-template <class T> inline const std::vector<T>& ComponentManager<T>::GetAllComponents() const
+template <class T>
+inline const std::vector<T>& ComponentManager<T>::GetAllComponents() const
 {
 	return myComponents;
 }
 
-template <class T> inline T& ComponentManager<T>::GetComponent(const SY::UUID aGameObjectID)
+template <class T>
+inline T& ComponentManager<T>::GetComponent(const SY::UUID aGameObjectID)
 {
 	assert(myGameObjectIDtoVectorIndex.find(aGameObjectID) != myGameObjectIDtoVectorIndex.end() &&
 		   "ComponentManager::GetComponent(...) tried to get a missing "
@@ -268,7 +281,8 @@ template <class T> inline T& ComponentManager<T>::GetComponent(const SY::UUID aG
 	return myComponents[myGameObjectIDtoVectorIndex[aGameObjectID]];
 }
 
-template <class T> T* ComponentManager<T>::TryGetComponent(const SY::UUID aGameObjectID)
+template <class T>
+T* ComponentManager<T>::TryGetComponent(const SY::UUID aGameObjectID)
 {
 	if (myGameObjectIDtoVectorIndex.contains(aGameObjectID))
 	{
@@ -277,7 +291,8 @@ template <class T> T* ComponentManager<T>::TryGetComponent(const SY::UUID aGameO
 	return nullptr;
 }
 
-template <class T> Component* ComponentManager<T>::DeepCopy(const Component* cmp)
+template <class T>
+Component* ComponentManager<T>::DeepCopy(const Component* cmp)
 {
 	const T* cmpT = dynamic_cast<const T*>(cmp);
 	if (cmpT != nullptr)
@@ -287,7 +302,8 @@ template <class T> Component* ComponentManager<T>::DeepCopy(const Component* cmp
 	return nullptr;
 }
 
-template <class T> Component* ComponentManager<T>::DeepCopy(const SY::UUID aGameObjectID)
+template <class T>
+Component* ComponentManager<T>::DeepCopy(const SY::UUID aGameObjectID)
 {
 	if (myGameObjectIDtoVectorIndex.contains(aGameObjectID))
 	{
@@ -300,7 +316,8 @@ template <class T> Component* ComponentManager<T>::DeepCopy(const SY::UUID aGame
 	return nullptr;
 }
 
-template <class T> void ComponentManager<T>::Update()
+template <class T>
+void ComponentManager<T>::Update()
 {
 	for (size_t i = 0; i < myComponents.size(); i++)
 	{
@@ -311,7 +328,8 @@ template <class T> void ComponentManager<T>::Update()
 	}
 }
 
-template <class T> void ComponentManager<T>::DeleteGameObject(const SY::UUID aGameObjectID)
+template <class T>
+void ComponentManager<T>::DeleteGameObject(const SY::UUID aGameObjectID)
 {
 	const auto it = myGameObjectIDtoVectorIndex.find(aGameObjectID);
 	if (it == myGameObjectIDtoVectorIndex.end())
@@ -332,7 +350,8 @@ template <class T> void ComponentManager<T>::DeleteGameObject(const SY::UUID aGa
 	myGameObjectIDtoVectorIndex.erase(it->first);
 }
 
-template <class T> void ComponentManager<T>::OnColliderEnter(const SY::UUID aFirstID, const SY::UUID aTargetID)
+template <class T>
+void ComponentManager<T>::OnColliderEnter(const SY::UUID aFirstID, const SY::UUID aTargetID)
 {
 	if (myGameObjectIDtoVectorIndex.find(aFirstID) != myGameObjectIDtoVectorIndex.end())
 	{
@@ -353,7 +372,8 @@ template <class T> void ComponentManager<T>::OnColliderEnter(const SY::UUID aFir
 	}
 }
 
-template <class T> void ComponentManager<T>::OnColliderExit(const SY::UUID aFirstID, const SY::UUID aTargetID)
+template <class T>
+void ComponentManager<T>::OnColliderExit(const SY::UUID aFirstID, const SY::UUID aTargetID)
 {
 	if (myGameObjectIDtoVectorIndex.find(aFirstID) != myGameObjectIDtoVectorIndex.end())
 	{

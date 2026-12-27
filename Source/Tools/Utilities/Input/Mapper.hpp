@@ -7,13 +7,15 @@
 #define Mapper ServiceLocator::Instance().GetService<InputMapper>()
 class InputMapper;
 
-enum class Action {
+enum class Action
+{
 	None = 0,
 	UIClick,
 	MoveCharacter
 };
 
-enum class Phase {
+enum class Phase
+{
 	None,
 	Pressed,
 	Held,
@@ -30,7 +32,12 @@ public:
 	std::optional<Vector2f> mouseCurrentPosition;
 };
 
-enum InputResponse { claimInput, undecided, irrelevant };
+enum InputResponse
+{
+	claimInput,
+	undecided,
+	irrelevant
+};
 
 struct InputContext
 {
@@ -42,20 +49,22 @@ public:
 
 using MapperFunction = std::function<InputResponse(InputContext)>;
 
-struct InputListener {
+struct InputListener
+{
 public:
 	uint32_t id;
 	Action action;
 	MapperFunction onInputFunc;
 };
 
-class InputKeyHandler {
+class InputKeyHandler
+{
 public:
 	InputKeyHandler() = default;
 	InputKeyHandler(Keys key);
 	void Update(InputMapper& ref);
 
-	void AddListener(uint32_t entity, Action action,/*Potentiall string for debugging*/ MapperFunction func);
+	void AddListener(uint32_t entity, Action action, /*Potentiall string for debugging*/ MapperFunction func);
 	void RemoveListener(uint32_t entity, Action action);
 
 	InputState state;
@@ -67,11 +76,12 @@ class InputMapper : public Singleton
 public:
 	friend class InputKeyHandler;
 	InputMapper();
-	void         Update();
+	void Update();
 
-	void AddListener(uint32_t entity, Keys key, Action action,/*Potentiall string for debugging*/ MapperFunction func);
+	void AddListener(uint32_t entity, Keys key, Action action, /*Potentiall string for debugging*/ MapperFunction func);
+
 private:
-	InputKeyHandler& GetKeyHandler(Keys  key);
+	InputKeyHandler& GetKeyHandler(Keys key);
 	InputManager* manager;
 	std::array<InputKeyHandler, to_index(Keys::COUNT)> keyHandlers{};
 };

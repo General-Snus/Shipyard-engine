@@ -23,12 +23,27 @@ public:
 	~Vector2<T>() = default;
 
 
-	static constexpr std::size_t size() { return {2}; };
+	static constexpr std::size_t size()
+	{
+		return {2};
+	};
 
-	T* begin() { return &x; };
-	T* end() { return &x + size(); };
-	T* begin() const { return &x; };
-	T* end() const { return &x + size(); };
+	T* begin()
+	{
+		return &x;
+	};
+	T* end()
+	{
+		return &x + size();
+	};
+	T* begin() const
+	{
+		return &x;
+	};
+	T* end() const
+	{
+		return &x + size();
+	};
 
 
 	// Implicit cast operator to any datatype, return initializer list of x, y, z
@@ -49,7 +64,7 @@ public:
 	Vector2<T> operator-() const;
 
 	// Returns the array vector
-	T&       operator[](int value);
+	T& operator[](int value);
 	const T& operator[](int value) const;
 
 	// Returns the squared length of the vector
@@ -239,18 +254,15 @@ T& Vector2<T>::operator[](int value)
 	assert(value >= 0 && value <= 2);
 	switch (value)
 	{
-	case 0:
-		{
-			return x;
-		}
-	case 1:
-		{
-			return y;
-		}
-	default:
-		{
-			return x;
-		}
+	case 0: {
+		return x;
+	}
+	case 1: {
+		return y;
+	}
+	default: {
+		return x;
+	}
 	}
 }
 
@@ -260,18 +272,15 @@ const T& Vector2<T>::operator[](int value) const
 	assert(value >= 0 && value <= 2);
 	switch (value)
 	{
-	case 0:
-		{
-			return x;
-		}
-	case 1:
-		{
-			return y;
-		}
-	default:
-		{
-			return x;
-		}
+	case 0: {
+		return x;
+	}
+	case 1: {
+		return y;
+	}
+	default: {
+		return x;
+	}
 	}
 }
 

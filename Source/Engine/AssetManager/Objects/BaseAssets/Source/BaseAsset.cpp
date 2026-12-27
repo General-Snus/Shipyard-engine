@@ -1,6 +1,6 @@
 #include "AssetManager.pch.h"
 
-#include "../BaseAsset.h" 
+#include "../BaseAsset.h"
 #include "Engine/GraphicsEngine/Renderer.h"
 #include "Engine\AssetManager\Enums.h"
 #include "Engine\AssetManager\AssetManager.h"
@@ -44,15 +44,14 @@ inline bool AssetBase::InspectorView()
 	}
 
 	const auto& typeInfo = this->GetTypeInfo(); // get custom type info
-	bool            isOpened = false;
+	bool isOpened = false;
 
 	const float size = ImGui::CalcTextSize("A").y;
 	ImGui::Image(GetRenderer().GetDefaultTexture(eTextureType::ColorMap), ImVec2(size, size), ImVec2(0, 0),
 				 ImVec2(1, 1), color);
 	ImGui::SameLine();
-	isOpened =
-		ImGui::CollapsingHeader(typeInfo.Name().c_str(), ImGuiTreeNodeFlags_OpenOnDoubleClick |
-								ImGuiTreeNodeFlags_DefaultOpen);
+	isOpened = ImGui::CollapsingHeader(typeInfo.Name().c_str(),
+									   ImGuiTreeNodeFlags_OpenOnDoubleClick | ImGuiTreeNodeFlags_DefaultOpen);
 	return isOpened;
 }
 
@@ -70,21 +69,20 @@ std::shared_ptr<TextureHolder> AssetBase::GetEditorIcon()
 bool AssetBase::InjectIntoScene(std::shared_ptr<Scene> SceneToAddAsset)
 {
 	SceneToAddAsset;
-	LOGGER.Warn(
-		std::format("Asset could not be added to scene\nAsset of type {} is not possible to load into scene",
-			GetTypeInfo().Name()));
+	LOGGER.Warn(std::format("Asset could not be added to scene\nAsset of type {} is not possible to load into scene",
+							GetTypeInfo().Name()));
 	return false;
 }
 void AssetBase::WaitForReady(float timeout) const
 {
 	assert(isBeingLoaded &&
-		"You really should already be trying to load the bloody asset if you wait to wait for it to be ready");
+		   "You really should already be trying to load the bloody asset if you wait to wait for it to be ready");
 
 	using fsec = std::chrono::duration<float>;
 	if (timeout > 0.0f)
 	{
 		const auto startTime = std::chrono::system_clock::now();
-		float      countdown = 0.0f;
+		float countdown = 0.0f;
 		while (countdown > timeout && isLoadedComplete == false)
 		{
 			auto diff = std::chrono::system_clock::now() - startTime;

@@ -48,7 +48,7 @@ void CombatComponent::Respawn()
 
 	myHealth = 100;
 	transform().SetPosition(Math::RandomEngine::randomInRange<float>(-20, 20), 0,
-	                        Math::RandomEngine::randomInRange<float>(-20, 20));
+							Math::RandomEngine::randomInRange<float>(-20, 20));
 }
 
 void CombatComponent::FireProjectile()
@@ -58,10 +58,10 @@ void CombatComponent::FireProjectile()
 		myAttackTimer = 0.f;
 		// Fire projectile
 		GameObject projectile = GameObject::Create("Projectile");
-		auto&      kinematic = projectile.AddComponent<cPhysics_Kinematic>();
-		auto&      mesh = projectile.AddComponent<MeshRenderer>();
-		const auto&      collider = projectile.AddComponent<Collider>();
-		auto&      projComponent = projectile.AddComponent<ProjectileComponent>();
+		auto& kinematic = projectile.AddComponent<cPhysics_Kinematic>();
+		auto& mesh = projectile.AddComponent<MeshRenderer>();
+		const auto& collider = projectile.AddComponent<Collider>();
+		auto& projComponent = projectile.AddComponent<ProjectileComponent>();
 		projComponent.InitWithValues(20.f, gameObject());
 
 		auto& projectileT = projectile.transform();

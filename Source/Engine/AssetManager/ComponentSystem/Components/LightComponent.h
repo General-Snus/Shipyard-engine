@@ -19,7 +19,6 @@ class PointLight;
 class Texture;
 class Light : public Reflectable<Light>, public Component, SerializableTag
 {
-
 	friend class Renderer;
 	friend class ShadowRenderer;
 	friend class EnvironmentLightPSO;
@@ -72,7 +71,8 @@ public:
 	FrameBuffer GetShadowMapFrameBuffer(const int number = 0) const;
 	bool InspectorView() override;
 
-	template <class T> std::shared_ptr<T> GetData();
+	template <class T>
+	std::shared_ptr<T> GetData();
 
 	void Update() override;
 	~Light() override = default;
@@ -82,9 +82,10 @@ public:
 	bool isRendered = false;
 	Color m_Color;
 
-	static void Serialize(StreamWriter& writer, Light& data)
+	static void Serialize(TextSerializer& writer, Light& data)
 	{
-		writer; data;
+		writer;
+		data;
 		throw NotImplemented();
 	}
 
@@ -106,17 +107,20 @@ private:
 
 REFL_AUTO(type(Light), field(isRendered), field(isShadowCaster), field(boundToTransform), field(m_Color))
 
-template <> inline std::shared_ptr<DirectionalLight> Light::GetData<DirectionalLight>()
+template <>
+inline std::shared_ptr<DirectionalLight> Light::GetData<DirectionalLight>()
 {
 	return myDirectionLightData;
 }
 
-template <> inline std::shared_ptr<SpotLight> Light::GetData<SpotLight>()
+template <>
+inline std::shared_ptr<SpotLight> Light::GetData<SpotLight>()
 {
 	return mySpotLightData;
 }
 
-template <> inline std::shared_ptr<PointLight> Light::GetData<PointLight>()
+template <>
+inline std::shared_ptr<PointLight> Light::GetData<PointLight>()
 {
 	return myPointLightData;
 }

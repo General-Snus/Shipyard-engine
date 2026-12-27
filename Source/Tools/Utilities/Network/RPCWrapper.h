@@ -5,13 +5,13 @@ class RPC
 {
 public:
 	auto reg()
-	{ 
+	{
 		return 126 + 1;
 	}
 };
 
 
-template<typename F>
+template <typename F>
 constexpr void a(F&& func)
 {
 	using a = func;

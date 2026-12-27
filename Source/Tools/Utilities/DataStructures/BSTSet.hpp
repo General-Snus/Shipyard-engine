@@ -24,7 +24,7 @@ private:
 	Node<T>* DeleteMin(Node<T>* aNode);
 	Node<T>* Delete(Node<T>* aNode, const T& aValue);
 
-	int      Size(Node<T>* aNode);
+	int Size(Node<T>* aNode);
 	Node<T>* myRoot;
 };
 
@@ -35,10 +35,10 @@ public:
 	Node(T val, int N);
 	~Node();
 
-	T     myValue;
+	T myValue;
 	Node* myLeftChild;
 	Node* myRightChild;
-	int   myN;
+	int myN;
 };
 
 template <class T>

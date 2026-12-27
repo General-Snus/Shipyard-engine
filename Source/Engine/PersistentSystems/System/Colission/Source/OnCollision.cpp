@@ -27,7 +27,7 @@ void CollisionChecks::Update(float delta)
 void CollisionChecks::CheckColliders()
 {
 	OPTICK_EVENT();
-	int        index = 1;
+	int index = 1;
 	const auto listOfColliders = Scene::activeManager().GetAllComponents<Collider>();
 
 	if (listOfColliders.size() <= 1)

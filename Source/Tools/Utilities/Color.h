@@ -92,11 +92,12 @@ public:
 	static Color FromHex(const std::string& hex);
 };
 
-namespace Colors {
-	static Color red = Color(1.0f, 0, 0, 1.0f);
-	static Color blue = Color(0, 0, 1, 1.0f);
-	static Color green = Color(0.0f, 1, 0, 1.0f);
-	static Color black = Color(1.0f, 0, 0, 1.0f);
-	static Color white = Color(1, 1, 1, 1.0f);
-	static Color grey = Color(0.5f, 0.5f, 0.5f, 1.0f); 
-}
+namespace Colors
+{
+static Color red = Color(1.0f, 0, 0, 1.0f);
+static Color blue = Color(0, 0, 1, 1.0f);
+static Color green = Color(0.0f, 1, 0, 1.0f);
+static Color black = Color(1.0f, 0, 0, 1.0f);
+static Color white = Color(1, 1, 1, 1.0f);
+static Color grey = Color(0.5f, 0.5f, 0.5f, 1.0f);
+} // namespace Colors

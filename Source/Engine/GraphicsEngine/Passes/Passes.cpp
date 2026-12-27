@@ -4,14 +4,14 @@
 
 #include "DirectX/DX12/Graphics/CommandList.h"
 #include "DirectX/DX12/Graphics/GPU.h"
-#include "DirectX/DX12/Graphics/PSO.h" 
+#include "DirectX/DX12/Graphics/PSO.h"
 
 #include "Engine/AssetManager/ComponentSystem/GameObjectManager.h"
 #include "Engine/AssetManager/ComponentSystem/Components/LightComponent.h"
 #include "Engine/AssetManager/ComponentSystem/Components/MeshRenderer.h"
 #include "Engine/AssetManager/ComponentSystem/Components/Transform.h"
 
-#include "Engine/AssetManager/Objects/BaseAssets/MaterialAsset.h" 
+#include "Engine/AssetManager/Objects/BaseAssets/MaterialAsset.h"
 #include "Engine/AssetManager/Objects/BaseAssets/MeshAsset.h"
 #include "Engine/AssetManager/Objects/BaseAssets/TextureAsset.h"
 
@@ -26,201 +26,198 @@
 #include <vector>
 #include "Engine\AssetManager\Objects\BaseAssets\LightDataBase.h"
 
-namespace Passes {
-	void ShadowPass(const Renderer& instance, std::shared_ptr<CommandList>& commandList, GameObjectManager& scene)
-	{
-		OPTICK_GPU_EVENT("WriteShadows");
-		const auto& meshRendererList = scene.GetAllComponents<MeshRenderer>();
-		const auto  graphicCommandList = commandList->GetGraphicsCommandList();
-		const auto& shadowMapper = instance.GetPSOCache().GetState(PSOCache::ePipelineStateID::ShadowMapper);
-		const auto& pipelineState = shadowMapper->GetPipelineState();
-		graphicCommandList->SetPipelineState(pipelineState);
-		commandList->TrackResource(pipelineState);
+namespace Passes
+{
+void ShadowPass(const Renderer& instance, std::shared_ptr<CommandList>& commandList, GameObjectManager& scene)
+{
+	OPTICK_GPU_EVENT("WriteShadows");
+	const auto& meshRendererList = scene.GetAllComponents<MeshRenderer>();
+	const auto graphicCommandList = commandList->GetGraphicsCommandList();
+	const auto& shadowMapper = instance.GetPSOCache().GetState(PSOCache::ePipelineStateID::ShadowMapper);
+	const auto& pipelineState = shadowMapper->GetPipelineState();
+	graphicCommandList->SetPipelineState(pipelineState);
+	commandList->TrackResource(pipelineState);
 
-		auto renderShadows = [&commandList](const std::vector<MeshRenderer>& objectsToRender, const std::string_view debugName)
+	auto renderShadows = [&commandList](const std::vector<MeshRenderer>& objectsToRender,
+										const std::string_view debugName) {
+		debugName;
+		OPTICK_GPU_EVENT(debugName.data());
+		MaterialBuffer materialBuffer;
+		for (const auto& object : objectsToRender)
 		{
-			debugName;
-			OPTICK_GPU_EVENT(debugName.data());
-			MaterialBuffer materialBuffer;
-			for (const auto& object : objectsToRender)
+			if (!object.IsActive())
 			{
-				if (!object.IsActive())
-				{
-					continue;
-				}
-
-				const auto& transform = object.GetComponent<Transform>();
-				commandList->AllocateBuffer<ObjectBuffer>(eRootBindings::objectBuffer, { transform.unmodified_WorldMatrix() });
-
-				for (const auto& element : object.GetElements())
-				{
-					commandList->ConfigureInputAssembler(D3D_PRIMITIVE_TOPOLOGY_TRIANGLELIST, element.IndexResource);
-					materialBuffer.vertexBufferIndex = element.VertexBuffer.GetHandle(ViewType::SRV).heapOffset;
-					commandList->AllocateBuffer<MaterialBuffer>(eRootBindings::materialBuffer, materialBuffer);
-					commandList->Draw(element.IndexResource.GetIndexCount());
-				}
+				continue;
 			}
-		};
 
-		auto setBuffers = [&commandList](const Light& light, int map) -> std::shared_ptr<Texture>
+			const auto& transform = object.GetComponent<Transform>();
+			commandList->AllocateBuffer<ObjectBuffer>(eRootBindings::objectBuffer,
+													  {transform.unmodified_WorldMatrix()});
+
+			for (const auto& element : object.GetElements())
+			{
+				commandList->ConfigureInputAssembler(D3D_PRIMITIVE_TOPOLOGY_TRIANGLELIST, element.IndexResource);
+				materialBuffer.vertexBufferIndex = element.VertexBuffer.GetHandle(ViewType::SRV).heapOffset;
+				commandList->AllocateBuffer<MaterialBuffer>(eRootBindings::materialBuffer, materialBuffer);
+				commandList->Draw(element.IndexResource.GetIndexCount());
+			}
+		}
+	};
+
+	auto setBuffers = [&commandList](const Light& light, int map) -> std::shared_ptr<Texture> {
+		OPTICK_GPU_EVENT("setShadowPrerequisite");
+		const auto& shadowMap = light.GetShadowMap(map);
+		if (!shadowMap)
 		{
-			OPTICK_GPU_EVENT("setShadowPrerequisite");
-			const auto& shadowMap = light.GetShadowMap(map);
+			return nullptr;
+		}
+
+		commandList->SetViewports(shadowMap->GetViewPort());
+		commandList->SetScissorRect(shadowMap->GetRect());
+		commandList->TransitionBarrier(*shadowMap, D3D12_RESOURCE_STATE_DEPTH_WRITE);
+		commandList->TrackResource(shadowMap);
+		commandList->ClearDepth(shadowMap.get());
+		commandList->SetRenderTargets(0, nullptr, shadowMap.get());
+		commandList->AllocateBuffer<FrameBuffer>(eRootBindings::frameBuffer, light.GetShadowMapFrameBuffer(map));
+
+		return shadowMap;
+	};
+
+	auto transitionToSRV = [&commandList](const std::shared_ptr<Texture>& transitionToSRV) -> void {
+		transitionToSRV->SetView(ViewType::SRV);
+
+		commandList->TransitionBarrier(*transitionToSRV,
+									   D3D12_RESOURCE_STATE_DEPTH_READ | D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE);
+		commandList->TrackResource(*transitionToSRV);
+	};
+
+	auto& lightsInScene = scene.GetAllComponents<Light>();
+	for (auto& light : lightsInScene)
+	{
+		if (!light.IsActive() || !light.GetIsShadowCaster() || light.GetIsRendered())
+		{
+			continue;
+		}
+
+		switch (light.GetType())
+		{
+		case eLightType::Directional: {
+			OPTICK_GPU_EVENT("DirectionalShadow");
+			const auto& shadowMap = setBuffers(light, 0);
 			if (!shadowMap)
 			{
-				return nullptr;
-			}
-
-			commandList->SetViewports(shadowMap->GetViewPort());
-			commandList->SetScissorRect(shadowMap->GetRect());
-			commandList->TransitionBarrier(*shadowMap, D3D12_RESOURCE_STATE_DEPTH_WRITE);
-			commandList->TrackResource(shadowMap);
-			commandList->ClearDepth(shadowMap.get());
-			commandList->SetRenderTargets(0, nullptr, shadowMap.get());
-			commandList->AllocateBuffer<FrameBuffer>(eRootBindings::frameBuffer, light.GetShadowMapFrameBuffer(map));
-
-			return shadowMap;
-		};
-
-		auto transitionToSRV = [&commandList](const std::shared_ptr<Texture>& transitionToSRV) -> void
-		{
-			transitionToSRV->SetView(ViewType::SRV);
-
-			commandList->TransitionBarrier(*transitionToSRV, D3D12_RESOURCE_STATE_DEPTH_READ | D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE);
-			commandList->TrackResource(*transitionToSRV);
-		};
-
-		auto& lightsInScene = scene.GetAllComponents<Light>();
-		for (auto& light : lightsInScene)
-		{
-			if (!light.IsActive() || !light.GetIsShadowCaster() || light.GetIsRendered())
-			{
 				continue;
 			}
 
-			switch (light.GetType())
+			renderShadows(meshRendererList, "DirectionalLight");
+			transitionToSRV(shadowMap);
+		}
+		break;
+		case eLightType::Point: {
+			OPTICK_GPU_EVENT("PointlightShadow");
+			for (int j = 0; j < 6; j++)
 			{
-			case eLightType::Directional:
-			{
-				OPTICK_GPU_EVENT("DirectionalShadow");
-				const auto& shadowMap = setBuffers(light, 0);
+				const std::shared_ptr<Texture>& shadowMap = setBuffers(light, j);
 				if (!shadowMap)
 				{
 					continue;
 				}
 
-				renderShadows(meshRendererList, "DirectionalLight");
+				renderShadows(meshRendererList, "PointlightShadowDraw");
 				transitionToSRV(shadowMap);
 			}
-			break;
-			case eLightType::Point:
+		}
+		break;
+		case eLightType::Spot: {
+			OPTICK_GPU_EVENT("SpotlightShadow");
+			const std::shared_ptr<Texture>& shadowMap = setBuffers(light, 0);
+			if (!shadowMap)
 			{
-				OPTICK_GPU_EVENT("PointlightShadow");
+				continue;
+			}
+
+			renderShadows(meshRendererList, "SpotlightShadowDraw");
+			transitionToSRV(shadowMap);
+		}
+		break;
+		case eLightType::uninitialized:
+			break;
+		default:
+			std::unreachable();
+			break;
+		}
+		light.SetIsRendered(true);
+	}
+}
+
+LightBuffer CreateLightBuffer(GameObjectManager& scene)
+{
+	LightBuffer lightBuffer;
+	lightBuffer.NullifyMemory();
+
+	for (auto& i : scene.GetAllComponents<Light>())
+	{
+		if (!i.IsActive())
+		{
+			continue;
+		}
+
+		auto isShadowCaster = i.GetIsShadowCaster();
+
+		switch (i.GetType())
+		{
+		case eLightType::Directional: {
+			OPTICK_EVENT("Directional");
+			auto* data = i.GetData<DirectionalLight>().get();
+			if (isShadowCaster)
+			{
+				data->shadowMapIndex = i.GetShadowMap(0)->GetHandle(ViewType::SRV).heapOffset;
+			}
+			auto& directionalLight = lightBuffer.directionalLight;
+			directionalLight = *data;
+			directionalLight.castShadow = isShadowCaster;
+			break;
+		}
+		// REFACTOR
+		case eLightType::Point: {
+			OPTICK_EVENT("Point");
+			auto* data = i.GetData<PointLight>().get();
+			if (isShadowCaster)
+			{
 				for (int j = 0; j < 6; j++)
 				{
-					const std::shared_ptr<Texture>& shadowMap = setBuffers(light, j);
-					if (!shadowMap)
-					{
-						continue;
-					}
-
-					renderShadows(meshRendererList, "PointlightShadowDraw");
-					transitionToSRV(shadowMap);
+					data->shadowMapIndex[j] = i.GetShadowMap(j)->GetHandle(ViewType::SRV).heapOffset;
 				}
 			}
+			auto& pointLight = lightBuffer.pointLight[lightBuffer.pointLightAmount];
+			pointLight = *data;
+			pointLight.castShadow = isShadowCaster;
+			lightBuffer.pointLightAmount = ((lightBuffer.pointLightAmount + 1) % 8);
 			break;
-			case eLightType::Spot:
+		}
+		case eLightType::Spot: {
+			OPTICK_EVENT("Spot");
+			auto* data = i.GetData<SpotLight>().get();
+			if (isShadowCaster)
 			{
-				OPTICK_GPU_EVENT("SpotlightShadow");
-				const std::shared_ptr<Texture>& shadowMap = setBuffers(light, 0);
-				if (!shadowMap)
-				{
-					continue;
-				}
+				data->shadowMapIndex = i.GetShadowMap(0)->GetHandle(ViewType::SRV).heapOffset;
+			}
 
-				renderShadows(meshRendererList, "SpotlightShadowDraw");
-				transitionToSRV(shadowMap);
-			}
+			auto& spotLight = lightBuffer.spotLight[lightBuffer.spotLightAmount];
+			spotLight = *data;
+			spotLight.castShadow = isShadowCaster;
+			lightBuffer.spotLightAmount = ((lightBuffer.spotLightAmount + 1) % 8);
 			break;
-			case eLightType::uninitialized:
-				break;
-			default:
-				std::unreachable();
-				break;
-			}
-			light.SetIsRendered(true);
+		}
 		}
 	}
-
-	LightBuffer CreateLightBuffer(GameObjectManager& scene)
-	{
-		LightBuffer lightBuffer;
-		lightBuffer.NullifyMemory();
-
-		for (auto& i : scene.GetAllComponents<Light>())
-		{
-			if (!i.IsActive())
-			{
-				continue;
-			}
-
-			auto isShadowCaster = i.GetIsShadowCaster();
-
-			switch (i.GetType())
-			{
-			case eLightType::Directional:
-			{
-				OPTICK_EVENT("Directional");
-				auto* data = i.GetData<DirectionalLight>().get();
-				if (isShadowCaster)
-				{
-					data->shadowMapIndex = i.GetShadowMap(0)->GetHandle(ViewType::SRV).heapOffset;
-				}
-				auto& directionalLight = lightBuffer.directionalLight;
-				directionalLight = *data;
-				directionalLight.castShadow = isShadowCaster;
-				break;
-			}
-			// REFACTOR
-			case eLightType::Point:
-			{
-				OPTICK_EVENT("Point");
-				auto* data = i.GetData<PointLight>().get();
-				if (isShadowCaster)
-				{
-					for (int j = 0; j < 6; j++)
-					{
-						data->shadowMapIndex[j] = i.GetShadowMap(j)->GetHandle(ViewType::SRV).heapOffset;
-					}
-				}
-				auto& pointLight = lightBuffer.pointLight[lightBuffer.pointLightAmount];
-				pointLight = *data;
-				pointLight.castShadow = isShadowCaster;
-				lightBuffer.pointLightAmount = ((lightBuffer.pointLightAmount + 1) % 8);
-				break;
-			}
-			case eLightType::Spot:
-			{
-				OPTICK_EVENT("Spot");
-				auto* data = i.GetData<SpotLight>().get();
-				if (isShadowCaster)
-				{
-					data->shadowMapIndex = i.GetShadowMap(0)->GetHandle(ViewType::SRV).heapOffset;
-				}
-
-				auto& spotLight = lightBuffer.spotLight[lightBuffer.spotLightAmount];
-				spotLight = *data;
-				spotLight.castShadow = isShadowCaster;
-				lightBuffer.spotLightAmount = ((lightBuffer.spotLightAmount + 1) % 8);
-				break;
-			}
-			}
-		}
-		return lightBuffer;
-	}
+	return lightBuffer;
+}
 } // namespace Passes
 
-void SSAO::Initialize(void) {}
+void SSAO::Initialize(void)
+{
+}
 
 void SSAO::Render(const Renderer& instance, std::shared_ptr<CommandList>& commandList, const Camera& camera)
 {
@@ -235,11 +232,11 @@ void GBuffer::Initialize(const Renderer& instance)
 }
 
 void GBuffer::Render(const Renderer& instance, std::shared_ptr<CommandList>& commandList,
-	const GameObjectManager& scene)
+					 const GameObjectManager& scene)
 {
 	const auto& gbufferPSO = instance.m_Cache->GetState(PSOCache::ePipelineStateID::GBuffer);
 	const auto& gBufferTextures = gbufferPSO->RenderTargets();
-	const auto  numTargets = gbufferPSO->GetNumberOfTargets();
+	const auto numTargets = gbufferPSO->GetNumberOfTargets();
 
 
 	std::vector<MeshRenderer> list;
@@ -267,7 +264,7 @@ void GBuffer::Render(const Renderer& instance, std::shared_ptr<CommandList>& com
 			continue;
 		}
 
-		const auto  ID = meshRenderer.GetOwner();
+		const auto ID = meshRenderer.GetOwner();
 		const auto& transform = meshRenderer.GetComponent<Transform>();
 
 		ObjectBuffer objectBuffer;
@@ -349,12 +346,12 @@ void GBuffer::Render(const Renderer& instance, std::shared_ptr<CommandList>& com
 
 			const auto& alloc2 = GetGPU().m_GraphicsMemory->AllocateConstant<MaterialBuffer>(materialBuffer);
 			commandList->GetGraphicsCommandList()->SetGraphicsRootConstantBufferView(REG_DefaultMaterialBuffer,
-				alloc2.GpuAddress());
+																					 alloc2.GpuAddress());
 
 			OPTICK_GPU_EVENT("Draw");
 			// TODO Circular index buffer for pre allocs one day -_-
 			commandList->GetGraphicsCommandList()->DrawIndexedInstanced(element.IndexResource.GetIndexCount(), 1, 0, 0,
-				0);
+																		0);
 		}
 	}
 }

@@ -1,19 +1,20 @@
 #include "AssetManager.pch.h"
-//#include "../ParticleSystem.h"
-//#include <Tools/Utilities/Game/Timer.h>
+// #include "../ParticleSystem.h"
+// #include <Tools/Utilities/Game/Timer.h>
 //
-//ParticleSystem::ParticleSystem(const unsigned int anOwnerId) : Component(anOwnerId)
+// ParticleSystem::ParticleSystem(const unsigned int anOwnerId) : Component(anOwnerId)
 //{
-//}
+// }
 //
-//ParticleSystem::ParticleSystem(const unsigned int anOwnerId,const std::filesystem::path& aFilePath) : Component(anOwnerId)
+// ParticleSystem::ParticleSystem(const unsigned int anOwnerId,const std::filesystem::path& aFilePath) :
+// Component(anOwnerId)
 //{
 //	aFilePath;
 //	//myEmitters.reserve(1);
 //	//EngineResourceLoader::GetInstance().LoadAsset<ParticleEmitter>(aFilePath,myEmitters[0]);
-//}
+// }
 //
-//void ParticleSystem::Draw()
+// void ParticleSystem::Draw()
 //{
 //	OPTICK_EVENT();
 //	GetRenderer().SetDepthState(GraphicsEngine::eDepthStencilStates::DSS_ReadOnly);
@@ -29,17 +30,17 @@
 //		i->Draw();
 //	}
 //	GetRenderer().SetDepthState(GraphicsEngine::eDepthStencilStates::DSS_ReadWrite);
-//}
+// }
 //
-//void ParticleSystem::AddEmitter(const ParticleEmitterTemplate& aTemplate)
+// void ParticleSystem::AddEmitter(const ParticleEmitterTemplate& aTemplate)
 //{
 //	myEmitters.push_back(std::make_shared<ParticleEmitter>(aTemplate));
-//}
-//void ParticleSystem::Update()
+// }
+// void ParticleSystem::Update()
 //{
 //	OPTICK_EVENT();
 //	for(auto& i : myEmitters)
 //	{
 //		i->Update(TimerInstance.GetInstance().GetDeltaTime());
 //	}
-//}
+// }

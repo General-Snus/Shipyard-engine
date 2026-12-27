@@ -5,7 +5,7 @@
 
 void WorldGraph::InitializeWorld()
 {
-	//WorldGrid = new QuadTree<Vector3f>(0, 0, 100);
+	// WorldGrid = new QuadTree<Vector3f>(0, 0, 100);
 }
 
 void WorldGraph::Update()
@@ -13,7 +13,7 @@ void WorldGraph::Update()
 	if (ShouldUpdateGrid())
 	{
 		WorldGrid.Add<Vector3f>(Vector3f(0, 0, 0), nullptr);
-		//WorldGrid.update();
+		// WorldGrid.update();
 	}
 }
 

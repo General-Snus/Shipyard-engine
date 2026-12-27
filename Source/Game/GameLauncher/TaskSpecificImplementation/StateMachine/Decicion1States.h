@@ -12,12 +12,11 @@ enum class eStates
 };
 
 
-
 class DeadState : public StateBase
 {
 public:
 	void Enter() override;
-	void Update(float deltaTime,GameObject input) override;
+	void Update(float deltaTime, GameObject input) override;
 	void Exit() override;
 };
 
@@ -25,17 +24,16 @@ class MovementState : public StateBase
 {
 public:
 	void Enter() override;
-	void Update(float deltaTime,GameObject input) override;
+	void Update(float deltaTime, GameObject input) override;
 	void Exit() override;
 };
-
 
 
 class FightingState : public StateBase
 {
 public:
 	void Enter() override;
-	void Update(float deltaTime,GameObject input) override;
+	void Update(float deltaTime, GameObject input) override;
 	void Exit() override;
 };
 
@@ -43,7 +41,7 @@ class FleeingState : public StateBase
 {
 public:
 	void Enter() override;
-	void Update(float deltaTime,GameObject input) override;
+	void Update(float deltaTime, GameObject input) override;
 	void Exit() override;
 };
 
@@ -51,6 +49,6 @@ class HealingState : public StateBase
 {
 public:
 	void Enter() override;
-	void Update(float deltaTime,GameObject input) override;
+	void Update(float deltaTime, GameObject input) override;
 	void Exit() override;
 };

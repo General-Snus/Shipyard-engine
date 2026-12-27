@@ -4,8 +4,8 @@
 
 enum State : uint16_t
 {
-	Empty   = 1 << 0,
-	InUse   = 1 << 1,
+	Empty = 1 << 0,
+	InUse = 1 << 1,
 	Removed = 1 << 2,
 };
 
@@ -25,37 +25,37 @@ public:
 		};
 
 		State state;
-		Key   key;
+		Key key;
 		Value value;
 	};
 
 
-	//Skapar en HashMap med plats för aCapacity element. Den behöver inte
-	//kunna växa. Blir den full så blir den full.
+	// Skapar en HashMap med plats för aCapacity element. Den behöver inte
+	// kunna växa. Blir den full så blir den full.
 	HashMap(int aCapacity);
 	HashMap();
 	~HashMap();
 
-	//Stoppar in aValue under nyckeln aKey. Om det fanns ett värde innan med
-	//aKey som nyckel så skrivs det värdet över. Om det lyckas returneras
-	//true. Om map:en är full så görs ingenting, och false returneras.
+	// Stoppar in aValue under nyckeln aKey. Om det fanns ett värde innan med
+	// aKey som nyckel så skrivs det värdet över. Om det lyckas returneras
+	// true. Om map:en är full så görs ingenting, och false returneras.
 	bool Insert(const Key& aKey, const Value& aValue);
-	//Plockar bort elementet med nyckeln aKey, om det finns. Om det finns
-	//returneras true. Om det inte finns görs ingenting, och false
-	//returneras.
+	// Plockar bort elementet med nyckeln aKey, om det finns. Om det finns
+	// returneras true. Om det inte finns görs ingenting, och false
+	// returneras.
 	bool Remove(const Key& aKey);
-	//Ger en pekare till värdet med nyckeln aKey, om det finns. Om det inte
-	//finns returneras nullptr.
+	// Ger en pekare till värdet med nyckeln aKey, om det finns. Om det inte
+	// finns returneras nullptr.
 	const Value* Get(const Key& aKey) const;
-	//Som ovan, men returnerar en icke-const-pekare.
+	// Som ovan, men returnerar en icke-const-pekare.
 	Value* Get(const Key& aKey);
 
 private:
 	bool IsEqual(const Key& lhs, const Key& rhs) const;
 
 	std::vector<Entry*> myEntries;
-	int                 tableSize;
-	int                 lockedElements;
+	int tableSize;
+	int lockedElements;
 };
 
 template <class Key>
@@ -141,8 +141,8 @@ template <class Key, class Value>
 bool HashMap<Key, Value>::Remove(const Key& aKey)
 {
 	Entry* temporaryEntry = nullptr;
-	int    counter = 0;
-	int    index = Hash(aKey) % tableSize;
+	int counter = 0;
+	int index = Hash(aKey) % tableSize;
 
 	if (lockedElements == 0)
 	{
@@ -202,12 +202,19 @@ Value* HashMap<Key, Value>::Get(const Key& aKey)
 
 inline uint32_t MurmurHash2A(const void* key, int len, uint32_t seed)
 {
-#define mmix(h,k) { k *= m; k ^= k >> r; k *= m; h *= m; h ^= k; }
+#define mmix(h, k)                                                                                                     \
+	{                                                                                                                  \
+		k *= m;                                                                                                        \
+		k ^= k >> r;                                                                                                   \
+		k *= m;                                                                                                        \
+		h *= m;                                                                                                        \
+		h ^= k;                                                                                                        \
+	}
 
 
 	constexpr uint32_t m = 0x5bd1e995;
-	constexpr int      r = 24;
-	uint32_t           l = len;
+	constexpr int r = 24;
+	uint32_t l = len;
 
 	auto data = static_cast<const unsigned char*>(key);
 
@@ -215,7 +222,7 @@ inline uint32_t MurmurHash2A(const void* key, int len, uint32_t seed)
 
 	while (len >= 4)
 	{
-		uint32_t k = *(uint32_t*)data;
+		uint32_t k = *(uint32_t*) data;
 
 		mmix(h, k);
 
@@ -227,9 +234,12 @@ inline uint32_t MurmurHash2A(const void* key, int len, uint32_t seed)
 
 	switch (len)
 	{
-	case 3: t ^= data[2] << 16;
-	case 2: t ^= data[1] << 8;
-	case 1: t ^= data[0];
+	case 3:
+		t ^= data[2] << 16;
+	case 2:
+		t ^= data[1] << 8;
+	case 1:
+		t ^= data[0];
 	}
 
 	mmix(h, t);

@@ -8,8 +8,8 @@ public:
 	static void InitializeWorld();
 
 	static void Update();
+
 private:
 	static bool ShouldUpdateGrid();
-	static SpacialHashGrid<100,1,100> WorldGrid;
+	static SpacialHashGrid<100, 1, 100> WorldGrid;
 };
-

@@ -20,10 +20,10 @@ enum class UpdatePriority
 	Render
 };
 
-enum class   Layer
+enum class Layer
 {
 	None = 1 << 0,
-	Default = 1<< 1,
+	Default = 1 << 1,
 	Enemy = 1 << 2,
 	Player = 1 << 3,
 	Entities = Enemy | Player,
@@ -32,15 +32,43 @@ enum class   Layer
 	AllLayers = INT32_MAX
 };
 template <>
-struct magic_enum::customize::enum_range<Layer> {
+struct magic_enum::customize::enum_range<Layer>
+{
 	static constexpr bool is_flags = true;
 };
 
-template<class T> inline Layer operator~ (Layer a) { return (Layer)~(int)a; }
-template<class T> inline Layer operator| (Layer a,Layer b) { return (Layer)((int)a | (int)b); }
-template<class T> inline Layer operator& (Layer a,Layer b) { return (Layer)((int)a & (int)b); }
-template<class T> inline Layer operator^ (Layer a,Layer b) { return (Layer)((int)a ^ (int)b); }
-template<class T> inline Layer& operator|= (Layer a,Layer b) { return (Layer&)((int&)a |= (int)b); }
-template<class T> inline Layer& operator&= (Layer a,Layer b) { return (Layer&)((int&)a &= (int)b); }
-template<class T> inline Layer& operator^= (Layer a,Layer b) { return (Layer&)((int&)a ^= (int)b); }
-
+template <class T>
+inline Layer operator~(Layer a)
+{
+	return (Layer) ~(int) a;
+}
+template <class T>
+inline Layer operator|(Layer a, Layer b)
+{
+	return (Layer) ((int) a | (int) b);
+}
+template <class T>
+inline Layer operator&(Layer a, Layer b)
+{
+	return (Layer) ((int) a & (int) b);
+}
+template <class T>
+inline Layer operator^(Layer a, Layer b)
+{
+	return (Layer) ((int) a ^ (int) b);
+}
+template <class T>
+inline Layer& operator|=(Layer a, Layer b)
+{
+	return (Layer&) ((int&) a |= (int) b);
+}
+template <class T>
+inline Layer& operator&=(Layer a, Layer b)
+{
+	return (Layer&) ((int&) a &= (int) b);
+}
+template <class T>
+inline Layer& operator^=(Layer a, Layer b)
+{
+	return (Layer&) ((int&) a ^= (int) b);
+}

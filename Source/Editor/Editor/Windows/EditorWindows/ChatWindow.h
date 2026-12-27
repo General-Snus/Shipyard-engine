@@ -6,7 +6,9 @@
 class ChatWindow : public EditorWindow
 {
 public:
-	ChatWindow() : EditorWindow("Chat Window") {}
+	ChatWindow() : EditorWindow("Chat Window")
+	{
+	}
 	void Initialize() override;
 	~ChatWindow();
 	void RenderImGUi() override;

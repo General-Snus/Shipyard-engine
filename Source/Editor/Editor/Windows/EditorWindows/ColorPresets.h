@@ -1,13 +1,15 @@
 #pragma once
 #include "EditorWindow.h"
 #include "Tools/Utilities/LinearAlgebra/Vector4.hpp"
-#include <string>  
-#include <vector>   
+#include <string>
+#include <vector>
 
 class ColorPresets : public EditorWindow
 {
 public:
-	ColorPresets() : EditorWindow("ColorPresets") {}
+	ColorPresets() : EditorWindow("ColorPresets")
+	{
+	}
 	void RenderImGUi() override;
 
 private:
@@ -16,4 +18,3 @@ private:
 	bool blendColor{};
 	float blendFactor{};
 };
-

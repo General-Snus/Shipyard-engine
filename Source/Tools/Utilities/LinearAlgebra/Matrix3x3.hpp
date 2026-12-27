@@ -51,21 +51,26 @@ Matrix3x3<T>::Matrix3x3()
 	r1.y = 1;
 	r2.z = 1;
 }
-template<class T>
+template <class T>
 inline Matrix3x3<T>::Matrix3x3(const Vector3<T> a, const Vector3<T> b, const Vector3<T> c)
 {
 	r0 = a;
 	r1 = b;
 	r2 = c;
-
 }
 
 template <class T>
 Matrix3x3<T>::Matrix3x3(const T* aMatrix)
 {
-	r0.x = aMatrix[0]; r0.y = aMatrix[1]; r0.z = aMatrix[2];
-	r1.x = aMatrix[3]; r1.y = aMatrix[4]; r1.z = aMatrix[5];
-	r2.x = aMatrix[6]; r2.y = aMatrix[7]; r2.z = aMatrix[8];
+	r0.x = aMatrix[0];
+	r0.y = aMatrix[1];
+	r0.z = aMatrix[2];
+	r1.x = aMatrix[3];
+	r1.y = aMatrix[4];
+	r1.z = aMatrix[5];
+	r2.x = aMatrix[6];
+	r2.y = aMatrix[7];
+	r2.z = aMatrix[8];
 }
 
 template <class T>
@@ -336,10 +341,13 @@ Matrix3x3<T> Matrix3x3<T>::Transpose(const Matrix3x3<T>& aMatrixToTranspose)
 	return output;
 }
 
-template<class T>
-inline void Matrix3x3<T>::Transpose() { *this = Transpose(*this); }
+template <class T>
+inline void Matrix3x3<T>::Transpose()
+{
+	*this = Transpose(*this);
+}
 
-template<class T>
+template <class T>
 inline Matrix3x3<T> Matrix3x3<T>::GetTranspose()
 {
 	return Transpose(*this);
