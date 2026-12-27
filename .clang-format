@@ -1,0 +1,82 @@
+---
+# Shipyard-engine code style
+# Based on existing codebase conventions: tabs, Allman braces,
+# sorted includes. Naming: CapitalTypes, CapitalMethods, lowerCaseVariables,
+# aParamPrefix for parameters, myMemberPrefix for members.
+
+Language: Cpp
+BasedOnStyle: LLVM
+
+# Indentation: tabs (matches existing codebase)
+IndentWidth: 4
+TabWidth: 4
+UseTab: Always
+
+# Braces: Allman for classes/functions, attach for lambdas/block
+BreakBeforeBraces: Custom
+BraceWrapping:
+  AfterClass: true
+  AfterControlStatement: true
+  AfterEnum: true
+  AfterFunction: true
+  AfterNamespace: true
+  AfterStruct: true
+  AfterUnion: true
+  AfterExternBlock: true
+  BeforeCatch: true
+  BeforeElse: true
+  IndentBraces: false
+  SplitEmptyFunction: true
+  SplitEmptyRecord: true
+  SplitEmptyNamespace: true
+AccessModifierOffset: -4
+IndentAccessModifiers: false
+AllowShortBlocksOnASingleLine: false
+AllowShortFunctionsOnASingleLine: None
+AllowShortIfStatementsOnASingleLine: Never
+AllowShortLoopsOnASingleLine: false
+
+# Includes: sort and group
+SortIncludes: CaseSensitive
+IncludeBlocks: Regroup
+IncludeIsMainRegex: 'a^'
+IncludeCategories:
+  - Regex: '\.pch\.h[">]'
+    Priority: 0
+  - Regex: '^"(\.\./|\./)'
+    Priority: 1
+  - Regex: '^<(Engine|Editor|Tools|Game)/'
+    Priority: 2
+  - Regex: '^<'
+    Priority: 3
+  - Regex: '^"'
+    Priority: 4
+
+# Column limit
+ColumnLimit: 120
+
+# Pointer alignment: left (int* ptr)
+PointerAlignment: Left
+ReferenceAlignment: Left
+
+# Spaces
+SpaceBeforeParens: ControlStatements
+SpacesInParentheses: false
+SpacesInAngles: false
+SpaceAfterCStyleCast: true
+
+# Line breaking
+BreakBeforeBinaryOperators: None
+BreakBeforeTernaryOperators: true
+AllowAllParametersOfDeclarationOnNextLine: false
+BinPackParameters: true
+BinPackArguments: true
+AllowAllArgumentsOnNextLine: false
+
+# Comments
+ReflowComments: true
+FixNamespaceComments: true
+
+# Misc
+MaxEmptyLinesToKeep: 2
+KeepEmptyLinesAtTheStartOfBlocks: false
