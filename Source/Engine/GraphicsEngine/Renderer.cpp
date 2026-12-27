@@ -417,7 +417,7 @@ void Renderer::PrepareBuffers(std::shared_ptr<CommandList> commandList, Viewport
 		GetGPU().m_ResourceDescriptors[static_cast<int>(eHeapTypes::HEAP_TYPE_SAMPLER)]->Heap()
 	};
 
-	commandList->GetGraphicsCommandList()->SetDescriptorHeaps(std::size(heaps), heaps.data());
+	commandList->GetGraphicsCommandList()->SetDescriptorHeaps(static_cast<UINT>(std::size(heaps)), heaps.data());
 
 	{
 		const LightBuffer lightBuffer = Passes::CreateLightBuffer(scene);
@@ -540,7 +540,7 @@ void Renderer::ViewportToBackBuffer(Viewport* viewport)
 		GetGPU().m_ResourceDescriptors[static_cast<int>(eHeapTypes::HEAP_TYPE_SAMPLER)]->Heap()
 	};
 
-	commandList->GetGraphicsCommandList()->SetDescriptorHeaps(std::size(heaps), heaps.data());
+	commandList->GetGraphicsCommandList()->SetDescriptorHeaps(static_cast<UINT>(std::size(heaps)), heaps.data());
 
 	commandList->GetGraphicsCommandList()->SetGraphicsRootDescriptorTable(
 		static_cast<int>(eRootBindings::Textures),
@@ -592,7 +592,7 @@ void Renderer::ImGuiPass()
 		GetGPU().m_ResourceDescriptors[static_cast<int>(eHeapTypes::HEAP_TYPE_CBV_SRV_UAV)]->Heap(),
 		GetGPU().m_ResourceDescriptors[static_cast<int>(eHeapTypes::HEAP_TYPE_SAMPLER)]->Heap()
 	};
-	commandList->GetGraphicsCommandList()->SetDescriptorHeaps(std::size(heaps), heaps);
+	commandList->GetGraphicsCommandList()->SetDescriptorHeaps(static_cast<UINT>(std::size(heaps)), heaps);
 
 	ImGui_ImplDX12_RenderDrawData(ImGui::GetDrawData(), commandList->GetGraphicsCommandList().Get());
 	this->commandlists.emplace_back(commandList);

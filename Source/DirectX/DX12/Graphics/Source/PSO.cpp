@@ -169,7 +169,7 @@ void PSOCache::InitDefaultSignature()
 
 	CD3DX12_VERSIONED_ROOT_SIGNATURE_DESC rootSignatureDescription{};
 	rootSignatureDescription.Init_1_1(static_cast<int>(eRootBindings::NumRootParameters), rootParameters,
-									  std::size(samplers), samplers, rootSignatureFlags);
+									  static_cast<UINT>(std::size(samplers)), samplers, rootSignatureFlags);
 
 	m_RootSignature->SetRootSignatureDesc(rootSignatureDescription.Desc_1_1, GetGPU().m_FeatureData);
 }
