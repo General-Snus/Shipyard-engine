@@ -1,6 +1,7 @@
 #pragma once
 #include "Engine/AssetManager/Objects/BaseAssets/BaseAsset.h"
 #include <Engine/GraphicsEngine/DebugDrawer/DebugDrawer.h>
+#include <Tools/ImGui/imgui.h>
 #include <Tools/Utilities/LinearAlgebra/AABB3D.hpp>
 #include <Tools/Utilities/LinearAlgebra/Matrix4x4.h>
 #include <Tools/Utilities/LinearAlgebra/Sphere.hpp>

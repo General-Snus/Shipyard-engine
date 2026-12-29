@@ -1,6 +1,7 @@
 #pragma once
 #include <Engine/AssetManager/ComponentSystem/Component.h>
 #include <Engine/AssetManager/Objects/BaseAssets/ColliderAsset.h>
+#include <Engine/AssetManager/Reflection/ReflectionTemplate.h>
 #include <Tools/Utilities/Error.hpp>
 
 #include <filesystem>

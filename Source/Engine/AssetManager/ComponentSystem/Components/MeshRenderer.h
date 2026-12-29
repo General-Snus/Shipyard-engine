@@ -3,6 +3,7 @@
 #include "Engine/AssetManager/Enums.h"
 #include "Tools/Utilities/LinearAlgebra/AABB3D.hpp"
 #include <Tools/Utilities/Error.hpp>
+#include <Tools/Utilities/IO/StreamWriter.h>
 
 #define AsUINT(v) static_cast<unsigned>(v)
 

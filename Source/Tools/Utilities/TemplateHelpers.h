@@ -1,5 +1,6 @@
 #pragma once
 #include <concepts>
+#include <memory>
 #include <ranges>
 #include <stdexcept>
 #include <type_traits>
@@ -151,7 +152,7 @@ concept Positive = (V > 0);
 template <auto V>
 concept PositiveInt = Integer<decltype(V)> && (V > 0);
 
-template <FloatingPoint auto V>
+template <auto V>
 concept PositiveFloat = FloatingPoint<decltype(V)> && (V > 0);
 
 template<typename F>

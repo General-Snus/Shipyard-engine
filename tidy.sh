@@ -52,16 +52,44 @@ fi
 
 echo "Found ${#FILES[@]} file(s)."
 
+# Locate the newest clang-tidy from the portable LLVM installs, else PATH
+find_clang_tidy() {
+    local best="" best_ver=""
+    for d in /d/Tools/llvm/clang+llvm-*-x86_64-pc-windows-msvc; do
+        [ -f "$d/bin/clang-tidy.exe" ] || continue
+        local ver=$(basename "$d" | sed -E 's/clang\+llvm-([0-9.]+)-.*/\1/')
+        if [ -z "$best_ver" ] || [ "$(printf '%s\n' "$best_ver" "$ver" | sort -V | tail -1)" = "$ver" ]; then
+            best_ver="$ver"
+            best="$d/bin/clang-tidy.exe"
+        fi
+    done
+    if [ -n "$best" ]; then
+        echo "$best"
+    else
+        command -v clang-tidy
+    fi
+}
+
+CLANG_TIDY=$(find_clang_tidy)
+echo "Using clang-tidy: $CLANG_TIDY"
+"$CLANG_TIDY" --version | head -1
+
 # Use compile_commands.json only if its paths are valid for this machine
 COMPILE_DB=""
-if [ -f "Source/compile_commands.json" ]; then
-    DB_DIR=$(grep -m1 '"directory"' Source/compile_commands.json | sed 's/.*: "//;s/",\?//')
-    if [ -d "$DB_DIR" ]; then
-        COMPILE_DB="-p Source"
-    else
-        echo "Note: compile_commands.json has stale paths, running without compilation database."
-        echo "      Results may be incomplete. Regenerate with your build system for full analysis."
+for db in "compile_commands.json" "Source/compile_commands.json"; do
+    if [ -f "$db" ]; then
+        DB_DIR=$(grep -m1 '"directory"' "$db" | sed 's/.*: "//;s/",\?//')
+        if [ -d "$DB_DIR" ]; then
+            COMPILE_DB="-p $(dirname "$db")"
+            break
+        else
+            echo "Note: $db has stale paths, trying next."
+        fi
     fi
+done
+if [ -z "$COMPILE_DB" ]; then
+    echo "Note: no valid compile_commands.json, running without compilation database."
+    echo "      Results may be incomplete. Regenerate with generate_compile_commands.py."
 fi
 
 FIX_ARGS=()
@@ -69,14 +97,21 @@ if $FIX; then
     FIX_ARGS+=(--fix --fix-errors)
 fi
 
-# Compiler flags passed after `--`
-COMPILER_FLAGS=(-x c++ -I"$REPO_ROOT/Source" -I"$REPO_ROOT/Source/External" -std=c++20 -fms-compatibility -Wno-invalid-token-paste -Wno-unknown-pragmas)
+# Compiler flags passed after `--` (only used when no compilation database is available;
+# with -p the database command already carries the correct flags and these would override them)
+COMPILER_FLAGS=(-x c++ -I"$REPO_ROOT/Source" -I"$REPO_ROOT/Source/External" -std=c++23 -fms-compatibility -Wno-invalid-token-paste -Wno-unknown-pragmas)
 
 FAIL=0
 for f in "${FILES[@]}"; do
     echo "--- $f"
-    if ! clang-tidy $COMPILE_DB "${FIX_ARGS[@]}" "$f" -- "${COMPILER_FLAGS[@]}" 2>&1; then
-        FAIL=1
+    if [ -n "$COMPILE_DB" ]; then
+        if ! "$CLANG_TIDY" $COMPILE_DB "${FIX_ARGS[@]}" "$f" 2>&1; then
+            FAIL=1
+        fi
+    else
+        if ! "$CLANG_TIDY" "${FIX_ARGS[@]}" "$f" -- "${COMPILER_FLAGS[@]}" 2>&1; then
+            FAIL=1
+        fi
     fi
 done
 

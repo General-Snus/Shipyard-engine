@@ -23,7 +23,7 @@ public:
 	VectorX() = default;
 
 	template <typename... Ty>
-	constexpr VectorX(Ty... values) : data(values...)
+	constexpr VectorX(Ty... values) : data{values...}
 	{
 		static_assert((sizeof...(values)) == N, "NON EQUAL LENGTH WITH DECLARED TYPE");
 	}

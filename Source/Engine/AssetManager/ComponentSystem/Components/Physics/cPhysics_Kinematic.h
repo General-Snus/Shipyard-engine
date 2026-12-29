@@ -1,5 +1,6 @@
 #pragma once
 #include <Engine/AssetManager/ComponentSystem/Component.h>
+#include <Engine/AssetManager/Reflection/ReflectionTemplate.h>
 #include <Engine/GraphicsEngine/DebugDrawer/DebugDrawer.h>
 #include <Tools/Utilities/Error.hpp>
 

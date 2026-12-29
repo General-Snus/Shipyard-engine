@@ -1,4 +1,5 @@
 #pragma once
+#include <Engine\AssetManager\ComponentSystem\Component.h>
 #include <Engine\AssetManager\Enums.h>
 #include <Tools/Reflection/refl.hpp>
 #include <Tools/Utilities/IO/TextSerializer.h>
@@ -6,7 +7,6 @@
 #include <Tools/Utilities/TemplateHelpers.h>
 
 class GameObjectManager;
-class Component;
 
 class ComponentManagerBase
 {

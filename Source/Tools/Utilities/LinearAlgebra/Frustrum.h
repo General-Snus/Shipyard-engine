@@ -12,7 +12,7 @@ public:
 
 	bool IntersectsAABB(const AABB3D<T>& box) const
 	{
-		for (const Plane& plane : planes)
+		for (const Plane<T>& plane : planes)
 		{
 			Vector3<T> point{plane.GetNormal().x >= T(0) ? box.max.x : box.min.x,
 							 plane.GetNormal().y >= T(0) ? box.max.y : box.min.y,

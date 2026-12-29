@@ -8,7 +8,8 @@ public:
 	virtual bool InspectorView() = 0;
 
 private:
-	bool Inspect(this auto&& self)
+	template <typename Self>
+	bool Inspect(Self&& self)
 	{
 		return self.InspectorView();
 	}

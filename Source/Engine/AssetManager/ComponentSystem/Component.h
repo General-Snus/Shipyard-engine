@@ -116,56 +116,5 @@ private:
 
 REFL_AUTO(type(Component), field(myOwnerID), field(m_IsActive))
 
-
-#pragma region ComponentTemplates
-
-template <class T>
-bool Component::HasComponent() const
-{
-	return myManager ? myManager->HasComponent<T>(myOwnerID) : false;
-}
-
-template <class T>
-T& Component::GetComponent()
-{
-	return myManager->GetComponent<T>(myOwnerID);
-}
-
-template <class T>
-T* Component::TryGetComponent()
-{
-	return myManager ? myManager->TryGetComponent<T>(myOwnerID) : nullptr;
-}
-
-template <class T>
-T* Component::TryGetAddComponent()
-{
-	if (auto* returnComponent = myManager->TryGetComponent<T>(myOwnerID))
-	{
-		return returnComponent;
-	}
-	return &myManager->AddComponent<T>(myOwnerID);
-}
-
-template <class T>
-const T& Component::GetComponent() const
-{
-	return myManager->GetComponent<T>(myOwnerID);
-}
-
-template <class T>
-const T* Component::TryGetComponent() const
-{
-	return myManager->TryGetComponent<T>(myOwnerID);
-}
-
-template <class T>
-const T* Component::TryGetAddComponent() const
-{
-	if (auto* returnComponent = myManager->TryGetComponent<T>(myOwnerID))
-	{
-		return returnComponent;
-	}
-	return myManager->AddComponent<T>(myOwnerID);
-}
-#pragma endregion
+// Component template definitions require GameObjectManager to be complete,
+// so they live at the bottom of GameObjectManager.h rather than here.

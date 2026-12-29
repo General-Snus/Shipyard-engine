@@ -10,12 +10,13 @@
 #include <Engine/GraphicsEngine/GraphicsEngineUtilities.h>
 #include "Engine/AssetManager/Objects/BaseAssets/ShipyardShader.h"
 #include "Engine/AssetManager/Objects/BaseAssets/TextureAsset.h"
+#include "Engine/AssetManager/Reflection/ReflectionTemplate.h"
 #include "AssetManagerUtills.hpp"
 #include <Tools\ImGui\imgui.h>
 
 bool Material::CreateJson(const DataMaterial& data, const std::filesystem::path& writePath)
 {
-	auto json = nlohmann::json::basic_json();
+	auto json = nlohmann::json();
 	{
 		nlohmann::json& js = json["MaterialBuffer"];
 		js["albedoColor"][0] = data.materialData.albedoColor[0];
@@ -284,7 +285,7 @@ void Material::SetColor(const Color& aColor)
 
 void Material::SetColor(const Vector4f& aColor)
 {
-	data.m_color = aColor;
+	data.m_color = Color(aColor);
 	data.materialData.albedoColor = data.m_color.GetRGBA();
 }
 

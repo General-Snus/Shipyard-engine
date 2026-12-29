@@ -1,6 +1,7 @@
 #pragma once
 #include "BaseAsset.h"
 #include <Engine/AssetManager/Enums.h>
+#include <Tools/Utilities/Color.h>
 
 class TextureHolder;
 class ShipyardShader;

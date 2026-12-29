@@ -61,7 +61,7 @@ std::shared_ptr<T> GameResourcesLoader::Load(const std::filesystem::path& aFileP
 		myAssetQueue.EnqueueUnique(newObject.second);
 		newObject.second->isBeingLoaded = true;
 #if THREADED_ASSET_LOADING
-		ThreadPoolInstance.SubmitWork(std::bind(&ResourceLoaderBase::ThreadedLoading, this));
+		ThreadPoolInstance.SubmitWork(std::bind(&GameResourcesLoader::ThreadedLoading, this));
 #else
 		ThreadedLoading();
 #endif

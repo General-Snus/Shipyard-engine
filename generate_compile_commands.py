@@ -21,7 +21,28 @@ SKIP_PATTERNS = [
 ]
 
 MSVC_VERSION = "19.44"
-CLANG_PATH = "C:/Users/Lukas/AppData/Local/Programs/Swift/Toolchains/6.0.3+Asserts/usr/bin/clang++.exe"
+
+
+def find_clang():
+    """Locate the newest clang++ from the portable LLVM installs in D:/Tools/llvm."""
+    llvm_root = "D:/Tools/llvm"
+    best = None
+    if os.path.isdir(llvm_root):
+        for entry in os.listdir(llvm_root):
+            m = re.match(r"clang\+llvm-(\d+)\.(\d+)\.(\d+)-x86_64-pc-windows-msvc$", entry)
+            if not m:
+                continue
+            version = tuple(int(x) for x in m.groups())
+            candidate = os.path.join(llvm_root, entry, "bin", "clang++.exe").replace("\\", "/")
+            if os.path.exists(candidate) and (best is None or version > best[0]):
+                best = (version, candidate)
+    if best:
+        return best[1]
+    # Fallback: Swift toolchain clang on PATH
+    return "C:/Users/Lukas/AppData/Local/Programs/Swift/Toolchains/6.0.3+Asserts/usr/bin/clang++.exe"
+
+
+CLANG_PATH = find_clang()
 
 # Common MSVC include paths (VS 2022 Community)
 MSVC_INCLUDES = [
@@ -76,6 +97,16 @@ def parse_vcxproj(project_path):
     std = "c++23"
     pch_header = None
 
+    # CharacterSet (Unicode/MultiByte) lives in PropertyGroup and makes MSBuild
+    # define UNICODE;_UNICODE - replicate that here
+    for group in root.findall(f"{NAMESPACE}PropertyGroup"):
+        condition = group.get("Condition", "")
+        if "Debug|x64" not in condition:
+            continue
+        charset = group.find(f"{NAMESPACE}CharacterSet")
+        if charset is not None and charset.text and charset.text.strip() == "Unicode":
+            defines.extend(["UNICODE", "_UNICODE"])
+
     for group in root.findall(f"{NAMESPACE}ItemDefinitionGroup"):
         condition = group.get("Condition", "")
         if "Debug|x64" not in condition:
@@ -118,6 +149,32 @@ def parse_vcxproj(project_path):
         if pch is not None and pch.text:
             pch_header = pch.text
 
+    # NuGet package imports (.props/.targets) contribute include directories
+    # via $(MSBuildThisFileDirectory) - expand those too
+    for imp in root.iter(f"{NAMESPACE}Import"):
+        proj = imp.get("Project", "")
+        if "packages" not in proj.replace("\\", "/"):
+            continue
+        targets_path = os.path.normpath(os.path.join(project_dir, proj.replace("\\", "/")))
+        if not os.path.exists(targets_path):
+            continue
+        targets_dir = os.path.dirname(targets_path).replace("\\", "/") + "/"
+        try:
+            imported_root = ET.parse(targets_path).getroot()
+        except ET.ParseError:
+            continue
+        for elem in imported_root.iter():
+            if not elem.tag.endswith("AdditionalIncludeDirectories") or not elem.text:
+                continue
+            for entry in elem.text.split(";"):
+                entry = entry.strip()
+                if not entry or "%" in entry:
+                    continue
+                entry = entry.replace("$(MSBuildThisFileDirectory)", targets_dir)
+                entry = re.sub(r"\$\([^)]+\)", "", entry).strip()
+                if entry and os.path.isdir(entry):
+                    includes.append(entry.replace("\\", "/"))
+
     if not includes and not defines:
         return []
 
@@ -146,7 +203,7 @@ def parse_vcxproj(project_path):
         for d in defines:
             args.append(f"-D{d}")
 
-        # Allow clang 17 with MSVC STL (which wants clang 19+)
+        # Allow older clang with newer MSVC STL version checks
         args.append("-D_ALLOW_COMPILER_AND_STL_VERSION_MISMATCH")
 
         for inc in includes:

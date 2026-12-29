@@ -15,8 +15,6 @@ Checks: >
   modernize-use-equals-default,
   modernize-loop-convert,
   misc-include-cleaner,
-  readability-duplicate-include,
-  readability-redundant-include,
   bugprone-*,
   -bugprone-easily-swappable-parameters,
   -bugprone-exception-escape

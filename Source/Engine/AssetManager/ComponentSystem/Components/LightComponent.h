@@ -1,6 +1,7 @@
 #pragma once
 #include "Engine/AssetManager/ComponentSystem/Component.h"
 #include "Engine/AssetManager/Objects/BaseAssets/LightDataBase.h"
+#include "Engine/AssetManager/Reflection/ReflectionTemplate.h"
 #include <Engine/GraphicsEngine/Rendering/Buffers/FrameBuffer.h>
 #include <Tools/Utilities/Color.h >
 #include <Tools/Utilities/Error.hpp>

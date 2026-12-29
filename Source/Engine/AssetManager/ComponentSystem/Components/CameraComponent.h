@@ -3,6 +3,7 @@
 #include "Engine/GraphicsEngine/Rendering/Buffers/FrameBuffer.h"
 #include <Engine/AssetManager/ComponentSystem/Component.h>
 #include <Engine/AssetManager/ComponentSystem/Components/Transform.h>
+#include <Engine/AssetManager/Reflection/ReflectionTemplate.h>
 #include <Tools/Utilities/Error.hpp>
 #include <Tools/Utilities/LinearAlgebra/Matrix4x4.h>
 

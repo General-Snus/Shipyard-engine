@@ -6,8 +6,11 @@
 
 class Collider;
 class Transform;
-class physx::PxShape;
-class physx::PxRigidStatic;
+namespace physx
+{
+class PxShape;
+class PxRigidStatic;
+}
 
 class cPhysXStaticBody : public Reflectable<cPhysXStaticBody>, public Component, SerializableTag
 {

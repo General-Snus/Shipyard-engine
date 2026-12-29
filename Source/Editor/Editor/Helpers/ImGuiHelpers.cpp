@@ -259,8 +259,8 @@ ImGui::MarkdownImageData ImageCallback(ImGui::MarkdownLinkCallbackData data_)
 	return imageData;
 }
 
-inline void LinkCallback(ImGui::MarkdownLinkCallbackData data_);
-inline ImGui::MarkdownImageData ImageCallback(ImGui::MarkdownLinkCallbackData data_);
+void LinkCallback(ImGui::MarkdownLinkCallbackData data_);
+ImGui::MarkdownImageData ImageCallback(ImGui::MarkdownLinkCallbackData data_);
 inline static MarkdownConfig mdConfig;
 
 static ImFont* H1 = nullptr;

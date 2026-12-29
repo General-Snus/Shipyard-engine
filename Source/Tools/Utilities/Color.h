@@ -1,6 +1,7 @@
 #pragma once
 #include "LinearAlgebra/Vectors.hpp"
 #include <Tools/Utilities/Math.hpp>
+#include <filesystem>
 #include <map>
 #include <unordered_map>
 

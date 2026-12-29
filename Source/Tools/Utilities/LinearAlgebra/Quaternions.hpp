@@ -98,7 +98,6 @@ public:
 		struct
 		{
 			Vector3<T> xyz;
-			T w;
 		};
 
 		struct

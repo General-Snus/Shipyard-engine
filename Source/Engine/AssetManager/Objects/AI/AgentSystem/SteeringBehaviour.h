@@ -3,16 +3,17 @@
 
 
 class cPhysics_Kinematic;
+
+struct SeparationSettings
+{
+	float threshold = 5.0f;
+	float decayCoefficient = 5.0f;
+	float maxAcceleration = 100.0f;
+};
+
 class SteeringBehaviour
 {
 public:
-	struct SeparationSettings
-	{
-		float threshold = 5.0f;
-		float decayCoefficient = 5.0f;
-		float maxAcceleration = 100.0f;
-	};
-
 	// Strength of x means it will reach the desired angle in 1/x second
 	static void LookAt(cPhysics_Kinematic* kinematic, Vector3f TargetDirection, Vector3f forward,
 					   float strength = 1.0f);

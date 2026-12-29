@@ -1,5 +1,4 @@
 #pragma once
-#include "ReflectionTemplate.h"
 #include <Tools/Reflection/refl.hpp>
 #include <string>
 #include <type_traits>
@@ -57,13 +56,16 @@ public:
 private:
 	std::string name_;
 	const std::type_info* typeId;
-	static inline std::vector<TypeInfo> allTypes;
+	static std::vector<TypeInfo> allTypes;
 
 	template <typename T, typename... Fields>
 	TypeInfo(refl::type_descriptor<T> td) : name_(td.name), typeId(&typeid(T))
 	{
 	}
 };
+
+inline std::vector<TypeInfo> TypeInfo::allTypes;
+
 template <class T, typename RawType = std::remove_cvref_t<T>>
 constexpr bool isReflectableClass()
 {
@@ -80,6 +82,14 @@ constexpr bool isReflectableClass_v = isReflectableClass<T>();
 template <class T>
 concept ReflectableClass = isReflectableClass<T>();
 } // namespace Reflection
+
+// Defined in ReflectionTemplate.h; declared here to break the include cycle
+namespace Reflection
+{
+template <typename T0>
+bool Reflect(T0& aReflectedObject);
+} // namespace Reflection
+
 class ReflectableBase
 {
 public:

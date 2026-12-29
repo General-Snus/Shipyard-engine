@@ -16,7 +16,7 @@ bool AIController::Update(GameObject input)
 	auto& physicsComponent = input.GetComponent<cPhysics_Kinematic>();
 	auto& transform = input.GetComponent<Transform>(); // You can use Get directly if you are sure it will exist, its
 													   // faster and force safe code
-	SteeringBehaviour::SeparationSettings settings;
+	SeparationSettings settings;
 	const float influenceRadius = 5.0f;
 	const Vector3f position = transform.GetPosition();
 	const Vector3f fwd = transform.GetForward();

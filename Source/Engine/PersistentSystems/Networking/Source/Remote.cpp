@@ -15,7 +15,7 @@ void Remote::Close()
 	isConnected = false;
 	hasConnectedOverUDP = false;
 	nickname = "RemoteNickname";
-	id = {};
+	id = NetworkedId{};
 	lastRecievedMessageTime = {};
 	lastHeartbeatTime = {};
 	roundTrip = {};
