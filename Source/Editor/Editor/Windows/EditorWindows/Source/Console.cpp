@@ -147,14 +147,14 @@ void Console::PushDebugLayerToConsole()
 		static std::vector<byte> bytes;
 		for (size_t i = 0; i < pInfoQueue->GetNumStoredMessages(); i++)
 		{
-			HRESULT hr = pInfoQueue->GetMessage(i, NULL, &messageLength);
+			HRESULT hr = pInfoQueue->GetMessage(i, nullptr, &messageLength);
 			if (FAILED(hr))
 			{
 				continue;
 			}
 			// Allocate space and get the message
 			bytes.resize(messageLength);
-			D3D12_MESSAGE* pMessage = (D3D12_MESSAGE*) bytes.data();
+			auto* pMessage = (D3D12_MESSAGE*) bytes.data();
 			hr = pInfoQueue->GetMessage(i, pMessage, &messageLength);
 			if (FAILED(hr))
 			{

@@ -167,7 +167,7 @@ NetworkConnection::Status NetworkConnection::OpenSockets(SessionConfiguration cf
 
 	int iResult;
 
-	struct addrinfo* result = NULL;
+	struct addrinfo* result = nullptr;
 	struct addrinfo hints;
 
 	ZeroMemory(&hints, sizeof(hints));

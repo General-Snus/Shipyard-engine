@@ -10,7 +10,6 @@
 #include "External/PhysX/PxPhysics.h"
 #include "External/PhysX/PxPhysicsAPI.h"
 #include "External/PhysX/omnipvd/PxOmniPvd.h"
-#include "External/PhysX/omnipvd/PxOmniPvd.h"
 #include "External/PhysX/cooking/PxCooking.h"
 #include "Engine/AssetManager/AssetManager.h"
 #include "Engine/GraphicsEngine/DebugDrawer/DebugDrawer.h"
@@ -248,7 +247,7 @@ PxMaterial* Shipyard_PhysX::GetDefaultMaterial()
 physx::PxShape* Shipyard_PhysX::CreateShape(PxRigidActor* actor, const PxGeometry* geometry, const PxMaterial* material,
 											uint8_t shapeFlags)
 {
-	PxShapeFlags pxShapeFlags = (PxShapeFlags) shapeFlags;
+	auto pxShapeFlags = (PxShapeFlags) shapeFlags;
 	PxShape* shape =
 		gPhysics->createShape(*geometry, material != nullptr ? *material : *gMaterial, false, pxShapeFlags);
 	actor->attachShape(*shape);

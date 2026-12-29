@@ -45,9 +45,9 @@ void Light::Init()
 		{
 			myPointLightData = std::make_shared<PointLight>();
 		}
-		for (int i = 0; i < 6; i++)
+		for (auto& i : shadowMap)
 		{
-			shadowMap[i] = std::make_shared<Texture>();
+			i = std::make_shared<Texture>();
 		}
 		break;
 	case Spot:
@@ -168,9 +168,9 @@ void Light::SetIsShadowCaster(const bool active)
 			break;
 		case Point:
 			myPointLightData->castShadow = false;
-			for (size_t i = 0; i < 6; i++)
+			for (auto& i : myPointLightData->shadowMapIndex)
 			{
-				myPointLightData->shadowMapIndex[i] = -1;
+				i = -1;
 			}
 			break;
 		case Spot:

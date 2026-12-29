@@ -10,7 +10,7 @@ public:
 	{
 	}
 	void Initialize() override;
-	~ChatWindow();
+	~ChatWindow() override;
 	void RenderImGUi() override;
 
 private:

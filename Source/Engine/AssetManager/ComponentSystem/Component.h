@@ -13,7 +13,7 @@ public:
 	reflectable(Component);
 	Component(const SY::UUID anOwnerID, GameObjectManager* aManager);
 	Component(const Component& aComponent);
-	virtual ~Component() noexcept = default;
+	~Component() noexcept override = default;
 
 	virtual void Init()
 	{

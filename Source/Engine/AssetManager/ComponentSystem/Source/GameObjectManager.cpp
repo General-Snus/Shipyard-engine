@@ -265,9 +265,9 @@ void GameObjectManager::Update()
 	OPTICK_EVENT();
 	DeleteObjects();
 	AddObjects();
-	for (size_t i = 0; i < myUpdateOrder.size(); i++)
+	for (auto& i : myUpdateOrder)
 	{
-		myUpdateOrder[i].second->Update();
+		i.second->Update();
 	}
 }
 
@@ -288,21 +288,21 @@ void GameObjectManager::SortUpdateOrder()
 void GameObjectManager::DeleteObjects()
 {
 	OPTICK_EVENT();
-	for (size_t i = 0; i < myObjectsToDelete.size(); i++)
+	for (auto i : myObjectsToDelete)
 	{
-		if (myGameObjects.contains(myObjectsToDelete[i]))
+		if (myGameObjects.contains(i))
 		{
 			for (const auto& cm : myComponentManagers)
 			{
-				cm.second->DeleteGameObject(myObjectsToDelete[i]);
+				cm.second->DeleteGameObject(i);
 			}
-			myGameObjects.erase(myObjectsToDelete[i]);
+			myGameObjects.erase(i);
 			// GetEditor().CheckSelectedForRemoved();
 		}
 		else
 		{
 			std::string err = "GameObjectManager::DeleteGameObject(): Tried to get delete a missing GameObject. ID: " +
-							  std::to_string(myObjectsToDelete[i]);
+							  std::to_string(i);
 		}
 	}
 

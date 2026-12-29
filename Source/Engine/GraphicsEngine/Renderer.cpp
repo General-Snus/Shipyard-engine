@@ -86,10 +86,10 @@ void Renderer::InitializeCustomRenderScene()
 	newScene = std::make_shared<Scene>("Custom renderer Scene");
 	{
 		GameObject worldRoot = GameObject::Create("WordRoot", newScene);
-		Transform& transform = worldRoot.AddComponent<Transform>();
+		auto& transform = worldRoot.AddComponent<Transform>();
 		transform.SetRotation(80, 0, 0);
 		transform.SetPosition(0, 5, 0);
-		Light& pLight = worldRoot.AddComponent<Light>(eLightType::Directional);
+		auto& pLight = worldRoot.AddComponent<Light>(eLightType::Directional);
 		pLight.SetColor(Vector3f(1, 1, 1));
 		pLight.SetPower(2.0f);
 		pLight.BindDirectionToTransform(true);

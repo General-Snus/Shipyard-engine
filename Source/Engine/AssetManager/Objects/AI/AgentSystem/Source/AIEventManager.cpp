@@ -3,9 +3,7 @@
 
 #include "Engine/AssetManager/Objects/AI/AgentSystem/Controllers/Controller.h"
 
-AIEventManager::AIEventManager()
-{
-}
+AIEventManager::AIEventManager() = default;
 
 void AIEventManager::RegisterListener(const eAIEvent aEventType, Controller* aController)
 {

@@ -12,7 +12,7 @@ class AssetBase : public AvailableInInspector, public Reflectable<AssetBase>
 {
 public:
 	reflectable(AssetBase) AssetBase(const std::filesystem::path& aFilePath);
-	virtual ~AssetBase() = default;
+	~AssetBase() override = default;
 	// When overriding you have the responisiblitity to set the isloadedcomplete flag
 	virtual void Init() = 0;
 

@@ -23,9 +23,7 @@ public:
 		Running,
 	};
 
-	virtual ~Node()
-	{
-	}
+	~Node() override = default;
 	void setBlackboard(std::shared_ptr<Blackboard> board)
 	{
 		blackboard = board;
@@ -207,9 +205,7 @@ class Composite : public Reflectable<Composite>, public Node
 {
 public:
 	reflectable(Composite);
-	virtual ~Composite()
-	{
-	}
+	~Composite() override = default;
 
 	void addChild(Node::Ptr child)
 	{
@@ -230,9 +226,7 @@ class Decorator : public Reflectable<Decorator>, public Node
 {
 public:
 	reflectable(Decorator);
-	virtual ~Decorator()
-	{
-	}
+	~Decorator() override = default;
 
 	void setChild(Node::Ptr node)
 	{
@@ -251,17 +245,13 @@ class Leaf : public Reflectable<Leaf>, public Node
 {
 public:
 	reflectable(Leaf);
-	Leaf()
-	{
-	}
-	virtual ~Leaf()
-	{
-	}
+	Leaf() = default;
+	~Leaf() override = default;
 	Leaf(Blackboard::Ptr blackboard) : blackboard(blackboard)
 	{
 	}
 
-	virtual Status update() = 0;
+	Status update() override = 0;
 
 protected:
 	Blackboard::Ptr blackboard;
@@ -284,7 +274,7 @@ public:
 		}
 	}
 
-	Status update()
+	Status update() override
 	{
 		return root->tick();
 	}

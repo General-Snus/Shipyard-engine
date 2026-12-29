@@ -21,11 +21,11 @@ void SplashWindow::CreateAndShowWindow()
 
 	constexpr SIZE windowSize = {800, 500};
 
-	myHandle =
-		CreateWindow(L"SplashScreen", NULL, WS_POPUP, 0, 0, 0, 0, nullptr, nullptr, GetModuleHandle(NULL), nullptr);
+	myHandle = CreateWindow(L"SplashScreen", nullptr, WS_POPUP, 0, 0, 0, 0, nullptr, nullptr, GetModuleHandle(nullptr),
+							nullptr);
 
-	myLayeredHandle = CreateWindowEx(WS_EX_LAYERED, L"SplashScreen", NULL, WS_POPUP | WS_VISIBLE, 0, 0, 0, 0, myHandle,
-									 NULL, GetModuleHandle(NULL), nullptr);
+	myLayeredHandle = CreateWindowEx(WS_EX_LAYERED, L"SplashScreen", nullptr, WS_POPUP | WS_VISIBLE, 0, 0, 0, 0,
+									 myHandle, nullptr, GetModuleHandle(nullptr), nullptr);
 
 	BITMAP b;
 	GetObject(bmp, sizeof(BITMAP), &b);
@@ -42,9 +42,9 @@ void SplashWindow::CreateAndShowWindow()
 	ptOrigin.x = rcWork.left + (rcWork.right - rcWork.left - splashScreenSize.cx) / 2;
 	ptOrigin.y = rcWork.top + (rcWork.bottom - rcWork.top - splashScreenSize.cy) / 2;
 
-	const HDC hdcScreen = GetDC(NULL);
+	const HDC hdcScreen = GetDC(nullptr);
 	const HDC hdcMem = CreateCompatibleDC(hdcScreen);
-	const HBITMAP hbmpOld = (HBITMAP) SelectObject(hdcMem, bmp);
+	const auto hbmpOld = (HBITMAP) SelectObject(hdcMem, bmp);
 
 	BLENDFUNCTION blend = {0};
 	blend.BlendOp = AC_SRC_OVER;

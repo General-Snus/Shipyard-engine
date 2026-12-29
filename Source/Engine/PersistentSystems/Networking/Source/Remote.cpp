@@ -81,7 +81,7 @@ void Remote::collectReceivedMessages(std::stop_token stop_token)
 			// bit discusting but here we go
 			if (incomingMessage.myType == eNetMessageType::NewConnection)
 			{
-				HandshakeMessage message = std::bit_cast<HandshakeMessage>(incomingMessage);
+				auto message = std::bit_cast<HandshakeMessage>(incomingMessage);
 				nickname = message.ReadMessage();
 				id = message.GetId();
 			}

@@ -108,7 +108,7 @@ void DebugDrawer::Render(std::shared_ptr<CommandList> commandList)
 			Primitive& currentPrimitive = it->second;
 			DebugVertex* vxPtr = vxMappedData + currentVxOffset;
 			unsigned int* ixPtr = ixMappedData + currentIxOffset;
-			const unsigned int vxOffset = static_cast<unsigned int>(currentVxOffset);
+			const auto vxOffset = static_cast<unsigned int>(currentVxOffset);
 
 			for (size_t v = 0; v < currentPrimitive.Vertices.size(); ++v)
 			{

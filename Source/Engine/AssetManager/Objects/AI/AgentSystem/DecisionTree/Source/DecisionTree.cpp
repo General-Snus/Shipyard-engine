@@ -15,9 +15,7 @@ DecisionTree::DecisionTree()
 	// myNodes.resize(1000);
 }
 
-DecisionTree::~DecisionTree()
-{
-}
+DecisionTree::~DecisionTree() = default;
 // template<typename f>
 // inline void DecicionTree::AddNodeAt(int at,bool(f::* func))
 //{

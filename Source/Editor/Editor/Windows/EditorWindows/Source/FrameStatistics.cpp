@@ -132,7 +132,7 @@ void FrameStatistics::APP_VirtualPhysicalMemory()
 	PDH_HCOUNTER counter;
 	PDH_STATUS status;
 	// Initialize PDH query
-	status = PdhOpenQuery(NULL, NULL, &query);
+	status = PdhOpenQuery(nullptr, NULL, &query);
 	if (status != ERROR_SUCCESS)
 	{
 		return;
@@ -158,7 +158,7 @@ void FrameStatistics::APP_VirtualPhysicalMemory()
 
 	// Get formatted counter value
 	PDH_FMT_COUNTERVALUE counterValue;
-	status = PdhGetFormattedCounterValue(counter, PDH_FMT_LONG, NULL, &counterValue);
+	status = PdhGetFormattedCounterValue(counter, PDH_FMT_LONG, nullptr, &counterValue);
 	if (status != ERROR_SUCCESS)
 	{
 		PdhRemoveCounter(counter);

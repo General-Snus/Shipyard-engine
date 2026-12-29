@@ -59,7 +59,7 @@ int Run(HINSTANCE& hInstance)
 	settings.windowTitle = L"Shipyard";
 	window.Init(settings);
 
-	Editor& editor = ServiceLocator::Instance().GetService<Editor>();
+	auto& editor = ServiceLocator::Instance().GetService<Editor>();
 	editor.Initialize(window.windowHandler);
 	window.SetCallbackFunction([&editor](Window* win, MSG const& msg_data) { editor.DoWinProc(win, msg_data); });
 
@@ -103,19 +103,19 @@ void CreateMiniDump(EXCEPTION_POINTERS* someExceptionPointers)
 	StringCchPrintf(szDirectoryName, MAX_PATH, L"%s%s\\%s_%04d%02d%02d-%02d%02d", szPath, szAppName, szAppName,
 					sysTime.wYear, sysTime.wMonth, sysTime.wDay, sysTime.wHour, sysTime.wMinute);
 
-	CreateDirectory(szDirectoryName, NULL);
+	CreateDirectory(szDirectoryName, nullptr);
 	std::filesystem::create_directories(szDirectoryName);
 	StringCchPrintf(szFileName, MAX_PATH, L"%s%s", szDirectoryName, L"\\MiniDump.dmp");
 	StringCchPrintf(bmpFileName, MAX_PATH, L"%s%s", szDirectoryName, L"\\Screendump.bmp");
 
-	hDumpFile = CreateFile(szFileName, GENERIC_READ | GENERIC_WRITE, FILE_SHARE_WRITE | FILE_SHARE_READ, 0,
-						   CREATE_ALWAYS, 0, 0);
+	hDumpFile = CreateFile(szFileName, GENERIC_READ | GENERIC_WRITE, FILE_SHARE_WRITE | FILE_SHARE_READ, nullptr,
+						   CREATE_ALWAYS, 0, nullptr);
 	ExpParam.ThreadId = GetCurrentThreadId();
 	ExpParam.ExceptionPointers = someExceptionPointers;
 	ExpParam.ClientPointers = TRUE;
 
 	bMiniDumpSuccessful = MiniDumpWriteDump(GetCurrentProcess(), GetCurrentProcessId(), hDumpFile,
-											MiniDumpWithIndirectlyReferencedMemory, &ExpParam, NULL, NULL);
+											MiniDumpWithIndirectlyReferencedMemory, &ExpParam, nullptr, nullptr);
 	// Straight up screen dump
 	BITMAPFILEHEADER bfHeader;
 	BITMAPINFOHEADER biHeader;
@@ -125,7 +125,7 @@ void CreateMiniDump(EXCEPTION_POINTERS* someExceptionPointers)
 	BITMAP bAllDesktops;
 	HDC hDC, hMemDC;
 	LONG lWidth, lHeight;
-	BYTE* bBits = NULL;
+	BYTE* bBits = nullptr;
 	DWORD cbBits, dwWritten = 0;
 	HANDLE hFile;
 	INT x = GetSystemMetrics(SM_XVIRTUALSCREEN);
@@ -136,7 +136,7 @@ void CreateMiniDump(EXCEPTION_POINTERS* someExceptionPointers)
 	ZeroMemory(&bInfo, sizeof(BITMAPINFO));
 	ZeroMemory(&bAllDesktops, sizeof(BITMAP));
 
-	hDC = GetDC(NULL);
+	hDC = GetDC(nullptr);
 	hTempBitmap = GetCurrentObject(hDC, OBJ_BITMAP);
 	GetObjectW(hTempBitmap, sizeof(BITMAP), &bAllDesktops);
 
@@ -159,19 +159,20 @@ void CreateMiniDump(EXCEPTION_POINTERS* someExceptionPointers)
 	cbBits = (((24 * lWidth + 31) & ~31) / 8) * lHeight;
 
 	hMemDC = CreateCompatibleDC(hDC);
-	hBitmap = CreateDIBSection(hDC, &bInfo, DIB_RGB_COLORS, (VOID**) &bBits, NULL, 0);
+	hBitmap = CreateDIBSection(hDC, &bInfo, DIB_RGB_COLORS, (VOID**) &bBits, nullptr, 0);
 	SelectObject(hMemDC, hBitmap);
 	BitBlt(hMemDC, 0, 0, lWidth, lHeight, hDC, x, y, SRCCOPY);
-	hFile = CreateFileW(bmpFileName, GENERIC_WRITE | GENERIC_READ, 0, NULL, CREATE_ALWAYS, FILE_ATTRIBUTE_NORMAL, NULL);
+	hFile = CreateFileW(bmpFileName, GENERIC_WRITE | GENERIC_READ, 0, nullptr, CREATE_ALWAYS, FILE_ATTRIBUTE_NORMAL,
+						nullptr);
 	if (hFile != INVALID_HANDLE_VALUE)
 	{
-		WriteFile(hFile, &bfHeader, sizeof(BITMAPFILEHEADER), &dwWritten, NULL);
-		WriteFile(hFile, &biHeader, sizeof(BITMAPINFOHEADER), &dwWritten, NULL);
-		WriteFile(hFile, bBits, cbBits, &dwWritten, NULL);
+		WriteFile(hFile, &bfHeader, sizeof(BITMAPFILEHEADER), &dwWritten, nullptr);
+		WriteFile(hFile, &biHeader, sizeof(BITMAPINFOHEADER), &dwWritten, nullptr);
+		WriteFile(hFile, bBits, cbBits, &dwWritten, nullptr);
 		FlushFileBuffers(hFile);
 	}
 	DeleteDC(hMemDC);
-	ReleaseDC(NULL, hDC);
+	ReleaseDC(nullptr, hDC);
 	DeleteObject(hBitmap);
 
 	std::filesystem::path directory = szDirectoryName;
@@ -208,7 +209,7 @@ void CreateMiniDump(EXCEPTION_POINTERS* someExceptionPointers)
 	message.append(L"\nPlease pray for me!!");
 
 	MessageBeep(MB_ICONERROR); // funny
-	MessageBox(NULL, message.c_str(), L"DAMMNATION!", MB_ICONERROR | MB_OK);
+	MessageBox(nullptr, message.c_str(), L"DAMMNATION!", MB_ICONERROR | MB_OK);
 
 	dpp::cluster bot("");
 	dpp::webhook wh("https://discord.com/api/webhooks/1179732203417120838/"

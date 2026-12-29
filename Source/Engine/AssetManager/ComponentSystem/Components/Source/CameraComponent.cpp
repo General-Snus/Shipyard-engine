@@ -325,7 +325,7 @@ void Camera::UpdateProjection()
 
 Vector4f Camera::WoldSpaceToPostProjectionSpace(Vector3f aEntity)
 {
-	Transform& myTransform = this->gameObject().GetComponent<Transform>();
+	auto& myTransform = this->gameObject().GetComponent<Transform>();
 
 	// Get actuall world space coordinate
 	Vector4f outPosition = {aEntity.x, aEntity.y, aEntity.z, 1};

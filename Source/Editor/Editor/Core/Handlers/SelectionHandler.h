@@ -22,5 +22,5 @@ public:
 private:
 	std::vector<GameObject> m_SelectedGameObjects;
 	std::vector<GameObject> copiedObjects;
-	void Update();
+	void Update() override;
 };

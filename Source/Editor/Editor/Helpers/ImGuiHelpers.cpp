@@ -28,7 +28,7 @@ bool BeginMainMenuBar(int barNumber)
 	}
 
 	ImGuiContext& g = *GImGui;
-	ImGuiViewportP* viewport = (ImGuiViewportP*) (void*) GetMainViewport();
+	auto* viewport = (ImGuiViewportP*) (void*) GetMainViewport();
 
 	// Notify of viewport change so GetFrameHeight() can be accurate in case of
 	// DPI change
@@ -283,13 +283,13 @@ void Markdown(const std::string& markdown_)
 	// > C++14 can use ImGui::MarkdownConfig mdConfig{ LinkCallback, NULL, ImageCallback, ICON_FA_LINK, { { H1, true },
 	// { H2, true }, { H3, false } }, NULL };
 	mdConfig.linkCallback = LinkCallback;
-	mdConfig.tooltipCallback = NULL;
+	mdConfig.tooltipCallback = nullptr;
 	mdConfig.imageCallback = ImageCallback;
 	mdConfig.linkIcon = "\xef\x83\x81"; // ICON_FA_LINK IM LAZY OK
 	mdConfig.headingFormats[0] = {H1, true};
 	mdConfig.headingFormats[1] = {H2, true};
 	mdConfig.headingFormats[2] = {H3, false};
-	mdConfig.userData = NULL;
+	mdConfig.userData = nullptr;
 	;
 	ImGui::Markdown(markdown_.c_str(), markdown_.length(), mdConfig);
 }

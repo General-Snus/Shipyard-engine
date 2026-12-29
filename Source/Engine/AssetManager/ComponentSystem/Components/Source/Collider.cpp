@@ -93,7 +93,7 @@ Vector3f roundToBasis(Vector3f input)
 
 Vector3f Collider::GetNormalToward(Vector3f position) const
 {
-	const Transform& otherObj = GetComponent<Transform>();
+	const auto& otherObj = GetComponent<Transform>();
 	const auto collider = GetColliderAssetOfType<ColliderAssetAABB>()->ScaledAABB();
 	const Vector3f norm = roundToBasis((collider.ClosestPoint(position) - otherObj.GetPosition()).GetNormalized());
 	return norm;

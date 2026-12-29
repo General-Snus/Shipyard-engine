@@ -208,7 +208,7 @@ void Window::Messagebox(std::string title, std::string text, UINT messageBoxType
 	std::wstring wMessage = std::wstring(text.begin(), text.end());
 
 	MessageBeep(MB_ICONERROR); // funny
-	MessageBox(NULL, wMessage.c_str(), wTitle.c_str(), messageBoxType);
+	MessageBox(nullptr, wMessage.c_str(), wTitle.c_str(), messageBoxType);
 }
 
 unsigned int Window::Width() const

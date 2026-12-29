@@ -9,7 +9,7 @@ public:
 	}
 	void Initialize() override;
 	void RenderImGUi() override;
-	~FrameStatistics() = default;
+	~FrameStatistics() override = default;
 
 private:
 	void APP_VirtualPhysicalMemory();

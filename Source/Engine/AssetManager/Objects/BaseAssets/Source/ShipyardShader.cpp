@@ -217,7 +217,7 @@ HRESULT ShipyardShader::CompileShader(const char* shader, const wchar_t* entryPo
 	ComPtr<IDxcBlobUtf16> pPDBName = nullptr;
 	if (SUCCEEDED(pResults->GetOutput(DXC_OUT_PDB, IID_PPV_ARGS(&pPDB), &pPDBName)))
 	{
-		FILE* fp = NULL;
+		FILE* fp = nullptr;
 
 		// Note that if you don't specify -Fd, a pdb name will be automatically generated.
 		// Use this file name to save the pdb so that PIX can find it quickly.
