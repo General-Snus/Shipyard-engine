@@ -1,4 +1,7 @@
 #pragma once
+
+struct SerializableTag {};
+
 class Serializer
 {
 public:

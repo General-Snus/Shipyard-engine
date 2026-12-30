@@ -9,7 +9,7 @@
 
 #include "Engine/GraphicsEngine/Renderer.h"
 #include "Tools/ImGui/imgui_internal.h"
-#include "Tools/Utilities/IO/StreamWriter.h"
+#include "Tools/Utilities/IO/TextSerializer.h"
 #include <Editor/Editor/Commands/CommandBuffer.h>
 #include <Editor/Editor/Commands/VarChanged.h>
 

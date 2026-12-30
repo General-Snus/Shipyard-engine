@@ -2,6 +2,7 @@
 #include "Engine/AssetManager/Reflection/Reflectable.h"
 #include <Engine/AssetManager/ComponentSystem/Component.h>
 #include <Engine/PersistentSystems/Physics/PhysXInterpeter.h>
+#include <Tools/Utilities/IO/Serializer.h>
 #include <typeinfo>
 
 class Collider;

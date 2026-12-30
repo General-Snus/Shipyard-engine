@@ -6,6 +6,7 @@
 #include <Tools/Utilities/LinearAlgebra/Intersection.hpp>
 #include "Editor/Editor/Core/ApplicationState.h"
 #include "ComponentSystem/Components/MeshRenderer.h"
+#include <Tools/Utilities/IO/TextSerializer.h>
 
 Collider::Collider(const SY::UUID anOwnerId, GameObjectManager* aManager) : Component(anOwnerId, aManager)
 {
@@ -139,4 +140,11 @@ bool Collider::InspectorView()
 		myCollider->RenderDebugLines(transform());
 	}
 	return true;
+}
+
+void Collider::Serialize(TextSerializer& writer, Collider& data)
+{
+	writer;
+	data;
+	throw NotImplemented();
 }

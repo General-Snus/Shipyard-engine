@@ -1,5 +1,6 @@
 #pragma once
 #include <ComponentSystem/Component.h>
+#include <Tools/Utilities/IO/Serializer.h>
 
 class cPhysics_Newtonian : public Reflectable<cPhysics_Newtonian>, public Component, SerializableTag
 {

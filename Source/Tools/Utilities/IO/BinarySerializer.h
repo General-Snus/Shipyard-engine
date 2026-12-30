@@ -6,8 +6,6 @@
 #include <string>
 
 
-
-struct SerializableTag {};
 class BinarySerializer : Serializer
 {
 public:

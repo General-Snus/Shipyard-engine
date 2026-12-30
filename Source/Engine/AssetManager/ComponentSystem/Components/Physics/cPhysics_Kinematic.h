@@ -3,6 +3,9 @@
 #include <Engine/AssetManager/Reflection/ReflectionTemplate.h>
 #include <Engine/GraphicsEngine/DebugDrawer/DebugDrawer.h>
 #include <Tools/Utilities/Error.hpp>
+#include <Tools/Utilities/IO/Serializer.h>
+
+class TextSerializer;
 
 class cPhysics_Kinematic : public Reflectable<cPhysics_Kinematic>, public Component, SerializableTag
 {
@@ -14,12 +17,7 @@ public:
 	void UpdatePrimitive();
 	void Update() override;
 	bool InspectorView() override;
-	static void Serialize(TextSerializer& writer, cPhysics_Kinematic& data)
-	{
-		writer;
-		data;
-		throw NotImplemented();
-	}
+	static void Serialize(TextSerializer& writer, cPhysics_Kinematic& data);
 
 
 	Vector3f ph_velocity;

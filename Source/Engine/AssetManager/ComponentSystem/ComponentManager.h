@@ -3,9 +3,9 @@
 #include <Engine/AssetManager/Enums.h>
 #include <Tools/Reflection/refl.hpp>
 #include <Tools/Utilities/IO/TextSerializer.h>
-#include <Tools/Utilities/IO/BinarySerializer.h>
 #include <Tools/Utilities/TemplateHelpers.h>
 
+class BinaryDeserializer;
 class GameObjectManager;
 
 class ComponentManagerBase
@@ -50,6 +50,7 @@ public:
 
 	virtual void Serialize(TextSerializer& writer) = 0;
 	virtual void Deserialize(BinaryDeserializer& reader) = 0;
+
 protected:
 	std::string Comparator;
 	GameObjectManager* myManager = nullptr;
@@ -64,7 +65,7 @@ template <class T>
 class ComponentManager : public ComponentManagerBase
 {
 public:
-	ComponentManager(GameObjectManager* manager) : ComponentManagerBase(manager, refl::reflect<T>().name.str()){};
+	ComponentManager(GameObjectManager* manager) : ComponentManagerBase(manager, refl::reflect<T>().name.str()) {};
 
 	~ComponentManager() = default;
 	void Destroy() override;
@@ -100,15 +101,12 @@ public:
 	void OnColliderExit(const SY::UUID aFirstID, const SY::UUID aTargetID) override;
 	void OnSiblingChanged(const SY::UUID aGameObjectID, const std::type_info* SourceClass = nullptr) override;
 
-
 	void Serialize(TextSerializer& writer) override;
 	void Deserialize(BinaryDeserializer& reader) override;
-
 
 private:
 	std::vector<T> myComponents;
 };
-
 
 template <class T>
 inline void ComponentManager<T>::Serialize(TextSerializer& writer)
@@ -119,13 +117,13 @@ inline void ComponentManager<T>::Serialize(TextSerializer& writer)
 		{
 			static_assert(
 				requires { T::Serialize(writer, i); },
-				"You need to define a public static Serialize(Writer& w,T& data) to use the SerializableTag");
+				"You need to define a public static Serialize(TextSerializer& w, T& data) to use the SerializableTag");
 			T::Serialize(writer, i);
 		}
 	}
 }
 
-template<class T>
+template <class T>
 inline void ComponentManager<T>::Deserialize(BinaryDeserializer& reader)
 {
 	reader;

@@ -1,11 +1,11 @@
 #include "Color.h"
 
-#include <fstream>
-#include <string>
-#include <External/nlohmann/json.hpp>
 #include "Engine/AssetManager/AssetManager.h"
 #include "LinearAlgebra/Vectors.hpp"
 #include "Tools/Logging/Logging.h"
+#include <External/nlohmann/json.hpp>
+#include <fstream>
+#include <string>
 
 #undef min
 #undef max

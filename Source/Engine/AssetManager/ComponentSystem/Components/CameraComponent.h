@@ -5,7 +5,10 @@
 #include <Engine/AssetManager/ComponentSystem/Components/Transform.h>
 #include <Engine/AssetManager/Reflection/ReflectionTemplate.h>
 #include <Tools/Utilities/Error.hpp>
+#include <Tools/Utilities/IO/Serializer.h>
 #include <Tools/Utilities/LinearAlgebra/Matrix4x4.h>
+
+class TextSerializer;
 
 enum class DebugFilter
 {
@@ -96,12 +99,7 @@ public:
 		resolution.y = (float) aResolution.y;
 	};
 
-	static void Serialize(TextSerializer& writer, Camera& data)
-	{
-		writer;
-		data;
-		throw NotImplemented();
-	}
+	static void Serialize(TextSerializer& writer, Camera& data);
 
 private:
 	Transform localTransform;

@@ -2,6 +2,9 @@
 #include "Engine/AssetManager/ComponentSystem/ComponentManager.h"
 #include <Engine/AssetManager/ComponentSystem/Component.h>
 #include <Engine/AssetManager/Reflection/Reflectable.h>
+#include <Tools/Utilities/IO/Serializer.h>
+
+class TextSerializer;
 
 class UserComponent : public Reflectable<UserComponent>, public Component, SerializableTag
 {
@@ -20,11 +23,7 @@ public:
 	void OnColliderExit(const SY::UUID aGameObjectID) override;
 
 
-	static void Serialize(TextSerializer& writer, UserComponent& d)
-	{
-		writer;
-		d;
-	};
+	static void Serialize(TextSerializer& writer, UserComponent& d);
 };
 
 REFL_AUTO(type(UserComponent))

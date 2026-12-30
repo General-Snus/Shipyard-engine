@@ -8,6 +8,7 @@
 
 #include "DirectX/DX12/Graphics/GPU.h"
 #include "DirectX/DX12/Graphics/Resources/Texture.h"
+#include <Tools/Utilities/IO/TextSerializer.h>
 #include "Engine/AssetManager/Objects/BaseAssets/LightDataBase.h"
 
 Light::Light(const SY::UUID anOwnerId, GameObjectManager* aManager) : Component(anOwnerId, aManager)
@@ -771,4 +772,11 @@ bool Light::InspectorView()
 		break;
 	}
 	return true;
+}
+
+void Light::Serialize(TextSerializer& writer, Light& data)
+{
+	writer;
+	data;
+	throw NotImplemented();
 }

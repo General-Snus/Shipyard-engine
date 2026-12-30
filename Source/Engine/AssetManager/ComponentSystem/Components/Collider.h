@@ -3,10 +3,13 @@
 #include <Engine/AssetManager/Objects/BaseAssets/ColliderAsset.h>
 #include <Engine/AssetManager/Reflection/ReflectionTemplate.h>
 #include <Tools/Utilities/Error.hpp>
+#include <Tools/Utilities/IO/Serializer.h>
 
 #include <filesystem>
 #include <memory>
 #include <unordered_set>
+
+class TextSerializer;
 
 class Collider : public Reflectable<Collider>, public Component, SerializableTag
 {
@@ -36,12 +39,7 @@ public:
 	bool drawDebugLines = true;
 	bool isTrigger = false;
 
-	static void Serialize(TextSerializer& writer, Collider& data)
-	{
-		writer;
-		data;
-		throw NotImplemented();
-	}
+	static void Serialize(TextSerializer& writer, Collider& data);
 
 private:
 	std::shared_ptr<ColliderAsset> myCollider;

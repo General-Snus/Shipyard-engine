@@ -5,6 +5,9 @@
 #include <Engine/GraphicsEngine/Rendering/Buffers/FrameBuffer.h>
 #include <Tools/Utilities/Color.h >
 #include <Tools/Utilities/Error.hpp>
+#include <Tools/Utilities/IO/Serializer.h>
+
+class TextSerializer;
 
 enum class eLightType : unsigned int
 {
@@ -83,12 +86,7 @@ public:
 	bool isRendered = false;
 	Color m_Color;
 
-	static void Serialize(TextSerializer& writer, Light& data)
-	{
-		writer;
-		data;
-		throw NotImplemented();
-	}
+	static void Serialize(TextSerializer& writer, Light& data);
 
 private:
 	bool isDirty = true;

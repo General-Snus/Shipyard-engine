@@ -3,7 +3,9 @@
 #include "Engine/AssetManager/Enums.h"
 #include "Tools/Utilities/LinearAlgebra/AABB3D.hpp"
 #include <Tools/Utilities/Error.hpp>
-#include <Tools/Utilities/IO/StreamWriter.h>
+#include <Tools/Utilities/IO/Serializer.h>
+
+class TextSerializer;
 
 #define AsUINT(v) static_cast<unsigned>(v)
 
@@ -44,12 +46,7 @@ public:
 	bool IsDefaultMesh() const;
 	bool isInstanced = false;
 
-	static void Serialize(TextSerializer& writer, MeshRenderer& data)
-	{
-		writer;
-		data;
-		throw NotImplemented();
-	}
+	static void Serialize(TextSerializer& writer, MeshRenderer& data);
 
 protected:
 	std::shared_ptr<Mesh> m_Mesh;

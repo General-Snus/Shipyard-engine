@@ -8,6 +8,7 @@
 #include "Tools/Utilities/Input/EnumKeys.h"
 #include "DirectX/XTK/Inc/SimpleMath.h"
 #include "Tools/Utilities/LinearAlgebra/Vector3.hpp"
+#include <Tools/Utilities/IO/TextSerializer.h>
 
 Camera::Camera(const SY::UUID anOwnerId, GameObjectManager* aManager)
 	: Component(anOwnerId, aManager), localTransform(0, nullptr)
@@ -362,4 +363,11 @@ bool Camera::InspectorView()
 	}
 
 	return changed;
+}
+
+void Camera::Serialize(TextSerializer& writer, Camera& data)
+{
+	writer;
+	data;
+	throw NotImplemented();
 }

@@ -1,6 +1,7 @@
 #include "ShipyardEngine.pch.h"
 
 #include "UserComponent.h"
+#include <Tools/Utilities/IO/TextSerializer.h>
 
 void UserComponent::Init()
 {
@@ -41,4 +42,10 @@ void UserComponent::OnColliderEnter(const SY::UUID aGameObjectID)
 void UserComponent::OnColliderExit(const SY::UUID aGameObjectID)
 {
 	UNREFERENCED_PARAMETER(aGameObjectID);
+}
+
+void UserComponent::Serialize(TextSerializer& writer, UserComponent& d)
+{
+	writer;
+	d;
 }

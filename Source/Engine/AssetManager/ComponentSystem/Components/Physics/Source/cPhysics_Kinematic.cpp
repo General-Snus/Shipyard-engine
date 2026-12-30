@@ -3,6 +3,7 @@
 #include "../cPhysics_Kinematic.h"
 #include "Engine/GraphicsEngine/Renderer.h"
 #include "Engine/AssetManager/ComponentSystem/Components/Transform.h"
+#include <Tools/Utilities/IO/TextSerializer.h>
 
 cPhysics_Kinematic::cPhysics_Kinematic(const SY::UUID anOwnerId, GameObjectManager* aManager)
 	: Component(anOwnerId, aManager)
@@ -97,4 +98,11 @@ bool cPhysics_Kinematic::InspectorView()
 	}
 	Reflect();
 	return true;
+}
+
+void cPhysics_Kinematic::Serialize(TextSerializer& writer, cPhysics_Kinematic& data)
+{
+	writer;
+	data;
+	throw NotImplemented();
 }

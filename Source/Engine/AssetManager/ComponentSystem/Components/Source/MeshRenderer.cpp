@@ -8,6 +8,7 @@
 #include "Engine/AssetManager/Objects/BaseAssets/MeshAsset.h"
 #include "Engine/AssetManager/AssetManagerUtills.hpp"
 #include "Tools/ImGui/imgui.h"
+#include <Tools/Utilities/IO/TextSerializer.h>
 
 // Must define function EditorIcon for asset
 
@@ -276,4 +277,11 @@ bool cSkeletalMeshRenderer::InspectorView()
 const std::shared_ptr<Skeleton> cSkeletalMeshRenderer::GetRawSkeleton() const
 {
 	return mySkeleton;
+}
+
+void MeshRenderer::Serialize(TextSerializer& writer, MeshRenderer& data)
+{
+	writer;
+	data;
+	throw NotImplemented();
 }
