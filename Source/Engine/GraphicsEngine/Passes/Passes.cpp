@@ -20,11 +20,11 @@
 #include <Engine/GraphicsEngine/Rendering/Buffers/LightBuffer.h>
 #include "Engine/GraphicsEngine/Renderer.h"
 #include "d3dcommon.h"
-#include "DirectX\DX12\Graphics\Enums.h"
+#include "DirectX/DX12/Graphics/Enums.h"
 #include <utility>
 #include "d3d12.h"
 #include <vector>
-#include "Engine\AssetManager\Objects\BaseAssets\LightDataBase.h"
+#include "Engine/AssetManager/Objects/BaseAssets/LightDataBase.h"
 
 namespace Passes
 {

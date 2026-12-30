@@ -1,18 +1,15 @@
 #pragma once
-#include <iostream>
 #include <thread>
 #include <mutex>
 #include <vector>
 #include "Engine/PersistentSystems/Networking/NetMessage/NetMessage.h"
 #include "Engine/PersistentSystems/Networking/NetworkStructs.h"
-#include <Tools/Utilities/uuidv4/uuid_v4.h>
 #include <Tools/Utilities/DataStructures/CircularBuffer.h>
 #include <Tools/Utilities/DataStructures/MathStructs.h>
-#include <Tools/Utilities/LinearAlgebra/Sphere.hpp>
 #include <atomic>
-#include "stop_token"
+#include <stop_token>
 #include <string>
-#include "Tools\Utilities\Color.h"
+#include "Tools/Utilities/Color.h"
 #include <optional>
 
 #pragma comment(lib, "Ws2_32.lib")

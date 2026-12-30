@@ -1,10 +1,10 @@
 #pragma once
 #include "NetMessage.h"
-#include "Tools\Utilities\LinearAlgebra\Quaternions.hpp"
-#include "Tools\Utilities\Input\Mapper.hpp"
+#include "Tools/Utilities/LinearAlgebra/Quaternions.hpp"
+#include "Tools/Utilities/Input/Mapper.hpp"
 #include <cassert>
 #include "cstring"
-#include "Tools\Utilities\LinearAlgebra\Vector3.hpp"
+#include "Tools/Utilities/LinearAlgebra/Vector3.hpp"
 
 struct TransformSyncData
 {

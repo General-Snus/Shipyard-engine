@@ -5,16 +5,15 @@
 #include "Engine/PersistentSystems/Networking/Remote.h"
 #include "Engine/PersistentSystems/Networking/NetworkStructs.h"
 #include "Engine/PersistentSystems/Networking/HeartBeatSystem.h"
-#include <Tools/Utilities/DataStructures/Queue.hpp>
 #include "ReplicationLayer.h"
 
+#include <array>
 #include <unordered_map>
 #include <thread>
 #include <string>
 #include <mutex>
 #include <ranges>
-#include "Engine\AssetManager\ComponentSystem\Components\Network\NetworkSync.h"
-#include "Tools\Utilities\TemplateHelpers.h"
+#include "Engine/AssetManager/ComponentSystem/Components/Network/NetworkSync.h"
 
 // This entire thing is fucked, you should handle messages directly not per frame update and construct commands for the
 // engine in all cases but thats a lot of time

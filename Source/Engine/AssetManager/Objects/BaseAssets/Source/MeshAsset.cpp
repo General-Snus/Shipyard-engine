@@ -11,7 +11,7 @@
 #include "Engine/GraphicsEngine/Renderer.h"
 #include "Engine/GraphicsEngine/Rendering/Vertex.h"
 #include <Engine/GraphicsEngine/GraphicsEngineUtilities.h>
-#include "Editor\Editor\Helpers\ImGuiHelpers.h"
+#include "Editor/Editor/Helpers/ImGuiHelpers.h"
 #include <Tools/Utilities/Math.hpp>
 
 Mesh::Mesh(const std::filesystem::path& aFilePath) : AssetBase(aFilePath)

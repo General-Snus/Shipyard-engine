@@ -1,7 +1,7 @@
 #include "AssetManager.pch.h"
 
 #include "Engine/AssetManager/ComponentSystem/Components/MeshRenderer.h"
-#include <Engine\AssetManager\Reflection\ReflectionTemplate.h>
+#include <Engine/AssetManager/Reflection/ReflectionTemplate.h>
 #include "Engine/AssetManager/ComponentSystem/Components/Animator.h"
 #include "Engine/AssetManager/Objects/BaseAssets/Animations.h"
 #include "Engine/AssetManager/Objects/BaseAssets/MaterialAsset.h"

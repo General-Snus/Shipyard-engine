@@ -5,7 +5,7 @@
 #include <External/nlohmann/json.hpp>
 #include "Engine/AssetManager/AssetManager.h"
 #include "LinearAlgebra/Vectors.hpp"
-#include "Tools\Logging\Logging.h"
+#include "Tools/Logging/Logging.h"
 
 #undef min
 #undef max

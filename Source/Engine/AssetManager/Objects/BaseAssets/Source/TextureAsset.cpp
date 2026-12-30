@@ -1,12 +1,12 @@
 #include "AssetManager.pch.h"
 
 #include "Engine/AssetManager/Objects/BaseAssets/TextureAsset.h"
-#include "Editor\Editor\Helpers\ImGuiHelpers.h"
+#include "Editor/Editor/Helpers/ImGuiHelpers.h"
 #include "DirectX/DX12/Graphics/GPU.h"
 #include "DirectX/DX12/Graphics/Resources/Texture.h"
 #include "Engine/GraphicsEngine/Renderer.h"
 #include "AssetManager.h"
-#include "Tools\ImGui\imgui_internal.h"
+#include "Tools/ImGui/imgui_internal.h"
 
 TextureHolder::TextureHolder(const std::filesystem::path& aFilePath, eTextureType aTextureType)
 	: AssetBase(aFilePath), textureType(aTextureType)

@@ -1,7 +1,7 @@
 #pragma once
-#include "Engine\AssetManager\ComponentSystem\Component.h"
-#include "Engine\AssetManager\Reflection\Reflectable.h"
-#include "Engine\PersistentSystems\Networking\NetworkStructs.h"
+#include "Engine/AssetManager/ComponentSystem/Component.h"
+#include "Engine/AssetManager/Reflection/Reflectable.h"
+#include "Engine/PersistentSystems/Networking/NetworkStructs.h"
 
 class BallTag : public Component, public Reflectable<BallTag>
 {

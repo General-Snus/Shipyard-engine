@@ -2,9 +2,9 @@
 #include "../HeartBeatSystem.h"
 #include "Networking/NetMessage/HeartBeatMessage.h"
 #include "Networking/NetworkRunner.h"
-#include "Tools\Utilities\Game\Timer.h"
-#include "Tools\Utilities\Color.h"
-#include "Engine\GraphicsEngine\Renderer.h"
+#include "Tools/Utilities/Game/Timer.h"
+#include "Tools/Utilities/Color.h"
+#include "Engine/GraphicsEngine/Renderer.h"
 
 bool HeartBeatSystem::RecieveMessage(NetworkRunner& runner, const RecievedMessage& msg)
 {

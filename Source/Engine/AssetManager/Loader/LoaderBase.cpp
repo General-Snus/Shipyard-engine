@@ -2,10 +2,10 @@
 
 #include "LoaderBase.h"
 #include <Tools/Utilities/Game/Timer.h>
-#include "Objects\BaseAssets\MeshAsset.h"
-#include "Objects\BaseAssets\MaterialAsset.h"
-#include "Objects\BaseAssets\TextureAsset.h"
-#include "Objects\BaseAssets\ShipyardShader.h"
+#include "Objects/BaseAssets/MeshAsset.h"
+#include "Objects/BaseAssets/MaterialAsset.h"
+#include "Objects/BaseAssets/TextureAsset.h"
+#include "Objects/BaseAssets/ShipyardShader.h"
 
 
 void Library::ClearUnused()

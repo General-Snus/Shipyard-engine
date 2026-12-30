@@ -1,8 +1,8 @@
 #include "AssetManager.pch.h"
 
 #include "../cPhysics_Kinematic.h"
-#include "Engine\GraphicsEngine\Renderer.h"
-#include "Engine\AssetManager\ComponentSystem\Components\Transform.h"
+#include "Engine/GraphicsEngine/Renderer.h"
+#include "Engine/AssetManager/ComponentSystem/Components/Transform.h"
 
 cPhysics_Kinematic::cPhysics_Kinematic(const SY::UUID anOwnerId, GameObjectManager* aManager)
 	: Component(anOwnerId, aManager)

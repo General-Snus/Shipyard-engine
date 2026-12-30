@@ -24,9 +24,9 @@
 #include <Tools/Utilities/Math.hpp>
 
 // Assetmanager includes, need solution cause pch is actually bad
-#include "ComponentSystem\Component.h"
-#include "ComponentSystem\GameObject.h"
-#include "ComponentSystem\Components\Transform.h"
+#include "ComponentSystem/Component.h"
+#include "ComponentSystem/GameObject.h"
+#include "ComponentSystem/Components/Transform.h"
 
 
 // STL Headers

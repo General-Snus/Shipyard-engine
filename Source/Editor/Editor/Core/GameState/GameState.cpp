@@ -6,9 +6,9 @@
 #include <Engine/PersistentSystems/Scene.h>
 #include <Tools/Logging/Logging.h>
 #include <Engine/PersistentSystems/Physics/PhysXInterpeter.h>
-#include "Engine\PersistentSystems\System\SystemBase.h"
-#include "Engine\PersistentSystems\Networking\NetworkRunner.h"
-#include "Tools\Utilities\Input\Input.hpp"
+#include "Engine/PersistentSystems/System/SystemBase.h"
+#include "Engine/PersistentSystems/Networking/NetworkRunner.h"
+#include "Tools/Utilities/Input/Input.hpp"
 
 GameState::GameState() = default;
 

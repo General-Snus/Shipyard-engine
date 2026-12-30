@@ -64,9 +64,9 @@
 #if PHYSX
 #include <Engine/PersistentSystems/Physics/PhysXInterpeter.h>
 #endif // PHYSX 0
-#include "DirectX\DX12\Graphics\GPU.h"
-#include "Tools\Utilities\Input\Mapper.hpp"
-#include "Windows\EditorWindows\EditorWindow.h"
+#include "DirectX/DX12/Graphics/GPU.h"
+#include "Tools/Utilities/Input/Mapper.hpp"
+#include "Windows/EditorWindows/EditorWindow.h"
 
 enum Theme
 {

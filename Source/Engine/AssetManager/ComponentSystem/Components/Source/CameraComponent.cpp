@@ -7,7 +7,7 @@
 #include "Editor/Editor/Core/ApplicationState.h"
 #include "Tools/Utilities/Input/EnumKeys.h"
 #include "DirectX/XTK/Inc/SimpleMath.h"
-#include "Tools\Utilities\LinearAlgebra\Vector3.hpp"
+#include "Tools/Utilities/LinearAlgebra/Vector3.hpp"
 
 Camera::Camera(const SY::UUID anOwnerId, GameObjectManager* aManager)
 	: Component(anOwnerId, aManager), localTransform(0, nullptr)

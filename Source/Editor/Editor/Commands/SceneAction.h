@@ -1,7 +1,7 @@
 #pragma once
 #include "CommandBuffer.h"
-#include "Engine\AssetManager\ComponentSystem\Component.h"
-#include "Engine\AssetManager\ComponentSystem\GameObjectManager.h"
+#include "Engine/AssetManager/ComponentSystem/Component.h"
+#include "Engine/AssetManager/ComponentSystem/GameObjectManager.h"
 #include <Engine/AssetManager/ComponentSystem/Gameobject.h>
 #include <vector>
 

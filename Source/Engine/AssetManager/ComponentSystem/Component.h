@@ -1,7 +1,7 @@
 #pragma once
-#include <Engine\AssetManager\ComponentSystem\UUID.h>
-#include <Engine\AssetManager\Interfaces.h>
-#include <Engine\AssetManager\Reflection\Reflectable.h>
+#include <Engine/AssetManager/ComponentSystem/UUID.h>
+#include <Engine/AssetManager/Interfaces.h>
+#include <Engine/AssetManager/Reflection/Reflectable.h>
 
 class GameObjectManager;
 class GameObject;

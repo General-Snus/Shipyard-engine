@@ -1,6 +1,6 @@
 #include "../Console.h"
 
-#include <DirectX\DX12\Graphics\GPU.h>
+#include <DirectX/DX12/Graphics/GPU.h>
 #include <External/Optick/include/optick.h>
 
 #include "imgui.h"

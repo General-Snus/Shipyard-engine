@@ -1,5 +1,5 @@
 #include "../EditorWindow.h"
-#include "Tools\Utilities\Math.hpp"
+#include "Tools/Utilities/Math.hpp"
 #include <Editor/Editor/Commands/CommandBuffer.h>
 #include <Tools/ImGui/imgui.h>
 

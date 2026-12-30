@@ -15,11 +15,11 @@
 #include "Engine/PersistentSystems/Scene.h"
 #include "Tools/Logging/Logging.h"
 #include "Tools/Utilities/Color.h"
-#include "Tools\Utilities\Game\Timer.h"
+#include "Tools/Utilities/Game/Timer.h"
 #include <span>
 #include <ratio>
 #include <chrono>
-#include "Engine\AssetManager\ComponentSystem\Components\Collider.h"
+#include "Engine/AssetManager/ComponentSystem/Components/Collider.h"
 
 ReplicationLayer::ReplicationLayer() : spacialFrequencyCulling(0, 0, 100.0f)
 {

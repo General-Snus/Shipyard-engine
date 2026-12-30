@@ -1,5 +1,5 @@
 #pragma once
-#include "Tools\Utilities\Math.hpp"
+#include "Tools/Utilities/Math.hpp"
 #include <Engine/AssetManager/ComponentSystem/Component.h>
 #include <Engine/AssetManager/ComponentSystem/GameObject.h>
 #include <Engine/GraphicsEngine/DebugDrawer/DebugDrawer.h>

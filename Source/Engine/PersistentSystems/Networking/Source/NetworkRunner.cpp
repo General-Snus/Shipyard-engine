@@ -7,7 +7,7 @@
 #include "Engine/PersistentSystems/Networking/NetMessage/StringMessages.h"
 #include "Engine/PersistentSystems/Networking/NetMessage/PlayerSyncMessage.h"
 #include "Editor/Editor/Windows/Window.h"
-#include "Tools\Utilities\Game\Timer.h"
+#include "Tools/Utilities/Game/Timer.h"
 
 #undef GetMessage
 #undef GetMessageW

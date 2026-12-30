@@ -1,7 +1,7 @@
 #include "Mapper.hpp"
-#include "Game\Timer.h"
+#include "Game/Timer.h"
 #include <numeric>
-#include "Tools\Utilities\TemplateHelpers.h"
+#include "Tools/Utilities/TemplateHelpers.h"
 
 void InputMapper::AddListener(uint32_t entity, Keys key, Action action, MapperFunction func)
 {

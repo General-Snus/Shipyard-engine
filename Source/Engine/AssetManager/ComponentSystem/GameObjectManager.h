@@ -1,9 +1,9 @@
 #pragma once
 #include "UUID.h"
-#include <Engine\AssetManager\ComponentSystem\ComponentManager.h>
-#include <Engine\AssetManager\Enums.h>
-#include <External\Optick\include\optick.h>
-#include <Tools\Reflection\refl.hpp>
+#include <Engine/AssetManager/ComponentSystem/ComponentManager.h>
+#include <Engine/AssetManager/Enums.h>
+#include <External/Optick/include/optick.h>
+#include <Tools/Reflection/refl.hpp>
 
 class Component;
 class Scene;

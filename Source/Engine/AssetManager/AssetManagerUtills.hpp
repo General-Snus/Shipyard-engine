@@ -1,7 +1,7 @@
 #pragma once
 #include <Editor/Editor/Core/Editor.h>
 #include <Editor/Editor/Windows/EditorWindows/CustomFuncWindow.h>
-#include <Editor\Editor\Helpers\ImGuiHelpers.h>
+#include <Editor/Editor/Helpers/ImGuiHelpers.h>
 #include <Engine/AssetManager/AssetManager.h>
 #include <Engine/AssetManager/Objects/BaseAssets/TextureAsset.h>
 #include <Engine/GraphicsEngine/Renderer.h>

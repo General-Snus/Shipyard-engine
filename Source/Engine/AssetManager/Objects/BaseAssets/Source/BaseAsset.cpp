@@ -2,13 +2,13 @@
 
 #include "../BaseAsset.h"
 #include "Engine/GraphicsEngine/Renderer.h"
-#include "Engine\AssetManager\Enums.h"
-#include "Engine\AssetManager\AssetManager.h"
-#include "Objects\BaseAssets\TextureAsset.h"
-#include "Optick\include\optick.h"
+#include "Engine/AssetManager/Enums.h"
+#include "Engine/AssetManager/AssetManager.h"
+#include "Objects/BaseAssets/TextureAsset.h"
+#include "Optick/include/optick.h"
 #include "Tools/Logging/Logging.h"
-#include "Editor\Editor\Helpers\ImGuiHelpers.h"
-#include "Tools\Utilities\LinearAlgebra\Vector4.hpp"
+#include "Editor/Editor/Helpers/ImGuiHelpers.h"
+#include "Tools/Utilities/LinearAlgebra/Vector4.hpp"
 #include <cassert>
 #include <chrono>
 #include <filesystem>

@@ -2,8 +2,8 @@
 
 #include "../NetworkSync.h"
 #include "Engine/PersistentSystems/Networking/NetworkRunner.h"
-#include "Engine\PersistentSystems\Networking\NetMessage\PlayerSyncMessage.h"
-#include "Tools\Utilities\Input\EnumKeys.h"
+#include "Engine/PersistentSystems/Networking/NetMessage/PlayerSyncMessage.h"
+#include "Tools/Utilities/Input/EnumKeys.h"
 
 NetworkObject::NetworkObject(const SY::UUID anOwnerId, GameObjectManager* aManager) : Component(anOwnerId, aManager)
 {

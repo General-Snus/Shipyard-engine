@@ -5,7 +5,7 @@
 #include <Engine/PersistentSystems/System/Colission/OnCollision.h>
 #include <Tools/Utilities/LinearAlgebra/Intersection.hpp>
 #include "Editor/Editor/Core/ApplicationState.h"
-#include "ComponentSystem\Components\MeshRenderer.h"
+#include "ComponentSystem/Components/MeshRenderer.h"
 
 Collider::Collider(const SY::UUID anOwnerId, GameObjectManager* aManager) : Component(anOwnerId, aManager)
 {

@@ -4,7 +4,7 @@
 #include "Engine/AssetManager/ComponentSystem/ComponentManager.h"
 #include "Engine/AssetManager/ComponentSystem/Components/CameraComponent.h"
 #include "Engine/AssetManager/ComponentSystem/GameObject.h"
-#include "Tools\Utilities\IO\TextSerializer.h"
+#include "Tools/Utilities/IO/StreamWriter.h"
 
 GameObjectManager::~GameObjectManager() = default;
 
