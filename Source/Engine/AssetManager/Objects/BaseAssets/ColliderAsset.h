@@ -24,7 +24,6 @@ enum class eColliderType
 class Transform;
 class DebugDrawer;
 class Mesh;
-struct PrimitiveHandle;
 
 class ColliderAsset : public Reflectable<ColliderAsset>, public AssetBase
 {
@@ -41,7 +40,6 @@ public:
 		return type;
 	};
 	virtual void RenderDebugLines(Transform& data) = 0;
-	void RemoveDebugLines();
 	bool InspectorView() override
 	{
 		auto fl = float(boundingBox.GetRadius());
@@ -58,7 +56,6 @@ protected:
 	bool shouldRemoveLines = false;
 	eColliderType type;
 	Sphere<float> boundingBox;
-	std::vector<DebugDrawer::PrimitiveHandle> myHandles;
 };
 REFL_AUTO(type(ColliderAsset))
 

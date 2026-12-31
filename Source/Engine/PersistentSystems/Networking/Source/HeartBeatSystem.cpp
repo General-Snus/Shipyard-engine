@@ -108,15 +108,13 @@ void HeartBeatSystem::DebugDraw(NetworkRunner& runner)
 				continue;
 			}
 			const auto sphere = remote.areaOfInterest.area;
-			GetRenderer().debugDrawer.AddDebugSphere(sphere.Center, sphere.Radius, remote.remoteAssignedColor.value(),
-				.1f);
+			GetRenderer().debugDrawer.AddDebugSphere(sphere.Center, sphere.Radius, remote.remoteAssignedColor.value());
 		}
 	}
 	else
 	{
 		const auto sphere = runner.layer.AOI().area;
-		GetRenderer().debugDrawer.AddDebugSphere(sphere.Center, sphere.Radius, ColorManagerInstance.GetColor("Red"),
-			.1f);
+		GetRenderer().debugDrawer.AddDebugSphere(sphere.Center, sphere.Radius, ColorManagerInstance.GetColor("Red"));
 	}
 }
 

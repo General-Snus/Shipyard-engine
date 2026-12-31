@@ -62,11 +62,11 @@ bool IsTargetInRange(GameObject input)
 			if (hit.objectHit.GetID() == obj.GetID())
 			{
 				color = {0, 1, 0};
-				GetRenderer().debugDrawer.AddDebugLine(myTransform.GetPosition(), closestTarget, color, 0.01f);
+				GetRenderer().debugDrawer.AddDebugLine(myTransform.GetPosition(), closestTarget, color);
 				return true;
 			}
 		}
-		GetRenderer().debugDrawer.AddDebugLine(myTransform.GetPosition(), closestTarget, color, 0.01f);
+		GetRenderer().debugDrawer.AddDebugLine(myTransform.GetPosition(), closestTarget, color);
 	}
 	return false;
 }

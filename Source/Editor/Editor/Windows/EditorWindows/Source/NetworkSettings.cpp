@@ -133,7 +133,7 @@ Here you can adjust network settings to your liking or something.
 			if (showAOI)
 			{
 				auto sphere = client.areaOfInterest.area;
-				GetRenderer().debugDrawer.AddDebugSphere(sphere.Center, sphere.Radius, Colors::red, .01f);
+				GetRenderer().debugDrawer.AddDebugSphere(sphere.Center, sphere.Radius, Colors::red);
 			}
 		}
 	}
@@ -168,7 +168,7 @@ Here you can adjust network settings to your liking or something.
 		if (showAOI)
 		{
 			auto sphere = Runner.layer.AOI().area;
-			GetRenderer().debugDrawer.AddDebugSphere(sphere.Center, sphere.Radius, Colors::red, .01f);
+			GetRenderer().debugDrawer.AddDebugSphere(sphere.Center, sphere.Radius, Colors::red);
 		}
 	}
 }

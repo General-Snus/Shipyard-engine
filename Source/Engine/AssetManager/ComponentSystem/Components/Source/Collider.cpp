@@ -39,10 +39,6 @@ void Collider::Destroy()
 {
 	OPTICK_EVENT();
 	SystemCollection::GetSystem<CollisionChecks>()->RemoveCollisions(GetOwner());
-	if (myCollider)
-	{
-		myCollider->RemoveDebugLines();
-	}
 }
 
 void Collider::Update()
@@ -54,10 +50,6 @@ void Collider::Update()
 		if (drawDebugLines)
 		{
 			myCollider->RenderDebugLines(transform());
-		}
-		else
-		{
-			myCollider->RemoveDebugLines();
 		}
 
 		const auto colliderType = myCollider->GetColliderType();

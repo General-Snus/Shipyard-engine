@@ -268,6 +268,7 @@ void Renderer::Render(const std::vector<std::shared_ptr<Viewport>>& renderViewPo
 	}
 
 	EndFrame(gameViewport);
+	debugDrawer.EndFrame();
 
 	for (const auto& viewport : m_CustomSceneRenderPasses)
 	{
@@ -279,8 +280,6 @@ void Renderer::Render(const std::vector<std::shared_ptr<Viewport>>& renderViewPo
 
 void Renderer::Update(const std::vector<std::shared_ptr<Viewport>>& renderViewPorts)
 {
-	const float delta = TimerInstance.getDeltaTime();
-	debugDrawer.Update(delta);
 
 	for (const auto& container : {renderViewPorts, m_CustomSceneRenderPasses})
 	{

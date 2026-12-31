@@ -131,7 +131,7 @@ inline void QuadTreeCell<TreeData>::Draw(DebugDrawer& draw, Vector2<float> aCent
 	}
 
 	draw.AddDebugQuad(Vector3f(aCenterOffset.x, 0, aCenterOffset.y), Vector3f(halfWidth, 0, halfWidth),
-					  Colors::red.GetRGB(), .1f);
+					  Colors::red.GetRGB());
 }
 template <typename TreeData>
 inline Vector2<float> QuadTree<TreeData>::GetOffset() const

@@ -32,7 +32,6 @@ public:
 
 private:
 	void InitPrimitive();
-	std::vector<DebugDrawer::PrimitiveHandle> myHandles;
 };
 
 REFL_AUTO(type(cPhysics_Kinematic), field(ph_velocity), field(ph_acceleration), field(ph_Angular_acceleration),

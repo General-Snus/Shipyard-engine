@@ -83,7 +83,6 @@ public:
 	bool GetIsDirty() const;
 
 	~Transform() override = default;
-	void SetGizmo(bool enabled);
 	void InitPrimitive();
 	bool InspectorView() override;
 
@@ -133,7 +132,6 @@ private:
 	bool IsDirty = true;
 
 	void SetDirty(bool arg = true);
-	bool IsDebugGizmoEnabled = false;
 	void MakeClean();
 	void MakeSaneRotation();
 	Vector3<float> myPosition{};
@@ -143,7 +141,6 @@ private:
 
 	Matrix4x4<float> localMatrix{};
 	Matrix4x4<float> worldMatrix{};
-	DebugDrawer::PrimitiveHandle primitive{};
 };
 
 REFL_AUTO(type(Transform, bases<Component>))

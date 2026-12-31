@@ -20,26 +20,11 @@ ColliderAsset::ColliderAsset(const std::filesystem::path& aFilePath) : AssetBase
 
 ColliderAsset::~ColliderAsset()
 {
-	for (DebugDrawer::PrimitiveHandle& handle : myHandles)
-	{
-		GetRenderer().debugDrawer.RemoveDebugPrimitive(handle);
-	}
-
-	myHandles.clear();
-
 	AssetBase::~AssetBase();
 }
 
 void ColliderAsset::Init()
 {
-}
-
-void ColliderAsset::RemoveDebugLines()
-{
-	for (DebugDrawer::PrimitiveHandle& handle : myHandles)
-	{
-		GetRenderer().debugDrawer.RemoveDebugPrimitive(handle);
-	}
 }
 
 ColliderAssetAABB::ColliderAssetAABB() : ColliderAsset(eColliderType::AABB)
@@ -52,18 +37,8 @@ ColliderAssetAABB::ColliderAssetAABB(const AABB3D<float>& rf) : ColliderAsset(eC
 
 void ColliderAssetAABB::RenderDebugLines(Transform& data)
 {
-	for (DebugDrawer::PrimitiveHandle& handle : myHandles)
-	{
-		GetRenderer().debugDrawer.RemoveDebugPrimitive(handle);
-	}
-	myHandles.clear();
-	const auto handle = GetRenderer().debugDrawer.AddDebugBox(myOriginalAABB.GetMin(), myOriginalAABB.GetMax());
-	myHandles.push_back(handle);
-
-	for (auto const& aHandle : myHandles)
-	{
-		GetRenderer().debugDrawer.SetDebugPrimitiveTransform(aHandle, data.WorldMatrix());
-	}
+	GetRenderer().debugDrawer.AddDebugBox(myOriginalAABB.GetMin(), myOriginalAABB.GetMax(), Vector3f(1.0f, 0.0f, 0.0f),
+		data.WorldMatrix());
 }
 
 void ColliderAssetAABB::UpdateWithTransform(const Matrix& matrix)
@@ -87,20 +62,11 @@ ColliderAssetSphere::ColliderAssetSphere(const Sphere<float>& rf) : ColliderAsse
 
 void ColliderAssetSphere::RenderDebugLines(Transform& data)
 {
-	for (DebugDrawer::PrimitiveHandle& handle : myHandles)
-	{
-		GetRenderer().debugDrawer.RemoveDebugPrimitive(handle);
-	}
-
-	myHandles.clear();
-
 	const Vector3f min = Vector3f(-1.0f, -1.0f, -1.0f);
 	const Vector3f max = Vector3f(1.0f, 1.0f, 1.0f);
 
-	const DebugDrawer::PrimitiveHandle handle =
-		GetRenderer().debugDrawer.AddDebugBox(min * mySphere.GetRadius(), max * mySphere.GetRadius());
-	GetRenderer().debugDrawer.SetDebugPrimitiveTransform(handle, data.LocalMatrix());
-	myHandles.push_back(handle);
+	GetRenderer().debugDrawer.AddDebugBox(min * mySphere.GetRadius(), max * mySphere.GetRadius(),
+		Vector3f(1.0f, 0.0f, 0.0f), data.LocalMatrix());
 }
 
 ColliderAssetConvex::ColliderAssetConvex() : ColliderAsset(eColliderType::CONVEX)
@@ -155,16 +121,6 @@ ColliderAssetBox::ColliderAssetBox(const AABB3D<float>& rf) : ColliderAsset(eCol
 
 void ColliderAssetBox::RenderDebugLines(Transform& data)
 {
-	for (DebugDrawer::PrimitiveHandle& handle : myHandles)
-	{
-		GetRenderer().debugDrawer.RemoveDebugPrimitive(handle);
-	}
-	myHandles.clear();
-	const auto handle = GetRenderer().debugDrawer.AddDebugBox(myBox.GetMin(), myBox.GetMax());
-	myHandles.push_back(handle);
-
-	for (auto const& aHandle : myHandles)
-	{
-		GetRenderer().debugDrawer.SetDebugPrimitiveTransform(aHandle, data.WorldMatrix());
-	}
+	GetRenderer().debugDrawer.AddDebugBox(myBox.GetMin(), myBox.GetMax(), Vector3f(1.0f, 0.0f, 0.0f),
+		data.WorldMatrix());
 }

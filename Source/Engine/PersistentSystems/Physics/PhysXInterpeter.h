@@ -44,7 +44,6 @@ private:
 	physx::PxPvd* gPvd{};
 	physx::PxOmniPvd* gOmniPvd{};
 	bool showLines = false;
-	std::vector<DebugDrawer::PrimitiveHandle> handles;
 
 public:
 	int InitializePhysx();

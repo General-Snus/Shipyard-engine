@@ -109,27 +109,16 @@ void Shipyard_PhysX::Render()
 {
 	if (!showLines)
 	{
-		if (!handles.empty())
-		{
-			for (auto& i : handles)
-			{
-				GetRenderer().debugDrawer.RemoveDebugPrimitive(i);
-			}
-			handles.clear();
-		}
 		return;
 	}
-	if (handles.empty())
+	const PxRenderBuffer& rb = gScene->getRenderBuffer();
+	for (PxU32 i = 0; i < rb.getNbLines(); i++)
 	{
-		const PxRenderBuffer& rb = gScene->getRenderBuffer();
-		for (PxU32 i = 0; i < rb.getNbLines(); i++)
-		{
-			const PxDebugLine& line = rb.getLines()[i];
-			const Vector3f Vpos1 = {line.pos0.x, line.pos0.y, line.pos0.z};
-			const Vector3f Vpos2 = {line.pos1.x, line.pos1.y, line.pos1.z};
+		const PxDebugLine& line = rb.getLines()[i];
+		const Vector3f Vpos1 = {line.pos0.x, line.pos0.y, line.pos0.z};
+		const Vector3f Vpos2 = {line.pos1.x, line.pos1.y, line.pos1.z};
 
-			handles.emplace_back(GetRenderer().debugDrawer.AddDebugLine(Vpos1, Vpos2, Vector3f(0, 1, 0)));
-		}
+		GetRenderer().debugDrawer.AddDebugLine(Vpos1, Vpos2, Vector3f(0, 1, 0));
 	}
 }
 

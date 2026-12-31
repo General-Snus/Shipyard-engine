@@ -332,20 +332,6 @@ bool Transform::GetIsDirty() const
 	return IsDirty;
 }
 
-void Transform::SetGizmo(bool enabled)
-{
-	IsDebugGizmoEnabled = enabled;
-	if (enabled)
-	{
-		primitive = GetRenderer().debugDrawer.AddDebugGizmo(Vector3f(), 1.0f);
-		GetRenderer().debugDrawer.SetDebugPrimitiveTransform(primitive, localMatrix);
-	}
-	else
-	{
-		GetRenderer().debugDrawer.RemoveDebugPrimitive(primitive);
-	}
-}
-
 bool DrawVec3Control(const std::string& label, Vector3f& values, float resetValue = 0.0f, float columnWidth = 100.0f,
 					 bool* justStoppedInteraction = nullptr)
 {
