@@ -43,7 +43,6 @@ NetworkConnection::Status NetworkRunner::StartSession(SessionConfiguration confi
 	{
 		LOGGER.ErrTrace("WINSOCK INIT FAILED");
 		return NetworkConnection::Status::failed;
-		;
 	}
 
 	Close();
@@ -165,7 +164,7 @@ void NetworkRunner::Update()
 	}
 }
 
-void NetworkRunner::ProcessIncoming(const eNetMessageType& type, RecievedMessage& incomingMessage)
+void NetworkRunner::ProcessIncoming(const eNetMessageType& type, ReceivedMessage& incomingMessage)
 {
 	OPTICK_EVENT();
 	switch (type)
@@ -233,6 +232,15 @@ void NetworkRunner::ProcessIncoming(const eNetMessageType& type, RecievedMessage
 	break;
 	case eNetMessageType::Count:
 		break;
+	case eNetMessageType::PlayerRegistered:
+	case eNetMessageType::InputEventMessage:
+	case eNetMessageType::TransformSyncMessage:
+	case eNetMessageType::QueryObjectStatus:
+	case eNetMessageType::CreateObjectMessage:
+	case eNetMessageType::DestroyObjectMessage:
+	case eNetMessageType::ObjectStatus:
+		// Consumed by the replication layer
+		break;
 	default:
 		// For all not custom proccessed messages, sendem to everyone
 		Broadcast(incomingMessage.message, incomingMessage.protocol);
@@ -270,7 +278,7 @@ bool NetworkRunner::Send(NetMessage& message, NetworkConnection::Protocol protoc
 	if (IsServer)
 	{
 		std::scoped_lock lock(addMessageLock);
-		RecievedMessage recv{message, connection.Address(), runnerID, protocol};
+		ReceivedMessage recv{message, connection.Address(), runnerID, protocol};
 
 		threadedMessageMap[message.myType].emplace_back(recv);
 		return true;
@@ -477,11 +485,12 @@ float NetworkRunner::uplinkRate(int remoteIndex)
 }
 
 
-bool NetworkRunner::registerObject(const NetworkObject& object)
+bool NetworkRunner::RegisterObject(const NetworkObject& object)
 {
 	OPTICK_EVENT();
 	if (!IsServer)
 	{
+		return layer.RegisterLocalObject(object);
 		return false;
 	}
 
@@ -503,12 +512,13 @@ bool NetworkRunner::RegisterPlayer(const NetworkObject& object) const
 	return true;
 }
 
-bool NetworkRunner::unRegisterObject(const NetworkObject& object)
+bool NetworkRunner::UnRegisterObject(const NetworkObject& object)
 {
 	OPTICK_EVENT();
 	if (!IsServer)
 	{
-		return false;
+		layer.UnregisterLocalObject(object);
+		return true;
 	}
 
 	return layer.UnRegisterObject(*this, object);
@@ -592,7 +602,7 @@ void NetworkRunner::acceptNewClients(std::stop_token stop_token)
 	}
 }
 
-void NetworkRunner::collectReceivedMessages(std::stop_token stop_token, NetworkedId recieversOwnId,
+void NetworkRunner::collectReceivedMessages(std::stop_token stop_token, NetworkedId receiversOwnId,
 											NetworkConnection::Protocol protocol)
 {
 	OPTICK_THREAD("NetworkRunner::collectReceivedMessages");
@@ -602,25 +612,25 @@ void NetworkRunner::collectReceivedMessages(std::stop_token stop_token, Networke
 	}
 
 	NetMessage incomingMessage;
-	NetAddress recievedFromAddress;
+	NetAddress receivedFromAddress;
 	while (!stop_token.stop_requested())
 	{
 		if (protocol == NetworkConnection::Protocol::UDP)
 		{
-			if (connection.ReceiveUDP(&incomingMessage, &recievedFromAddress))
+			if (connection.ReceiveUDP(&incomingMessage, &receivedFromAddress))
 			{
 				readDataPerFrame += sizeof(incomingMessage);
 
-				if (incomingMessage.Id == recieversOwnId)
+				if (incomingMessage.Id == receiversOwnId)
 				{
 					continue;
 				}
 
 				std::scoped_lock lock(addMessageLock);
 
-				RecievedMessage recv{incomingMessage, recievedFromAddress, incomingMessage.GetId()};
+				ReceivedMessage recv{incomingMessage, receivedFromAddress, incomingMessage.GetId()};
 
-				if (heartBeatSystem.RecieveMessage(*this, recv))
+				if (heartBeatSystem.ReceiveMessage(*this, recv))
 				{
 					continue;
 				}
@@ -631,19 +641,19 @@ void NetworkRunner::collectReceivedMessages(std::stop_token stop_token, Networke
 
 		if (protocol == NetworkConnection::Protocol::TCP)
 		{
-			int error = connection.ReceiveTCP(&incomingMessage, &recievedFromAddress);
+			int error = connection.ReceiveTCP(&incomingMessage, &receivedFromAddress);
 			if (error == ReceiveSuccessful)
 			{
 				readDataPerFrame += sizeof(incomingMessage);
 
-				if (incomingMessage.Id == recieversOwnId)
+				if (incomingMessage.Id == receiversOwnId)
 				{
 					continue;
 				}
 
 				std::scoped_lock lock(addMessageLock);
 
-				RecievedMessage recv{incomingMessage, recievedFromAddress, incomingMessage.GetId()};
+				ReceivedMessage recv{incomingMessage, receivedFromAddress, incomingMessage.GetId()};
 
 				threadedMessageMap[incomingMessage.myType].emplace_back(recv);
 			}
@@ -653,7 +663,7 @@ void NetworkRunner::collectReceivedMessages(std::stop_token stop_token, Networke
 			}
 			else
 			{
-				LOGGER.ErrC("Could not recieve tcp due to error of type: {}", error);
+				LOGGER.ErrC("Could not receive tcp due to error of type: {}", error);
 			}
 		}
 	}
@@ -683,7 +693,7 @@ void NetworkRunner::moveMessageMapToRead()
 			{
 				assert(remote.id == message.message.GetId());
 
-				RecievedMessage recv{message.message, message.from, remote.id};
+				ReceivedMessage recv{message.message, message.from, remote.id};
 				messagesMap[message.message.myType].emplace_back(recv);
 			}
 			remote.Consume();

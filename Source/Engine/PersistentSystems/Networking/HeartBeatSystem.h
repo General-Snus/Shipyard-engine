@@ -15,6 +15,7 @@ public:
 
 private:
 	void UpdateClient(NetworkRunner& runner) const;
+	void DebugDraw(NetworkRunner& runner);
 	Avg<float, 1000> downlinkPerSecond; // The server includes sent data per second to the client so it can compared to
 										// its received data
 	TimePoint lastReceivedHeartBeatMessage; // if client, also if server for no real reason

@@ -92,7 +92,7 @@ private:
 
 	std::vector<std::shared_ptr<EditorWindow>> g_EditorWindows;
 	std::vector<std::shared_ptr<Viewport>> m_Viewports;
-	bool IsGUIActive = false;
+	bool IsGUIActive = true;
 };
 
 inline Editor& GetEditor()

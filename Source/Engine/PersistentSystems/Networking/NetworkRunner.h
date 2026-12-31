@@ -26,7 +26,7 @@ class NetworkRunner : public Singleton
 	friend class NetworkObject;
 
 public:
-	using MessageList = std::vector<RecievedMessage>;
+	using MessageList = std::vector<ReceivedMessage>;
 	using NetworkMessagesMap =
 		std::unordered_map<eNetMessageType, MessageList>; // vector has to be ordered by timestamp todo
 
@@ -40,7 +40,7 @@ public:
 	void ZeroDataRates();
 
 	void Update();
-	void ProcessIncoming(const eNetMessageType& type, RecievedMessage& incomingMessage);
+	void ProcessIncoming(const eNetMessageType& type, ReceivedMessage& incomingMessage);
 	void Close();
 
 	template <typename T>
@@ -84,10 +84,8 @@ public:
 		auto retArg = remoteConnections | std::views::filter([](const Remote& r) {
 						  return r.isConnected && Runner.layer.ContainsObject(r.areaOfInterest.owner);
 					  }) |
-					  std::views::transform([](const Remote& r) -> const auto& {
-						  NetworkObject* obj = nullptr;
-						  Runner.layer.TryFetchNetworkObject(r.areaOfInterest.owner, obj);
-						  return *obj;
+					  std::views::transform([](const Remote& r) -> const NetworkObject& {
+						  return *Runner.layer.TryFetchNetworkObject(r.areaOfInterest.owner);
 					  });
 
 		return retArg;
@@ -113,19 +111,17 @@ public:
 	static const int MAX_PLAYERS = 64;
 
 private:
-	bool registerObject(const NetworkObject& object);
+	bool RegisterObject(const NetworkObject& object);
 	bool RegisterPlayer(const NetworkObject& object) const;
-	bool unRegisterObject(const NetworkObject& object);
-
+	bool UnRegisterObject(const NetworkObject& object);
 
 	bool Broadcast(NetMessage& message, NetworkConnection::Protocol protocol) const;			  // Send to All
 	bool Unicast(NetMessage& message, Remote client, NetworkConnection::Protocol protocol) const; // Send to One
-
 	bool Multicast(NetMessage& message, InputRange auto&& client,
 				   NetworkConnection::Protocol protocol) const; // Send to Set
 
 	void acceptNewClients(std::stop_token stop_token);
-	void collectReceivedMessages(std::stop_token stop_token, NetworkedId recieversOwnId,
+	void collectReceivedMessages(std::stop_token stop_token, NetworkedId receiversOwnId,
 								 NetworkConnection::Protocol protocol);
 	void moveMessageMapToRead();
 

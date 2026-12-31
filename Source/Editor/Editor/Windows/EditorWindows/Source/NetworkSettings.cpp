@@ -28,7 +28,7 @@ Here you can adjust network settings to your liking or something.
 
 	static int selected_hostMode = 1;
 	ImGui::ComboAutoSelect<SessionConfiguration::HostType>("Host type", selected_hostMode, ImGuiComboFlags_HeightSmall);
-	cfg.hostType = static_cast<SessionConfiguration::HostType>(selected_gameMode);
+	cfg.hostType = static_cast<SessionConfiguration::HostType>(selected_hostMode);
 
 
 	// ImGui::ComboAutoSelect("Connection type",&selectedSetting,"Start as server\0Start as client\0");
@@ -108,7 +108,7 @@ Here you can adjust network settings to your liking or something.
 			uplink.Add(Runner.uplinkRate(i));
 
 			auto timeSince = std::chrono::duration_cast<std::chrono::seconds>(
-				(std::chrono::high_resolution_clock::now() - client.lastRecievedMessageTime));
+				(std::chrono::high_resolution_clock::now() - client.lastReceivedMessageTime));
 			ImGui::Text(std::format(
 							R"(
 			Client[{}]:

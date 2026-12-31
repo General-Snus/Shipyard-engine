@@ -27,7 +27,7 @@ GameObject BallEradicationGame::MakePlayer(Vector3f position, NetworkedId id)
 		renderer.SetMaterial(mat);
 	}
 
-	listener.AddKeyFunc(Keys::W, Action::MoveCharacter, false, [&](InputContext context) {
+	listener.AddKeyFunc(Keys::W, Action::MoveCharacter, true, [&](InputContext context) {
 		if (context.state.phase == Phase::Pressed || context.state.phase == Phase::Held)
 		{
 			auto object = Scene::activeManager().GetGameObject((context.id));
@@ -36,7 +36,7 @@ GameObject BallEradicationGame::MakePlayer(Vector3f position, NetworkedId id)
 		}
 		return InputResponse::undecided;
 	});
-	listener.AddKeyFunc(Keys::S, Action::MoveCharacter, false, [&](InputContext context) {
+	listener.AddKeyFunc(Keys::S, Action::MoveCharacter, true, [&](InputContext context) {
 		if (context.state.phase == Phase::Pressed || context.state.phase == Phase::Held)
 		{
 			auto object = Scene::activeManager().GetGameObject((context.id));
@@ -45,7 +45,7 @@ GameObject BallEradicationGame::MakePlayer(Vector3f position, NetworkedId id)
 		}
 		return InputResponse::undecided;
 	});
-	listener.AddKeyFunc(Keys::D, Action::MoveCharacter, false, [&](InputContext context) {
+	listener.AddKeyFunc(Keys::D, Action::MoveCharacter, true, [&](InputContext context) {
 		if (context.state.phase == Phase::Pressed || context.state.phase == Phase::Held)
 		{
 			auto object = Scene::activeManager().GetGameObject((context.id));
@@ -54,7 +54,7 @@ GameObject BallEradicationGame::MakePlayer(Vector3f position, NetworkedId id)
 		}
 		return InputResponse::undecided;
 	});
-	listener.AddKeyFunc(Keys::A, Action::MoveCharacter, false, [&](InputContext context) {
+	listener.AddKeyFunc(Keys::A, Action::MoveCharacter, true, [&](InputContext context) {
 		if (context.state.phase == Phase::Pressed || context.state.phase == Phase::Held)
 		{
 			auto object = Scene::activeManager().GetGameObject((context.id));

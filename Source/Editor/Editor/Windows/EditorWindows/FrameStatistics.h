@@ -17,6 +17,7 @@ private:
 #define SKIPRATE 1
 	int skipFrame = 0;
 	int myDataIndex = 0;
+	int mySampleCount = 0;
 	float myAverageFPS[MAX_DATA_COUNT] = {0.0f};
 	float myAverageVirtualMemoryByApp[MAX_DATA_COUNT] = {0.0f};
 	float myAverageMemoryByApp[MAX_DATA_COUNT] = {0.0f};

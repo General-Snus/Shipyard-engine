@@ -7,6 +7,7 @@
 #include <utility>
 #include <array>
 #include <functional>
+#include <unordered_set>
 
 class NetworkRunner;
 class CreateObjectMessage;
@@ -26,9 +27,14 @@ public:
 	// It then sends the udp messages of its new information
 
 	// looks at its network transform data and applies interpolation on it
-	void client_fixedNetworkUpdate(const NetworkRunner& runner) const;
+	void client_fixedNetworkUpdate(NetworkRunner& runner);
 	void client_ReadIncoming(NetworkRunner& runner);
 	void CallbackOnPlayerCreated(std::function<void(NetworkedId)> f);
+	// Server side: fired when a remote registers a player we do not have an object for yet
+	void CallbackOnRemotePlayerRegistered(std::function<void(NetworkedId)> f);
+	// Client side: register a localy created object so it is tracked locally
+	bool RegisterLocalObject(const NetworkObject& object);
+	void UnregisterLocalObject(const NetworkObject& object);
 	void CreateBallGameObject(NetworkedId& id);
 	void AskServerObjectStatus(const NetworkedId& id, NetworkRunner& runner);
 
@@ -40,7 +46,7 @@ public:
 	bool UnRegisterObject(const NetworkRunner& runner, const NetworkObject& object);
 	void RegisterPlayerAOI(Networking::AreaOfInterest aoi);
 	bool ContainsObject(const NetworkedId& id) const;
-	bool TryFetchNetworkObject(const NetworkedId& id, NetworkObject* object) const;
+	const NetworkObject* TryFetchNetworkObject(const NetworkedId& id) const;
 
 	Networking::AreaOfInterest AOI() const;
 
@@ -72,6 +78,8 @@ private:
 	};
 	QuadTree<cullerPosition> spacialFrequencyCulling;
 	std::vector<std::function<void(NetworkedId)>> callbackList;
+	std::vector<std::function<void(NetworkedId)>> remotePlayerCallbackList;
+	std::unordered_set<NetworkedId> pendingRemotePlayers;
 
 	// Suboptimal solution
 	std::unordered_map<NetworkedId, NetworkObject> idToObjectMap;

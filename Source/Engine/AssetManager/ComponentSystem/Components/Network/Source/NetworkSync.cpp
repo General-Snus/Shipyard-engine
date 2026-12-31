@@ -15,13 +15,13 @@ NetworkObject::NetworkObject(const SY::UUID anOwnerId, GameObjectManager* aManag
 
 void NetworkObject::Init()
 {
-	Runner.registerObject(*this);
+	Runner.RegisterObject(*this);
 	Synced(Runner.serverTime());
 }
 
 void NetworkObject::Destroy()
 {
-	Runner.unRegisterObject(*this);
+	Runner.UnRegisterObject(*this);
 }
 
 void NetworkObject::RegisterAsPlayer() const
@@ -36,8 +36,7 @@ void NetworkObject::RegisterAsPlayer() const
 	const auto& playerTransform = transform();
 
 	auto aoi = Networking::AreaOfInterest{
-		.area = Sphere<float>(playerTransform.GetPosition(),
-							  ReplicationLayer::defaultAOIRange * playerTransform.GetScale().Dot(Vector3f::one())),
+		.area = Sphere<float>(playerTransform.GetPosition(),ReplicationLayer::defaultAOIRange * playerTransform.GetScale().Dot(Vector3f::one())),
 		.owner = uniqueNetId};
 
 	Runner.layer.RegisterPlayerAOI(aoi);

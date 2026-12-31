@@ -82,13 +82,14 @@ void YourGameLauncher::Start()
 	{
 		this->player = BallEradicationGame::MakePlayer(Vector3f::zero());
 		player.GetComponent<NetworkObject>().RegisterAsPlayer();
+
+		Runner.layer.CallbackOnRemotePlayerRegistered(
+			[](NetworkedId id) { BallEradicationGame::MakePlayer(Vector3f::zero(), id); });
 	}
 	else
 	{
-		Runner.layer.CallbackOnPlayerCreated([&](NetworkedId id) {
-			this->player = BallEradicationGame::MakePlayer(Vector3f::zero(), id);
-			player.GetComponent<NetworkObject>().RegisterAsPlayer();
-		});
+		this->player = BallEradicationGame::MakePlayer(Vector3f::zero());
+		player.GetComponent<NetworkObject>().RegisterAsPlayer();
 	}
 }
 
@@ -111,8 +112,17 @@ void YourGameLauncher::Update(float delta)
 		const auto& sphere1 = ball.GetComponent<Collider>().GetColliderAssetOfType<ColliderAssetSphere>()->sphere();
 		for (const auto& ClientPlayers : Runner.AllPlayers())
 		{
-			const auto& sphere2 =
-				ClientPlayers.GetComponent<Collider>().GetColliderAssetOfType<ColliderAssetSphere>()->sphere();
+			const auto* playerCollider = ClientPlayers.TryGetComponent<Collider>();
+			if (playerCollider == nullptr)
+			{
+				continue;
+			}
+			const auto sphereAsset = playerCollider->GetColliderAssetOfType<ColliderAssetSphere>();
+			if (sphereAsset == nullptr)
+			{
+				continue;
+			}
+			const auto& sphere2 = sphereAsset->sphere();
 			if ((ball.transform().GetPosition() - ClientPlayers.transform().GetPosition()).Length() <
 				sphere1.GetRadius() + sphere2.GetRadius())
 			{

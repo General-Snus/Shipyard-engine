@@ -44,9 +44,6 @@ bool HeartBeatSystem::ReceiveMessage(NetworkRunner& runner, const ReceivedMessag
 			remote->remoteAssignedColor = Color::RandomHue();
 		}
 
-		GetRenderer().debugDrawer.AddDebugSphere(data.aoi.area.Center, data.aoi.area.Radius,
-												 remote->remoteAssignedColor.value(), .01f);
-
 		HeartBeatMessage sendMessage;
 		data.serverTime = now;
 		data.bytePerSeconds = remote->sentDataPerFrame * delta;
@@ -63,9 +60,6 @@ bool HeartBeatSystem::ReceiveMessage(NetworkRunner& runner, const ReceivedMessag
 		float msRoundTrip = (float) std::chrono::duration_cast<std::chrono::microseconds>(tripTime).count() / 1000.f;
 		roundTripBuffer.Add(msRoundTrip);
 		lastReceivedHeartBeatMessage = now;
-
-		GetRenderer().debugDrawer.AddDebugSphere(data.aoi.area.Center, data.aoi.area.Radius,
-												 ColorManagerInstance.GetColor("Red"), .01f);
 	}
 
 	return true;
@@ -98,6 +92,31 @@ void HeartBeatSystem::Update(NetworkRunner& runner)
 	else
 	{
 		// Do throw away client here if respond time is to long
+	}
+
+	DebugDraw(runner);
+}
+
+void HeartBeatSystem::DebugDraw(NetworkRunner& runner)
+{
+	if (runner.IsServer)
+	{
+		for (const auto& remote : runner.remoteConnections)
+		{
+			if (!remote.isConnected || !remote.remoteAssignedColor.has_value())
+			{
+				continue;
+			}
+			const auto sphere = remote.areaOfInterest.area;
+			GetRenderer().debugDrawer.AddDebugSphere(sphere.Center, sphere.Radius, remote.remoteAssignedColor.value(),
+				.1f);
+		}
+	}
+	else
+	{
+		const auto sphere = runner.layer.AOI().area;
+		GetRenderer().debugDrawer.AddDebugSphere(sphere.Center, sphere.Radius, ColorManagerInstance.GetColor("Red"),
+			.1f);
 	}
 }
 

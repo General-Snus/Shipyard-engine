@@ -10,7 +10,9 @@ class Timer : public Singleton
 public:
 	void initialize();
 	void Update();
+	void UpdateFrame();
 	[[nodiscard]] float getDeltaTime() const;
+	[[nodiscard]] float getFrameDeltaTime() const;
 	float getUnscaledDeltaTime();
 	[[nodiscard]] double getTotalTime() const;
 	static double getUnscaledTotalTime();
@@ -18,6 +20,8 @@ public:
 
 private:
 	std::chrono::high_resolution_clock::time_point myTimeSinceLastUpdate;
+	std::chrono::high_resolution_clock::time_point myTimeSinceLastFrame;
 	std::chrono::high_resolution_clock::time_point myStartTime;
 	float myDeltaTime = 0.00001f;
+	float myFrameDeltaTime = 0.00001f;
 };

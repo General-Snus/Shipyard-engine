@@ -1,25 +1,31 @@
 #include "PersistentSystems.pch.h"
-#include "../ReplicationLayer.h"
 #include "../NetworkRunner.h"
+#include "../ReplicationLayer.h"
+#include "Engine/AssetManager/ComponentSystem/Components/Network/NetworkSync.h"
 #include "Engine/AssetManager/ComponentSystem/Components/Transform.h"
+#include "Networking/NetMessage/NetMessage.h"
 #include "Networking/NetMessage/PlayerSyncMessage.h"
 #include "Networking/NetworkStructs.h"
-#include "Networking/NetMessage/NetMessage.h"
-#include "Engine/AssetManager/ComponentSystem/Components/Network/NetworkSync.h"
 
-#include "Engine/AssetManager/GameResourcesLoader.h"
 #include "Engine/AssetManager/ComponentSystem/Components/MeshRenderer.h"
-#include "Engine/AssetManager/Objects/BaseAssets/MaterialAsset.h"
 #include "Engine/AssetManager/ComponentSystem/GameObject.h"
 #include "Engine/AssetManager/ComponentSystem/GameObjectManager.h"
+#include "Engine/AssetManager/GameResourcesLoader.h"
+#include "Engine/AssetManager/Objects/BaseAssets/MaterialAsset.h"
 #include "Engine/PersistentSystems/Scene.h"
+#include "Engine\GraphicsEngine\Renderer.h"
+#include "Networking\Remote.h"
+#include "Optick\include\optick.h"
 #include "Tools/Logging/Logging.h"
 #include "Tools/Utilities/Color.h"
-#include "Tools/Utilities/Game/Timer.h"
-#include <span>
-#include <ratio>
+#include "Tools\Utilities\DataStructures\QuadTree.h"
+#include "Tools\Utilities\LinearAlgebra\Vector2.hpp"
+#include "Tools\Utilities\LinearAlgebra\Vector3.hpp"
+#include "bit"
+#include "ranges"
+#include <cassert>
 #include <chrono>
-#include "Engine/AssetManager/ComponentSystem/Components/Collider.h"
+#include <functional>
 
 ReplicationLayer::ReplicationLayer() : spacialFrequencyCulling(0, 0, 100.0f)
 {
@@ -52,14 +58,45 @@ void ReplicationLayer::server_ReadIncoming(NetworkRunner& runner)
 			auto msg = std::bit_cast<RegisterPlayerMessage>(message.message);
 			auto remoteAoI = msg.ReadMessage();
 
-			if (idToObjectMap.contains(remoteAoI.owner))
+			if (Remote* remote = runner.IdToRemote(msg.GetId()))
 			{
-				Remote* remote = runner.IdToRemote(msg.GetId());
-				if (remote)
+				remote->areaOfInterest = remoteAoI;
+			}
+
+			if (!idToObjectMap.contains(remoteAoI.owner))
+			{
+				if (remotePlayerCallbackList.empty())
 				{
-					remote->areaOfInterest = remoteAoI;
+					pendingRemotePlayers.insert(remoteAoI.owner);
+				}
+				else
+				{
+					for (auto& callback : remotePlayerCallbackList)
+					{
+						callback(remoteAoI.owner);
+					}
 				}
 			}
+		}
+	}
+	if (runner.messagesMap.contains(TransformSyncMessage::type))
+	{
+		// Client authoritative uploads (ex: a client moving its own player), apply them to our local object
+		// so that the regular server broadcast picks the new state up
+		for (auto& message : runner.messagesMap.at(TransformSyncMessage::type))
+		{
+			auto msg = std::bit_cast<TransformSyncMessage>(message.message);
+			auto data = msg.ReadMessage();
+
+			if (!idToObjectMap.contains(data.uniqueComponentId))
+			{
+				continue;
+			}
+
+			auto& transform = idToObjectMap.at(data.uniqueComponentId).gameObject().transform();
+			transform.SetPosition(data.myPosition);
+			transform.SetQuatF(data.myQuaternion);
+			transform.SetScale(data.myScale);
 		}
 	}
 	if (runner.messagesMap.contains(InputEventMessage::type))
@@ -108,7 +145,6 @@ void ReplicationLayer::server_ReadIncoming(NetworkRunner& runner)
 	}
 }
 
-#pragma optimize("", off)
 void ReplicationLayer::server_fixedNetworkUpdate(NetworkRunner& runner)
 {
 	OPTICK_EVENT();
@@ -120,7 +156,7 @@ void ReplicationLayer::server_fixedNetworkUpdate(NetworkRunner& runner)
 				return x.isConnected &&
 					   (networkedTransform.neverNotSync || syncRate != Networking::SyncRates::noUpdate);
 				//&& networkedTransform.ShouldSync(runner, syncTimes[Cast<int>(std::clamp(syncRate,
-				//Networking::SyncRates::low, Networking::SyncRates::high))]);
+				// Networking::SyncRates::low, Networking::SyncRates::high))]);
 			});
 
 		auto& transform = networkedTransform.transform();
@@ -130,7 +166,7 @@ void ReplicationLayer::server_fixedNetworkUpdate(NetworkRunner& runner)
 		//	connectionCuller.id = x.GetId();
 		//	const auto syncRate = ShouldSpacialCull(networkedTransform.myPosition, x.GetAreaOfInterest());
 		//	connectionCuller.frequencyInverse = syncTimes[Cast<int>(std::clamp(syncRate, Networking::SyncRates::low,
-		//Networking::SyncRates::high))];
+		// Networking::SyncRates::high))];
 		// });
 		// if(!transform.GetIsDirty()) {
 		//	continue;
@@ -148,19 +184,21 @@ void ReplicationLayer::server_fixedNetworkUpdate(NetworkRunner& runner)
 		runner.Multicast(composedTransformUpdate, activeConnections, NetworkConnection::Protocol::UDP);
 	}
 }
-#pragma optimize("", on)
 
-
-void ReplicationLayer::client_fixedNetworkUpdate(const NetworkRunner& runner) const
+void ReplicationLayer::client_fixedNetworkUpdate(NetworkRunner& runner)
 {
 	OPTICK_EVENT();
 
-	runner;
 	auto now = runner.serverTime();
+	const auto ownId = aoi.owner;
 
 	// Check up to date idToObjectMap
 	for (const auto& networkedTransform : Scene::activeManager().GetAllComponents<NetworkTransform>())
 	{
+		if (networkedTransform.GetServerID() == ownId)
+		{
+			continue; // Our own player is locally authoritative, never cull it
+		}
 		if (!idToObjectMap.contains(networkedTransform.GetServerID()))
 		{
 			Scene::activeManager().DeleteGameObject(networkedTransform.gameObject());
@@ -168,9 +206,32 @@ void ReplicationLayer::client_fixedNetworkUpdate(const NetworkRunner& runner) co
 		}
 	}
 
+	for (auto& networkedTransform : Scene::activeManager().GetAllComponents<NetworkTransform>())
+	{
+		if (networkedTransform.GetServerID() != ownId)
+		{
+			continue;
+		}
+
+		// Our own player: keep the area of interest centered on it and upload our authoritative
+		// transform to the server so it can be rebroadcast to the other remotes
+		auto& transform = networkedTransform.transform();
+		aoi.area.Center = transform.GetPosition();
+
+		TransformSyncData data{ownId, transform.myPosition, transform.myQuaternion, transform.myScale};
+		TransformSyncMessage uploadMessage;
+		uploadMessage.SetMessage(data);
+		runner.Send(uploadMessage, NetworkConnection::Protocol::UDP);
+	}
+
 	// Interpolationsystem
 	for (auto& networkedTransform : Scene::activeManager().GetAllComponents<NetworkTransform>())
 	{
+		if (networkedTransform.GetServerID() == ownId)
+		{
+			continue; // Locally authoritative, no interpolation
+		}
+
 		auto& transform = networkedTransform.transform();
 
 		// networkedTransform.translationInterpolation is in unit(meter) per second
@@ -250,6 +311,11 @@ void ReplicationLayer::client_ReadIncoming(NetworkRunner& runner)
 			TransformSyncData messageContent = msg.ReadMessage();
 			auto id = messageContent.uniqueComponentId;
 
+			if (id == aoi.owner)
+			{
+				continue; // Our own player is locally authoritative, ignore server echoes of it
+			}
+
 			if (!idToObjectMap.contains(id))
 			{
 				AskServerObjectStatus(id, runner);
@@ -281,6 +347,37 @@ void ReplicationLayer::client_ReadIncoming(NetworkRunner& runner)
 void ReplicationLayer::CallbackOnPlayerCreated(std::function<void(NetworkedId)> f)
 {
 	callbackList.push_back(f);
+}
+
+void ReplicationLayer::CallbackOnRemotePlayerRegistered(std::function<void(NetworkedId)> f)
+{
+	remotePlayerCallbackList.push_back(f);
+
+	// Flush any remote players that registered before a callback existed
+	for (const auto& pendingId : pendingRemotePlayers)
+	{
+		for (auto& callback : remotePlayerCallbackList)
+		{
+			callback(pendingId);
+		}
+	}
+	pendingRemotePlayers.clear();
+}
+
+bool ReplicationLayer::RegisterLocalObject(const NetworkObject& object)
+{
+	if (idToObjectMap.contains(object.GetServerID()))
+	{
+		return false;
+	}
+
+	idToObjectMap.emplace(object.GetServerID(), object);
+	return true;
+}
+
+void ReplicationLayer::UnregisterLocalObject(const NetworkObject& object)
+{
+	idToObjectMap.erase(object.GetServerID());
 }
 
 // TODO, you know what to do
@@ -391,15 +488,14 @@ bool ReplicationLayer::ContainsObject(const NetworkedId& id) const
 	return idToObjectMap.contains(id);
 }
 
-bool ReplicationLayer::TryFetchNetworkObject(const NetworkedId& id, NetworkObject* object) const
+const NetworkObject* ReplicationLayer::TryFetchNetworkObject(const NetworkedId& id) const
 {
 	if (!ContainsObject(id))
 	{
-		object = nullptr;
-		return false;
+		return nullptr;
 	}
-	*object = idToObjectMap.at(id);
-	return true;
+
+	return &idToObjectMap.at(id);
 }
 
 Networking::AreaOfInterest ReplicationLayer::AOI() const

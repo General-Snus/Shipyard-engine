@@ -6,8 +6,10 @@
 void Timer::initialize()
 {
 	myTimeSinceLastUpdate = std::chrono::high_resolution_clock::now();
+	myTimeSinceLastFrame = std::chrono::high_resolution_clock::now();
 	myStartTime = std::chrono::high_resolution_clock::now();
 	myDeltaTime = 0.0f;
+	myFrameDeltaTime = 0.0f;
 }
 
 void Timer::Update()
@@ -18,9 +20,22 @@ void Timer::Update()
 	myTimeSinceLastUpdate = std::chrono::high_resolution_clock::now();
 }
 
+void Timer::UpdateFrame()
+{
+	OPTICK_EVENT();
+	myFrameDeltaTime =
+		std::chrono::duration<float>(std::chrono::high_resolution_clock::now() - myTimeSinceLastFrame).count();
+	myTimeSinceLastFrame = std::chrono::high_resolution_clock::now();
+}
+
 float Timer::getDeltaTime() const
 {
 	return myDeltaTime;
+}
+
+float Timer::getFrameDeltaTime() const
+{
+	return myFrameDeltaTime;
 }
 
 float Timer::getUnscaledDeltaTime()

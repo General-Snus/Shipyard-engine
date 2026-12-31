@@ -44,8 +44,11 @@ void FrameStatistics::RenderImGUi()
 	}
 
 	float sum = 0;
-	sum = std::accumulate(myAverageFPS, myAverageFPS + MAX_DATA_COUNT, sum) / MAX_DATA_COUNT;
-	ImGui::Text("FPS: (%f)\n", sum);
+	if (mySampleCount > 0)
+	{
+		sum = std::accumulate(myAverageFPS, myAverageFPS + mySampleCount, 0.0f) / mySampleCount;
+	}
+	ImGui::Text("FPS: (%.1f)\n", sum);
 	ImGui::PlotLines("FPS", &myAverageFPS[0], MAX_DATA_COUNT, myDataIndex);
 
 #ifdef _WIN32
@@ -57,9 +60,14 @@ void FrameStatistics::RenderImGUi()
 	{
 		// Update the data every SKIPRATE frames
 
-		const float framerate = 1 / TimerInstance.getDeltaTime();
+		const float frameDeltaTime = TimerInstance.getFrameDeltaTime();
+		const float framerate = frameDeltaTime > 0.0f ? 1.0f / frameDeltaTime : 0.0f;
 
 		myAverageFPS[myDataIndex] = framerate;
+		if (mySampleCount < MAX_DATA_COUNT)
+		{
+			mySampleCount++;
+		}
 
 		APP_VirtualPhysicalMemory();
 
@@ -77,16 +85,16 @@ void FrameStatistics::RenderImGUi()
 		myDataIndex++;
 	}
 
-	sum = std::accumulate(myAverageVirtualMemoryByApp, myAverageVirtualMemoryByApp + MAX_DATA_COUNT, sum) /
+	sum = std::accumulate(myAverageVirtualMemoryByApp, myAverageVirtualMemoryByApp + MAX_DATA_COUNT, 0.0f) /
 		  MAX_DATA_COUNT;
 	ImGui::Text("Total Virtual used by app: (%f)\n", sum);
 	ImGui::PlotLines("Virtual memory", &myAverageVirtualMemoryByApp[0], MAX_DATA_COUNT, myDataIndex);
 
-	sum = std::accumulate(myAverageMemoryByApp, myAverageMemoryByApp + MAX_DATA_COUNT, sum) / MAX_DATA_COUNT;
+	sum = std::accumulate(myAverageMemoryByApp, myAverageMemoryByApp + MAX_DATA_COUNT, 0.0f) / MAX_DATA_COUNT;
 	ImGui::Text("Total physcial memory used by app: (%f)\n", sum);
 	ImGui::PlotLines("Physical memory", &myAverageMemoryByApp[0], MAX_DATA_COUNT, myDataIndex);
 
-	sum = std::accumulate(myAverageCPUByApp, myAverageCPUByApp + MAX_DATA_COUNT, sum) / MAX_DATA_COUNT;
+	sum = std::accumulate(myAverageCPUByApp, myAverageCPUByApp + MAX_DATA_COUNT, 0.0f) / MAX_DATA_COUNT;
 	ImGui::Text("Total CPU usage by app: (%f)\n", sum);
 	ImGui::PlotLines("CPU usage", &myAverageCPUByApp[0], MAX_DATA_COUNT, myDataIndex);
 

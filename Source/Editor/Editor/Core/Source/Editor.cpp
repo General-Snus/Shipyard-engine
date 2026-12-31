@@ -538,7 +538,7 @@ int Editor::Run()
 	}
 
 	Render();
-
+	TimerInstance.UpdateFrame();
 
 	if (Input.IsKeyPressed(Keys::F7))
 	{
