@@ -3,7 +3,7 @@
 #include <mutex>
 #include <source_location>
 #include <stacktrace>
-#include <string> 
+#include <string>
 
 #include "Tools/Utilities/LinearAlgebra/Vector3.hpp"
 #include <deque>
@@ -30,8 +30,8 @@ public:
 
 	struct LogMsg
 	{
-		LogType         messageType;
-		std::string     message;
+		LogType messageType;
+		std::string message;
 		std::stacktrace trace;
 		int logNumber;
 	};
@@ -41,34 +41,34 @@ private:
 	struct logBuffer
 	{
 		std::deque<LogMsg> LoggedMessages;
-		unsigned            messagesCount{};
-		unsigned            warnCount{};
-		unsigned            errCount{};
-		unsigned            criticalCount{};
-		unsigned            successCount{};
+		unsigned messagesCount{};
+		unsigned warnCount{};
+		unsigned errCount{};
+		unsigned criticalCount{};
+		unsigned successCount{};
 
 		void Add(const LogMsg& msg)
 		{
 			switch (msg.messageType)
 			{
 				using enum LogType;
-				case message:
-					messagesCount++;
-					break;
-				case warning:
-					warnCount++;
-					break;
-				case error:
-					errCount++;
-					break;
-				case critical:
-					criticalCount++;
-					break;
-				case success:
-					successCount++;
-					break;
-				default:
-					break;
+			case message:
+				messagesCount++;
+				break;
+			case warning:
+				warnCount++;
+				break;
+			case error:
+				errCount++;
+				break;
+			case critical:
+				criticalCount++;
+				break;
+			case success:
+				successCount++;
+				break;
+			default:
+				break;
 			}
 			if (LoggedMessages.size() > maxsize)
 			{
@@ -82,13 +82,12 @@ private:
 
 public:
 	logBuffer m_Buffer;
-	bool      Create();
-	void      SetConsoleHandle(void* aHandle);
-	void      SetPrintToVSOutput(bool bNewValue);
-	void      Log(const char* aString, bool withNotice = false,
-				  const std::source_location& location = std::source_location::current());
+	bool Create();
+	void SetConsoleHandle(void* aHandle);
+	void SetPrintToVSOutput(bool bNewValue);
+	void Log(const char* aString, bool withNotice = false,
+			 const std::source_location& location = std::source_location::current());
 	static Color GetColor(LogType type);
-
 
 
 	void Log(const std::string& aString, bool withNotice = false,
@@ -115,7 +114,7 @@ public:
 				  const std::source_location& location = std::source_location::current());
 
 	static void NewLine();
-	void        Clear();
+	void Clear();
 
 	void* GetHandle() const
 	{
@@ -146,7 +145,7 @@ public:
 	}
 
 	template <typename... Args>
-	void ErrC(Args&& ... args)
+	void ErrC(Args&&... args)
 	{
 		std::ostringstream stream;
 		(stream << ... << std::forward<Args>(args));
@@ -157,14 +156,14 @@ public:
 	{
 		return readyToWrite;
 	}
+
 private:
 	void* myHandle = nullptr;
-	bool                             shouldPrintToOutput = false;
-	bool                             isInitialized = false;
-	std::string                      myNamespace;
-	std::mutex                       readyToWrite;
+	bool shouldPrintToOutput = false;
+	bool isInitialized = false;
+	std::string myNamespace;
+	std::mutex readyToWrite;
 	[[nodiscard]] static std::string Timestamp();
 };
 
 ENABLE_ENUM_BITWISE_OPERATORS(LoggerService::LogType)
-

@@ -52,7 +52,7 @@ bool AIController::Update(GameObject input)
 	return true;
 }
 
-void AIController::Recieve(const AIEvent& aEvent)
+void AIController::Receive(const AIEvent& aEvent)
 {
 	aEvent;
 }

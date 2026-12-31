@@ -37,7 +37,7 @@ bool SeparationController::Update(GameObject input)
 }
 
 
-void SeparationController::Recieve(const AIEvent& aEvent)
+void SeparationController::Receive(const AIEvent& aEvent)
 {
 	aEvent;
 }

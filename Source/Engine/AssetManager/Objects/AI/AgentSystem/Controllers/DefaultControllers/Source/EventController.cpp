@@ -25,7 +25,7 @@ bool EventController::Update(GameObject input)
 	return true;
 }
 
-void EventController::Recieve(const AIEvent& aEvent)
+void EventController::Receive(const AIEvent& aEvent)
 {
 	if (aEvent.type == eAIEvent::playerHacking)
 	{

@@ -32,5 +32,5 @@ public:
 		return data;
 	}
 
-	constexpr static eNetMessageType type = eNetMessageType::HearthBeat;
+	constexpr static eNetMessageType type = eNetMessageType::HeartBeat;
 };

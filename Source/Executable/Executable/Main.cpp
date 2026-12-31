@@ -87,7 +87,6 @@ void CreateMiniDump(EXCEPTION_POINTERS* someExceptionPointers)
 	WCHAR szFileName[MAX_PATH];
 	WCHAR szDirectoryName[MAX_PATH];
 	const WCHAR* szAppName = L"Shipyard";
-	;
 	DWORD dwBufferSize = MAX_PATH;
 	HANDLE hDumpFile;
 	SYSTEMTIME sysTime;

@@ -29,7 +29,6 @@ struct Vertex
 	Vertex(Vector3f aPosition, Vector4f aColor, Vector2f aUV, Vector3f aNormal, Vector3f aTangent,
 		   Vector4<unsigned int> aBoneIds, Vector4f aBoneWeights)
 	{
-		;
 		aBoneIds;
 		aBoneWeights;
 		myPosition.x = aPosition.x;

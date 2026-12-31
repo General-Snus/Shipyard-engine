@@ -1,7 +1,7 @@
 #include "Logging.h"
 
 #include "Tools/ImGui/imgui_notify.h"
-#include "Windows.h" 
+#include "Windows.h"
 #include <filesystem>
 #include <iomanip>
 #include <iostream>
@@ -30,7 +30,7 @@ bool LoggerService::Create()
 	isInitialized = true;
 	SetConsoleHandle(GetConsoleWindow());
 	Success("Logging started");
-	//LOGGER.m_Buffer.LoggedMessages.resize(maxsize+1);
+	// LOGGER.m_Buffer.LoggedMessages.resize(maxsize+1);
 	return true;
 }
 
@@ -54,18 +54,18 @@ Color LoggerService::GetColor(LogType type)
 	switch (type)
 	{
 		using enum LoggerService::LogType;
-		case message:
-			return { 1.0f, 1.0f, 1.0f };
-		case warning:
-			return { 1.0f, 1.0f, 0.0f };
-		case error:
-			return { 1.0f, 0.5f, 0.5f };
-		case critical:
-			return { 1.0f, 0.0f, 0.0f };
-		case success:
-			return { 0.0f, 1.0f, 0.0f };
-		default:
-			std::unreachable();
+	case message:
+		return {1.0f, 1.0f, 1.0f};
+	case warning:
+		return {1.0f, 1.0f, 0.0f};
+	case error:
+		return {1.0f, 0.5f, 0.5f};
+	case critical:
+		return {1.0f, 0.0f, 0.0f};
+	case success:
+		return {0.0f, 1.0f, 0.0f};
+	default:
+		std::unreachable();
 	}
 }
 
@@ -77,7 +77,7 @@ void LoggerService::Log(const std::string& aString, bool withNotice, const std::
 
 		if (withNotice)
 		{
-			ImGui::Notify({ ImGuiToastType::Info, aString.c_str() });
+			ImGui::Notify({ImGuiToastType::Info, aString.c_str()});
 		}
 
 		if (shouldPrintToOutput)
@@ -114,7 +114,7 @@ void LoggerService::Warn(const std::string& aString, bool withNotice, const std:
 
 		if (withNotice)
 		{
-			ImGui::Notify({ ImGuiToastType::Warning, aString.c_str() });
+			ImGui::Notify({ImGuiToastType::Warning, aString.c_str()});
 		}
 
 		if (shouldPrintToOutput)
@@ -150,7 +150,7 @@ void LoggerService::Err(const std::string& aString, bool withNotice, const std::
 
 		if (withNotice)
 		{
-			ImGui::Notify({ ImGuiToastType::Error, aString.c_str() });
+			ImGui::Notify({ImGuiToastType::Error, aString.c_str()});
 		}
 
 		if (shouldPrintToOutput)
@@ -178,7 +178,7 @@ void LoggerService::Err(const std::string& aString, bool withNotice, const std::
 		}
 
 		std::wcout << "file: " << location.file_name() << '(' << location.line() << ':' << location.column() << ") `"
-			<< location.function_name() << std::endl;
+				   << location.function_name() << std::endl;
 	}
 }
 
@@ -191,7 +191,7 @@ void LoggerService::ErrTrace(const std::string& aString, bool withNotice, const 
 
 		if (withNotice)
 		{
-			ImGui::Notify({ ImGuiToastType::Error, aString.c_str() });
+			ImGui::Notify({ImGuiToastType::Error, aString.c_str()});
 		}
 
 		if (shouldPrintToOutput)
@@ -220,7 +220,7 @@ void LoggerService::ErrTrace(const std::string& aString, bool withNotice, const 
 		}
 
 		std::wcout << "file: " << location.file_name() << '(' << location.line() << ':' << location.column() << ") `"
-			<< location.function_name() << std::endl;
+				   << location.function_name() << std::endl;
 	}
 }
 
@@ -232,7 +232,7 @@ void LoggerService::Success(const std::string& aString, bool withNotice, const s
 
 		if (withNotice)
 		{
-			ImGui::Notify({ ImGuiToastType::Success, aString.c_str() });
+			ImGui::Notify({ImGuiToastType::Success, aString.c_str()});
 		}
 
 		if (shouldPrintToOutput)
@@ -259,8 +259,8 @@ void LoggerService::Success(const std::string& aString, bool withNotice, const s
 	}
 }
 
-void LoggerService::Critical(const std::exception& anException, unsigned aLevel,
-							 bool withNotice, const std::source_location& location)
+void LoggerService::Critical(const std::exception& anException, unsigned aLevel, bool withNotice,
+							 const std::source_location& location)
 {
 	if (isInitialized)
 	{
@@ -268,7 +268,7 @@ void LoggerService::Critical(const std::exception& anException, unsigned aLevel,
 
 		if (withNotice)
 		{
-			ImGui::Notify({ ImGuiToastType::Error, anException.what() });
+			ImGui::Notify({ImGuiToastType::Error, anException.what()});
 		}
 		if (shouldPrintToOutput)
 		{
@@ -297,7 +297,7 @@ void LoggerService::Critical(const std::exception& anException, unsigned aLevel,
 		}
 
 		std::wcout << "file: " << location.file_name() << '(' << location.line() << ':' << location.column() << ") `"
-			<< location.function_name() << std::endl;
+				   << location.function_name() << std::endl;
 
 		try
 		{
@@ -327,7 +327,7 @@ void LoggerService::Critical(const std::string& anExceptionText, unsigned aLevel
 
 		if (withNotice)
 		{
-			ImGui::Notify({ ImGuiToastType::Error, anExceptionText.c_str() });
+			ImGui::Notify({ImGuiToastType::Error, anExceptionText.c_str()});
 		}
 
 		if (shouldPrintToOutput)
@@ -349,8 +349,8 @@ void LoggerService::Critical(const std::string& anExceptionText, unsigned aLevel
 			SetConsoleTextAttribute(myHandle, FOREGROUND_RED | FOREGROUND_INTENSITY);
 			std::wcout << " " << anExceptionText.c_str() << "\n";
 			SetConsoleTextAttribute(myHandle, FOREGROUND_RED | FOREGROUND_GREEN | FOREGROUND_BLUE);
-			std::wcout << "file: " << location.file_name() << '(' << location.line() << ':' << location.column() << ") `"
-				<< location.function_name() << std::endl;
+			std::wcout << "file: " << location.file_name() << '(' << location.line() << ':' << location.column()
+					   << ") `" << location.function_name() << std::endl;
 		}
 
 		throw std::exception(anExceptionText.c_str());

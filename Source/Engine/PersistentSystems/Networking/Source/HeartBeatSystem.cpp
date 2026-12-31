@@ -6,9 +6,9 @@
 #include "Tools/Utilities/Color.h"
 #include "Engine/GraphicsEngine/Renderer.h"
 
-bool HeartBeatSystem::RecieveMessage(NetworkRunner& runner, const RecievedMessage& msg)
+bool HeartBeatSystem::ReceiveMessage(NetworkRunner& runner, const ReceivedMessage& msg)
 {
-	if (msg.message.myType != eNetMessageType::HearthBeat)
+	if (msg.message.myType != eNetMessageType::HeartBeat)
 	{
 		return false;
 	}
@@ -62,7 +62,7 @@ bool HeartBeatSystem::RecieveMessage(NetworkRunner& runner, const RecievedMessag
 
 		float msRoundTrip = (float) std::chrono::duration_cast<std::chrono::microseconds>(tripTime).count() / 1000.f;
 		roundTripBuffer.Add(msRoundTrip);
-		lastRecievedHearthBeatMessage = now;
+		lastReceivedHeartBeatMessage = now;
 
 		GetRenderer().debugDrawer.AddDebugSphere(data.aoi.area.Center, data.aoi.area.Radius,
 												 ColorManagerInstance.GetColor("Red"), .01f);
@@ -104,7 +104,6 @@ void HeartBeatSystem::Update(NetworkRunner& runner)
 float HeartBeatSystem::rtt() const
 {
 	return float(roundTripBuffer.Sum()) / roundTripBuffer.Count();
-	;
 }
 
 float HeartBeatSystem::downlinkRate() const

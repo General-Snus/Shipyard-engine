@@ -22,18 +22,17 @@ class Remote
 	friend class NetworkSettings;
 	friend class ReplicationLayer;
 	friend class NetworkSettings;
-	struct RemoteRecievedMessage
+	struct RemoteReceivedMessage
 	{
 		NetMessage message;
 		NetAddress from;
 	};
-	;
 
 	NetAddress serverUDPAddress;
 	NetworkConnection remoteConnection;
 	bool isConnected;
 
-	const std::vector<RemoteRecievedMessage>& Read();
+	const std::vector<RemoteReceivedMessage>& Read();
 	void Close();
 	void Consume();
 	void TryUDPConnection(NetAddress serverAddress);
@@ -50,7 +49,7 @@ private:
 	NetworkedId Player;
 
 	bool hasConnectedOverUDP = false;
-	TimePoint lastRecievedMessageTime;
+	TimePoint lastReceivedMessageTime;
 	TimePoint lastHeartbeatTime;
 	Duration roundTrip;
 	CircularBuffer<float, 15> roundTripBuffer;
@@ -58,7 +57,7 @@ private:
 	mutable std::atomic<int> readDataPerFrame; // I want it to be sent as const and this is threadsafe anyhow
 	mutable std::atomic<int> sentDataPerFrame; // I want it to be sent as const and this is threadsafe anyhow
 
-	std::vector<RemoteRecievedMessage> messages;
+	std::vector<RemoteReceivedMessage> messages;
 	std::mutex messageMutex;
 	std::jthread receiveTCP;
 

@@ -8,7 +8,7 @@ public:
 	reflectable(AIController) explicit AIController(MultipleTargets_PollingStation* aTargetsPollingStation,
 													MultipleTargets_PollingStation* formationStation);
 	bool Update(GameObject input) override;
-	void Recieve(const AIEvent& aEvent) override;
+	void Receive(const AIEvent& aEvent) override;
 	bool ComponentRequirement(GameObject input) override;
 
 private:

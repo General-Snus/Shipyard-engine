@@ -1,7 +1,7 @@
 #include "AssetManager.pch.h"
 #include "../Controller.h"
 
-void Controller::Recieve(const AIEvent& aEvent)
+void Controller::Receive(const AIEvent& aEvent)
 {
 	aEvent;
 }

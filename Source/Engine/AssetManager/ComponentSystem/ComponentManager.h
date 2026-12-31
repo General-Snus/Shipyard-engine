@@ -65,7 +65,7 @@ template <class T>
 class ComponentManager : public ComponentManagerBase
 {
 public:
-	ComponentManager(GameObjectManager* manager) : ComponentManagerBase(manager, refl::reflect<T>().name.str()) {};
+	ComponentManager(GameObjectManager* manager) : ComponentManagerBase(manager, refl::reflect<T>().name.str()){};
 
 	~ComponentManager() = default;
 	void Destroy() override;

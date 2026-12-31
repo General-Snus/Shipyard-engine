@@ -31,9 +31,7 @@ inline MainCamera::MainCamera(Vector3f aPosition, Vector3f aRotation)
 
 	Vector3f RightAxis = {1, 0, 0};
 	Vector3f DownAxis = {0, -1, 0};
-	;
 	Vector3f ForwardAxis = {0, 0, 1};
-	;
 	for (int i = 0; i < 3; i++)
 	{
 		myTransform(1, i + 1) = RightAxis[i];

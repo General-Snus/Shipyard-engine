@@ -19,7 +19,7 @@ enum class eNetMessageType : unsigned char
 	DestroyObjectMessage,
 	QueryObjectStatus,
 	ObjectStatus,
-	HearthBeat,
+	HeartBeat,
 	Count
 };
 
@@ -35,7 +35,7 @@ constexpr size_t NETMESSAGE_BUFFERSIZE = (MAX_NETMESSAGE_SIZE - NETMESSAGE_HEADE
 using TimePoint = std::chrono::high_resolution_clock::time_point;
 using Duration = std::chrono::high_resolution_clock::duration;
 
-// Recieve directly into NetMessage address please..
+// Receive directly into NetMessage address please..
 
 class NetMessage
 {
@@ -85,7 +85,7 @@ public:
 };
 
 
-struct RecievedMessage
+struct ReceivedMessage
 {
 	NetMessage message;
 	NetAddress from;

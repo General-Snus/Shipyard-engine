@@ -10,7 +10,7 @@ public:
 	reflectable(SeparationController);
 	explicit SeparationController(MultipleTargets_PollingStation* station, GameObject componentCheck);
 	bool Update(GameObject input) override;
-	void Recieve(const AIEvent& aEvent) override;
+	void Receive(const AIEvent& aEvent) override;
 
 private:
 };

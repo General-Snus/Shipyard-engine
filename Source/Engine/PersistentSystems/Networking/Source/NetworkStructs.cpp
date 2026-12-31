@@ -77,7 +77,6 @@ NetworkConnection::Status NetworkConnection::StartAsServer(NetAddress serverAddr
 	sockaddr_in udpServerAddr{};
 	udpServerAddr.sin_family = AF_INET;
 	udpServerAddr.sin_addr.S_un.S_addr = htonl(INADDR_ANY);
-	;
 	udpServerAddr.sin_port = htons(DEFAULT_PORT);
 
 	if (bind(UDPSocket, (sockaddr*) &udpServerAddr, sizeof(sockaddr_in)) == SOCKET_ERROR)
@@ -144,7 +143,6 @@ NetworkConnection::Status NetworkConnection::StartAsClient(NetAddress serverAddr
 	// }
 
 	return status = Status::initializedAsClient;
-	;
 }
 
 NetworkConnection::Status NetworkConnection::StartAsRemoteConnection(NetAddress remote, NetworkSocket socket)
@@ -175,7 +173,6 @@ NetworkConnection::Status NetworkConnection::OpenSockets(SessionConfiguration cf
 	hints.ai_socktype = SOCK_DGRAM;
 	hints.ai_protocol = IPPROTO_UDP;
 	hints.ai_flags = AI_PASSIVE;
-	auto t = cfg.address;
 	iResult = getaddrinfo(LOCALHOST, std::format("{}", DEFAULT_PORT).c_str(), &hints, &result);
 
 	UDPSocket = socket(hints.ai_family, hints.ai_socktype, hints.ai_protocol);
@@ -395,12 +392,12 @@ int NetworkConnection::ReceiveTCP(NetMessage* message, NetAddress* receivedFrom,
 	if (receivedLength == 0 && bufferSize != 0)
 	{
 		LOGGER.Err("Connection has been closed by peer");
-		return -2; // This isnt a error per say but recieveTCP fails so returning socketerror makes sense
+		return -2; // This isnt a error per say but receiveTCP fails so returning socketerror makes sense
 	}
 
 	if (receivedLength == SOCKET_ERROR || receivedLength > MAX_NETMESSAGE_SIZE)
 	{
-		LOGGER.ErrC("Failed to recieve TCP message ", GetWSAErrorString(WSAGetLastError()));
+		LOGGER.ErrC("Failed to receive TCP message ", GetWSAErrorString(WSAGetLastError()));
 		return WSAGetLastError();
 	}
 	else
@@ -637,7 +634,6 @@ std::string GetWSAErrorString(int error)
 		CASE(WSANO_DATA)
 	default: {
 		return std::format("Not a Winsock error (%d)", error);
-		;
 	}
 	}
 }

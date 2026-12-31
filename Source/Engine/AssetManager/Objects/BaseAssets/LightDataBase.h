@@ -25,7 +25,6 @@ public:
 	int shadowMapIndex = -1;
 
 	alignas(4) bool castShadow = true;
-	;
 	int32_t padding8bytes{};
 
 	Matrix lightView{};

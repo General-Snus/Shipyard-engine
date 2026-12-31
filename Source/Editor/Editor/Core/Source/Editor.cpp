@@ -242,7 +242,6 @@ static void SetupImGuiStyle(Theme theme)
 			style.Colors[ImGuiCol_ScrollbarGrab] = Detail.GetRGBA();
 			style.Colors[ImGuiCol_ScrollbarGrabActive] = Vector4f(Detail.GetRGB() * onClick, 1.0f);
 			style.Colors[ImGuiCol_ScrollbarGrabHovered] = Vector4f(Detail.GetRGB() * onHover, 1.0f);
-			;
 
 			style.Colors[ImGuiCol_CheckMark] = Detail.GetRGBA();
 			style.Colors[ImGuiCol_SliderGrab] = Detail.GetRGBA();

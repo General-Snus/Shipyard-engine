@@ -290,7 +290,6 @@ void Markdown(const std::string& markdown_)
 	mdConfig.headingFormats[1] = {H2, true};
 	mdConfig.headingFormats[2] = {H3, false};
 	mdConfig.userData = nullptr;
-	;
 	ImGui::Markdown(markdown_.c_str(), markdown_.length(), mdConfig);
 }
 

@@ -46,6 +46,6 @@ void AIEventManager::DispatchEvent(const AIEvent& aEvent)
 {
 	for (const auto& i : this->eventListener[aEvent.type])
 	{
-		i->Recieve(aEvent);
+		i->Receive(aEvent);
 	}
 }

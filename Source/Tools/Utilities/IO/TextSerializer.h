@@ -2,22 +2,28 @@
 #include "Serializer.h"
 #include <External\nlohmann\json.hpp>
 
-class TextWriterBackend {
-
+class TextWriterBackend
+{
 };
 
-class MemoryBackend :TextWriterBackend {
-
+class MemoryBackend : TextWriterBackend
+{
 };
 
-class FileBackend : TextWriterBackend {
-
+class FileBackend : TextWriterBackend
+{
 };
 
-class TextSerializer : Serializer {
+class TextSerializer : Serializer
+{
 public:
-	TextSerializer(TextWriterBackend* writerBackend) : writerImplementation(writerBackend) {}
-	bool IsBinary() const override { return false; };
+	TextSerializer(TextWriterBackend* writerBackend) : writerImplementation(writerBackend)
+	{
+	}
+	bool IsBinary() const override
+	{
+		return false;
+	};
 	virtual void BeginObject(const char* name) = 0;
 	virtual void EndObject() = 0;
 	virtual ~TextSerializer() = default;
@@ -27,20 +33,24 @@ public:
 	TextWriterBackend* writerImplementation;
 };
 
-class JsonArchive : public TextSerializer {
+class JsonArchive : public TextSerializer
+{
 public:
-
-
 private:
 	nlohmann::json jsonOut;
 };
 
 
-
-class TextDeserializer : Deserializer {
+class TextDeserializer : Deserializer
+{
 public:
-	TextDeserializer() {}
-	bool IsBinary() const override { return false; };
+	TextDeserializer()
+	{
+	}
+	bool IsBinary() const override
+	{
+		return false;
+	};
 	virtual void BeginObject(const char* name) = 0;
 	virtual void EndObject() = 0;
 	virtual ~TextDeserializer() = default;

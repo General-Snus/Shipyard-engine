@@ -55,7 +55,6 @@ public:
 	{
 		return myManager->GetName(myID);
 	};
-	;
 
 	void SetName(const std::string& name) const
 	{

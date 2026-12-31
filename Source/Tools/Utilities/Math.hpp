@@ -56,10 +56,8 @@ class Levenshtein
 
 public:
 	static size_t maxSize(const std::string& aS1, const std::string& aS2);
-	;
 
 	static size_t distance(const std::string& aS1, const std::string& aS2);
-	;
 };
 
 class RandomEngine

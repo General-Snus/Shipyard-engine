@@ -32,7 +32,7 @@ bool WanderController::Update(GameObject input)
 	return true;
 }
 
-void WanderController::Recieve(const AIEvent& aEvent)
+void WanderController::Receive(const AIEvent& aEvent)
 {
 	aEvent;
 }

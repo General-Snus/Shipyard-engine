@@ -24,7 +24,6 @@ void ServiceLocator::SyncInstances(ServiceLocator& locator)
 
 void* ServiceLocator::OpenOrCreateSharedMemory()
 {
-	;
 	std::wstring name =
 		L"ServiceLocatorSharedMemory_" + std::format(L"{}-{}", Math::RandomEngine::randomInRange<int>(INT_MIN, INT_MAX),
 													 Math::RandomEngine::randomInRange<int>(INT_MIN, INT_MAX));

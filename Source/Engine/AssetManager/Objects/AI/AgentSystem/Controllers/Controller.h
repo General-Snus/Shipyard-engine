@@ -19,7 +19,7 @@ class Controller : public Reflectable<Controller>, public AvailableInInspector
 public:
 	reflectable(Controller);
 	virtual bool Update(GameObject input) = 0;
-	virtual void Recieve(const AIEvent& aEvent);
+	virtual void Receive(const AIEvent& aEvent);
 	virtual bool ComponentRequirement(GameObject input);
 
 protected:

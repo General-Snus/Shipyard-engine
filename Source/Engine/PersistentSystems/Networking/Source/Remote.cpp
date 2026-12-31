@@ -16,13 +16,13 @@ void Remote::Close()
 	hasConnectedOverUDP = false;
 	nickname = "RemoteNickname";
 	id = NetworkedId{};
-	lastRecievedMessageTime = {};
+	lastReceivedMessageTime = {};
 	lastHeartbeatTime = {};
 	roundTrip = {};
 	Consume();
 }
 
-const std::vector<Remote::RemoteRecievedMessage>& Remote::Read()
+const std::vector<Remote::RemoteReceivedMessage>& Remote::Read()
 {
 	std::scoped_lock remoteLock(messageMutex);
 	return messages;
@@ -68,12 +68,12 @@ Networking::AreaOfInterest Remote::GetAreaOfInterest() const
 void Remote::collectReceivedMessages(std::stop_token stop_token)
 {
 	NetMessage incomingMessage;
-	NetAddress recievedFromAddress;
+	NetAddress receivedFromAddress;
 
 	OPTICK_THREAD("Remote::collectReceivedMessages");
 	while (!stop_token.stop_requested())
 	{
-		int error = remoteConnection.ReceiveTCP(&incomingMessage, &recievedFromAddress);
+		int error = remoteConnection.ReceiveTCP(&incomingMessage, &receivedFromAddress);
 		if (error == ReceiveSuccessful)
 		{
 			std::scoped_lock lock(messageMutex);
@@ -86,8 +86,8 @@ void Remote::collectReceivedMessages(std::stop_token stop_token)
 				id = message.GetId();
 			}
 
-			lastRecievedMessageTime = std::chrono::high_resolution_clock::now();
-			RemoteRecievedMessage recv{incomingMessage, recievedFromAddress};
+			lastReceivedMessageTime = std::chrono::high_resolution_clock::now();
+			RemoteReceivedMessage recv{incomingMessage, receivedFromAddress};
 
 			messages.emplace_back(recv);
 		}

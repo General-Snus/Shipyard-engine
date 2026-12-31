@@ -11,7 +11,7 @@ namespace physx
 {
 class PxShape;
 class PxRigidStatic;
-}
+} // namespace physx
 
 class cPhysXStaticBody : public Reflectable<cPhysXStaticBody>, public Component, SerializableTag
 {
