@@ -373,9 +373,8 @@ void Renderer::EndFrame(Viewport* gamePort)
 	OPTICK_GPU_CONTEXT(presentList->GetGraphicsCommandList().Get());
 	presentList->TransitionBarrier(GetGPU().GetCurrentBackBuffer(), D3D12_RESOURCE_STATE_PRESENT);
 	commandlists.emplace_back(presentList);
-	commandQueue->ExecuteCommandList(commandlists);
 
-	GetGPU().Present();
+	GetGPU().SubmitFrame(std::move(commandlists));
 	commandlists.clear();
 }
 

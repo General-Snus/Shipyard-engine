@@ -141,6 +141,11 @@ bool GPU::Initialize(HWND aWindowHandle, bool enableDeviceDebug, Vector2ui backb
 	m_FrameIndex = m_Swapchain->m_SwapChain->GetCurrentBackBufferIndex();
 
 	ResizeBackbuffer(backbufferResolution);
+
+	if (m_UseRenderThread)
+	{
+		m_RenderThread = std::jthread([this](std::stop_token st) { RenderThreadFunction(st); });
+	}
 	return true;
 }
 
@@ -154,6 +159,12 @@ Ref<ID3D12InfoQueue> GPU::QueryInfoQueue()
 
 bool GPU::UnInitialize()
 {
+	if (m_RenderThread.joinable())
+	{
+		m_RenderThread.request_stop();
+		m_RenderThread.join();
+	}
+
 	WaitForIdle();
 
 	m_DirectCommandQueue->Destroy();
@@ -187,6 +198,13 @@ void GPU::ResizeBackbuffer(Vector2ui resolution)
 		return;
 	}
 
+	const bool wasRenderThreadRunning = m_RenderThread.joinable();
+	if (wasRenderThreadRunning)
+	{
+		m_RenderThread.request_stop();
+		m_RenderThread.join();
+	}
+
 	WaitForIdle();
 	m_FrameIndex = m_Swapchain->m_SwapChain->GetCurrentBackBufferIndex();
 
@@ -208,13 +226,46 @@ void GPU::ResizeBackbuffer(Vector2ui resolution)
 	m_Swapchain->Resize(resolution);
 	m_FrameIndex = m_Swapchain->m_SwapChain->GetCurrentBackBufferIndex();
 	UpdateRenderTargetViews(m_Device, m_Swapchain->m_SwapChain);
+
+	m_FramesSubmitted = m_FrameIndex;
+	m_FramesPresented = m_FrameIndex;
+	for (auto& fence : m_FenceValues)
+	{
+		fence.store(0);
+	}
+
+	if (wasRenderThreadRunning)
+	{
+		m_RenderThread = std::jthread([this](std::stop_token st) { RenderThreadFunction(st); });
+	}
 }
 
 void GPU::StartNewFrame()
 {
-	m_FrameIndex = m_Swapchain->m_SwapChain->GetCurrentBackBufferIndex();
-	GraphicsMemory::Get().Commit(m_DirectCommandQueue->GetCommandQueue().Get());
-	m_DirectCommandQueue->WaitForFenceValue(m_FenceValues[m_FrameIndex]);
+	if (!m_UseRenderThread)
+	{
+		m_FrameIndex = m_Swapchain->m_SwapChain->GetCurrentBackBufferIndex();
+		const uint64_t fenceValue = m_FenceValues[m_FrameIndex].load();
+		if (fenceValue != 0)
+		{
+			m_DirectCommandQueue->WaitForFenceValue(fenceValue);
+		}
+		return;
+	}
+
+	const uint32_t submitted = m_FramesSubmitted.load();
+	while (m_FramesPresented.load() + m_FrameCount <= submitted)
+	{
+		std::this_thread::yield();
+	}
+
+	m_FrameIndex = submitted % m_FrameCount;
+
+	const uint64_t fenceValue = m_FenceValues[m_FrameIndex].load();
+	if (fenceValue != 0)
+	{
+		m_DirectCommandQueue->WaitForFenceValue(fenceValue);
+	}
 }
 void GPU::Present(unsigned aSyncInterval)
 {
@@ -263,7 +314,52 @@ void GPU::Present(unsigned aSyncInterval)
 	OPTICK_CATEGORY("Present", Optick::Category::Wait);
 	Helpers::ThrowIfFailed(m_Swapchain->m_SwapChain->Present(aSyncInterval, 0));
 #endif
-	m_FenceValues[m_FrameIndex] = m_DirectCommandQueue->Signal();
+}
+
+void GPU::SubmitFrame(std::vector<std::shared_ptr<CommandList>> commandLists)
+{
+	if (!m_UseRenderThread)
+	{
+		const uint64_t fenceValue = m_DirectCommandQueue->ExecuteCommandList(commandLists);
+		m_FenceValues[m_FrameIndex].store(fenceValue);
+		Present();
+		return;
+	}
+
+	const uint32_t frameIndex = m_FramesSubmitted.load() % m_FrameCount;
+	m_PendingFrames.Push({std::move(commandLists), frameIndex});
+	m_FramesSubmitted++;
+}
+
+void GPU::RenderThreadFunction(std::stop_token stopToken)
+{
+	OPTICK_THREAD("RenderThread");
+
+	while (!stopToken.stop_requested())
+	{
+		FrameSubmission frame;
+		if (m_PendingFrames.TryPop(frame))
+		{
+			if (frame.commandLists.empty())
+			{
+				m_FramesPresented++;
+				continue;
+			}
+
+			OPTICK_EVENT("RenderThreadFrame");
+
+			const uint64_t fenceValue = m_DirectCommandQueue->ExecuteCommandList(frame.commandLists);
+			m_FenceValues[frame.frameIndex].store(fenceValue);
+
+			Present();
+
+			m_FramesPresented++;
+		}
+		else
+		{
+			std::this_thread::yield();
+		}
+	}
 }
 
 void GPU::UpdateBufferResource(const CommandList& commandList, ID3D12Resource** pDestinationResource,
@@ -563,7 +659,7 @@ void GPUSwapchain::Create(HWND hwnd, Ref<ID3D12CommandQueue>, UINT Width, UINT H
 	m_Desc.BufferCount = bufferCount;
 	m_Desc.Scaling = DXGI_SCALING_STRETCH;
 	m_Desc.SwapEffect = DXGI_SWAP_EFFECT_FLIP_DISCARD;
-	m_Desc.Flags = DXGI_SWAP_CHAIN_FLAG_ALLOW_MODE_SWITCH | DXGI_SWAP_CHAIN_FLAG_ALLOW_TEARING;
+	m_Desc.Flags = DXGI_SWAP_CHAIN_FLAG_ALLOW_MODE_SWITCH | DXGI_SWAP_CHAIN_FLAG_FRAME_LATENCY_WAITABLE_OBJECT;
 	m_Desc.AlphaMode = DXGI_ALPHA_MODE_UNSPECIFIED;
 
 	Ref<IDXGISwapChain1> swapChain;
@@ -576,6 +672,8 @@ void GPUSwapchain::Create(HWND hwnd, Ref<ID3D12CommandQueue>, UINT Width, UINT H
 	}
 	m_SwapChain.Reset();
 	Helpers::ThrowIfFailed(swapChain.As(&m_SwapChain));
+
+	Helpers::ThrowIfFailed(m_SwapChain->SetMaximumFrameLatency(2));
 
 	auto clearcolor = Vector4f(0, 0, 1, 1);
 	if (!ColorManagerInstance.GetColor("ClearColor", clearcolor))

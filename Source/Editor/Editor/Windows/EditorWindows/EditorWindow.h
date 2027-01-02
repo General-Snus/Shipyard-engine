@@ -16,6 +16,7 @@ public:
 	void Redo();
 	void Undo();
 	bool m_KeepWindow = true;
+	bool IsVisible = false;
 
 	const ImGuiWindowFlags_ flags;
 	const char* name;

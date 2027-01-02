@@ -17,8 +17,13 @@
 #include <DirectX/XTK/Inc/GraphicsMemory.h>
 #include <Tools/Utilities/System/SingletonTemplate.h> 
 #include <array> 
+#include <atomic>
 #include <d3d12.h>
-#include <dxgi1_6.h> 
+#include <dxgi1_6.h>
+#include <memory>
+#include <thread>
+#include <vector>
+#include "ThreadSafeQueue.h" 
 
 class GPUSupport
 {
@@ -50,6 +55,9 @@ public:
 	void WaitForIdle() const;
 	void StartNewFrame();
 	void Present(unsigned aSyncInterval = 0);
+
+	void SubmitFrame(std::vector<std::shared_ptr<CommandList>> commandLists);
+	bool m_UseRenderThread = true;
 
 	void UpdateBufferResource(const CommandList& commandList, ID3D12Resource** pDestinationResource,
 							  ID3D12Resource** pIntermediateResource, size_t    numElements, size_t elementSize,
@@ -115,8 +123,21 @@ public:
 	std::array<Texture, m_FrameCount> m_renderTargets;
 
 	std::mutex                 lockForTextureLoad{};
-	std::array<uint64_t, m_FrameCount> m_FenceValues = {};
+	std::array<std::atomic<uint64_t>, m_FrameCount> m_FenceValues = {};
 	D3D_ROOT_SIGNATURE_VERSION m_FeatureData{};
+
+	struct FrameSubmission
+	{
+		std::vector<std::shared_ptr<CommandList>> commandLists;
+		uint32_t frameIndex;
+	};
+
+	void RenderThreadFunction(std::stop_token stopToken);
+
+	ThreadSafeQueue<FrameSubmission> m_PendingFrames;
+	std::jthread m_RenderThread;
+	std::atomic<uint32_t> m_FramesSubmitted{0};
+	std::atomic<uint32_t> m_FramesPresented{0};
 
 #if (USE_NSIGHT_AFTERMATH)
 	UINT64 m_frameCounter;

@@ -105,7 +105,11 @@ bool Viewport::IsRenderReady() const
 		return camera ? camera->IsActive() : false;
 	}
 
-	// Return only true if the local camera is valid and it is visible in imgui
+	if (!GetEditor().GetIsGUIActive())
+	{
+		return false;
+	}
+
 	return true;
 }
 
@@ -216,7 +220,6 @@ void Viewport::RenderImGUi()
 	const std::vector<GameObject>& selectedObjects = GetEditor().GetSelectedGameObjects();
 	RenderToolbar();
 	isWindowFocused = ImGui::IsWindowFocused();
-	IsVisible = ImGui::IsItemVisible();
 
 	// Unsure why Imgui somethimes think available region is negative
 	scaledResolution = {ImGui::GetContentRegionAvail().x, ImGui::GetContentRegionAvail().y};

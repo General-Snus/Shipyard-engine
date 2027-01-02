@@ -921,8 +921,11 @@ void Editor::TopBar()
 		if (windows && windows->m_KeepWindow)
 		{
 			ImGui::PushID(windows->uniqueID);
-			ImGui::Begin(windows->name, &windows->m_KeepWindow, windows->flags);
-			windows->RenderImGUi();
+			windows->IsVisible = ImGui::Begin(windows->name, &windows->m_KeepWindow, windows->flags);
+			if (windows->IsVisible)
+			{
+				windows->RenderImGUi();
+			}
 			ImGui::End();
 			ImGui::PopID();
 		}

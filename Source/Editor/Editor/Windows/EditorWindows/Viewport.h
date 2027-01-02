@@ -52,7 +52,6 @@ private:
 
 	Vector2f cursorPositionInViewPort;
 	bool isGameViewport = false;
-	bool IsVisible = true;
 	bool isWindowFocused = false;
 	bool IsMouseHoverering = false;
 	Camera editorCamera;
