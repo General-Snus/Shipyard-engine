@@ -4,8 +4,6 @@
 #include <Tools/Utilities/Game/Timer.h>
 #include <Tools/Utilities/Math.hpp>
 #include <Windows.h>
-#include <numeric>
-#include <pdh.h>
 
 #include "Psapi.h" // this fucked up header is not compatible in order apparently
 #pragma comment(lib, "pdh.lib")
@@ -33,7 +31,29 @@ void FrameStatistics::Initialize()
 	GetProcessTimes(self, &ftime, &ftime, &fsys, &fuser);
 	memcpy(&lastSysCPU, &fsys, sizeof(FILETIME));
 	memcpy(&lastUserCPU, &fuser, sizeof(FILETIME));
+
+	if (PdhOpenQuery(nullptr, NULL, &m_pdhQuery) == ERROR_SUCCESS)
+	{
+		std::wstring counterPath = L"\\Process(" + std::to_wstring(GetCurrentProcessId()) + L")\\Private Bytes";
+		if (PdhAddCounter(m_pdhQuery, counterPath.c_str(), NULL, &m_pdhCounter) != ERROR_SUCCESS)
+		{
+			PdhCloseQuery(m_pdhQuery);
+			m_pdhQuery = nullptr;
+		}
+	}
 #endif
+}
+
+FrameStatistics::~FrameStatistics()
+{
+	if (m_pdhCounter)
+	{
+		PdhRemoveCounter(m_pdhCounter);
+	}
+	if (m_pdhQuery)
+	{
+		PdhCloseQuery(m_pdhQuery);
+	}
 }
 
 void FrameStatistics::RenderImGUi()
@@ -42,14 +62,6 @@ void FrameStatistics::RenderImGUi()
 	{
 		myDataIndex = 0;
 	}
-
-	float sum = 0;
-	if (mySampleCount > 0)
-	{
-		sum = std::accumulate(myAverageFPS, myAverageFPS + mySampleCount, 0.0f) / mySampleCount;
-	}
-	ImGui::Text("FPS: (%.1f)\n", sum);
-	ImGui::PlotLines("FPS", &myAverageFPS[0], MAX_DATA_COUNT, myDataIndex);
 
 #ifdef _WIN32
 	if (skipFrame < SKIPRATE)
@@ -63,6 +75,14 @@ void FrameStatistics::RenderImGUi()
 		const float frameDeltaTime = TimerInstance.getFrameDeltaTime();
 		const float framerate = frameDeltaTime > 0.0f ? 1.0f / frameDeltaTime : 0.0f;
 
+		if (mySampleCount >= MAX_DATA_COUNT)
+		{
+			myCachedFpsSum -= myAverageFPS[myDataIndex];
+			myCachedVirtualMemSum -= myAverageVirtualMemoryByApp[myDataIndex];
+			myCachedPhysMemSum -= myAverageMemoryByApp[myDataIndex];
+			myCachedCpuSum -= myAverageCPUByApp[myDataIndex];
+		}
+
 		myAverageFPS[myDataIndex] = framerate;
 		if (mySampleCount < MAX_DATA_COUNT)
 		{
@@ -71,31 +91,28 @@ void FrameStatistics::RenderImGUi()
 
 		APP_VirtualPhysicalMemory();
 
-
 		myAverageCPUByApp[myDataIndex] = static_cast<float>(App_CPU_Usage());
 
-		// const auto mem = GetGPU().m_GraphicsMemory->GetStatistics();
-		// m_committedMemory[myDataIndex] = static_cast<float>(mem.committedMemory);
-		// m_totalMemory[myDataIndex] = static_cast<float>(mem.totalMemory);
-		// m_totalPages[myDataIndex] = static_cast<float>(mem.totalPages);
-		// m_peakCommitedMemory[myDataIndex] = static_cast<float>(mem.peakCommitedMemory);
-		// m_peakTotalMemory[myDataIndex] = static_cast<float>(mem.peakTotalMemory);
+		myCachedFpsSum += myAverageFPS[myDataIndex];
+		myCachedVirtualMemSum += myAverageVirtualMemoryByApp[myDataIndex];
+		myCachedPhysMemSum += myAverageMemoryByApp[myDataIndex];
+		myCachedCpuSum += myAverageCPUByApp[myDataIndex];
 
 		skipFrame = 0;
 		myDataIndex++;
 	}
 
-	sum = std::accumulate(myAverageVirtualMemoryByApp, myAverageVirtualMemoryByApp + MAX_DATA_COUNT, 0.0f) /
-		  MAX_DATA_COUNT;
-	ImGui::Text("Total Virtual used by app: (%f)\n", sum);
+	const float divisor = static_cast<float>(mySampleCount > 0 ? mySampleCount : 1);
+	ImGui::Text("FPS: (%.1f)\n", myCachedFpsSum / divisor);
+	ImGui::PlotLines("FPS", &myAverageFPS[0], MAX_DATA_COUNT, myDataIndex);
+
+	ImGui::Text("Total Virtual used by app: (%f)\n", myCachedVirtualMemSum / divisor);
 	ImGui::PlotLines("Virtual memory", &myAverageVirtualMemoryByApp[0], MAX_DATA_COUNT, myDataIndex);
 
-	sum = std::accumulate(myAverageMemoryByApp, myAverageMemoryByApp + MAX_DATA_COUNT, 0.0f) / MAX_DATA_COUNT;
-	ImGui::Text("Total physcial memory used by app: (%f)\n", sum);
+	ImGui::Text("Total physcial memory used by app: (%f)\n", myCachedPhysMemSum / divisor);
 	ImGui::PlotLines("Physical memory", &myAverageMemoryByApp[0], MAX_DATA_COUNT, myDataIndex);
 
-	sum = std::accumulate(myAverageCPUByApp, myAverageCPUByApp + MAX_DATA_COUNT, 0.0f) / MAX_DATA_COUNT;
-	ImGui::Text("Total CPU usage by app: (%f)\n", sum);
+	ImGui::Text("Total CPU usage by app: (%f)\n", myCachedCpuSum / divisor);
 	ImGui::PlotLines("CPU usage", &myAverageCPUByApp[0], MAX_DATA_COUNT, myDataIndex);
 
 	// sum = std::accumulate(m_committedMemory, m_committedMemory + MAX_DATA_COUNT, sum) / MAX_DATA_COUNT;
@@ -136,47 +153,23 @@ void FrameStatistics::APP_VirtualPhysicalMemory()
 
 	myAverageVirtualMemoryByApp[myDataIndex] = 0;
 
-	PDH_HQUERY query;
-	PDH_HCOUNTER counter;
-	PDH_STATUS status;
-	// Initialize PDH query
-	status = PdhOpenQuery(nullptr, NULL, &query);
-	if (status != ERROR_SUCCESS)
+	if (!m_pdhQuery || !m_pdhCounter)
 	{
 		return;
 	}
 
-	// Add counter for private bytes
-	std::wstring counterPath = L"\\Process(" + std::to_wstring(GetCurrentProcessId()) + L")\\Private Bytes";
-	status = PdhAddCounter(query, counterPath.c_str(), NULL, &counter);
-	if (status != ERROR_SUCCESS)
+	if (PdhCollectQueryData(m_pdhQuery) != ERROR_SUCCESS)
 	{
-		PdhCloseQuery(query);
 		return;
 	}
 
-	// Collect data
-	status = PdhCollectQueryData(query);
-	if (status != ERROR_SUCCESS)
-	{
-		PdhRemoveCounter(counter);
-		PdhCloseQuery(query);
-		return;
-	}
-
-	// Get formatted counter value
 	PDH_FMT_COUNTERVALUE counterValue;
-	status = PdhGetFormattedCounterValue(counter, PDH_FMT_LONG, nullptr, &counterValue);
-	if (status != ERROR_SUCCESS)
+	if (PdhGetFormattedCounterValue(m_pdhCounter, PDH_FMT_LONG, nullptr, &counterValue) != ERROR_SUCCESS)
 	{
-		PdhRemoveCounter(counter);
-		PdhCloseQuery(query);
 		return;
 	}
 
-	myAverageVirtualMemoryByApp[myDataIndex] = counterValue.longValue / Math::Mega; // megabyte?
-	PdhRemoveCounter(counter);
-	PdhCloseQuery(query);
+	myAverageVirtualMemoryByApp[myDataIndex] = counterValue.longValue / Math::Mega;
 }
 
 double App_CPU_Usage()

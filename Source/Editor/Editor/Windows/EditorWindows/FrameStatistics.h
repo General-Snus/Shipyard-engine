@@ -1,6 +1,9 @@
 #pragma once
 #include "EditorWindow.h"
 
+#include <Windows.h>
+#include <pdh.h>
+
 class FrameStatistics : public EditorWindow
 {
 public:
@@ -9,12 +12,12 @@ public:
 	}
 	void Initialize() override;
 	void RenderImGUi() override;
-	~FrameStatistics() override = default;
+	~FrameStatistics() override;
 
 private:
 	void APP_VirtualPhysicalMemory();
 #define MAX_DATA_COUNT 100
-#define SKIPRATE 1
+#define SKIPRATE 15
 	int skipFrame = 0;
 	int myDataIndex = 0;
 	int mySampleCount = 0;
@@ -23,6 +26,14 @@ private:
 	float myAverageMemoryByApp[MAX_DATA_COUNT] = {0.0f};
 	float myAverageCPU[MAX_DATA_COUNT] = {0.0f};
 	float myAverageCPUByApp[MAX_DATA_COUNT] = {0.0f};
+
+	float myCachedFpsSum = 0.0f;
+	float myCachedVirtualMemSum = 0.0f;
+	float myCachedPhysMemSum = 0.0f;
+	float myCachedCpuSum = 0.0f;
+
+	PDH_HQUERY m_pdhQuery = nullptr;
+	PDH_HCOUNTER m_pdhCounter = nullptr;
 
 	float m_committedMemory[MAX_DATA_COUNT]; // Bytes of memory currently
 	// committed/in-flight
