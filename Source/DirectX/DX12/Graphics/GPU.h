@@ -47,6 +47,7 @@ public:
 	bool UnInitialize();
 
 	void ResizeBackbuffer(Vector2ui resolution);
+	void WaitForIdle() const;
 	void StartNewFrame();
 	void Present(unsigned aSyncInterval = 0);
 

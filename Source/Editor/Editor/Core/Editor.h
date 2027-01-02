@@ -29,7 +29,7 @@ class Editor : public Singleton
 	friend class ContentDirectory;
 
 	void UpdateImGui();
-	void Update();
+	void Tick();
 	void Render();
 
 	void AddViewPort();

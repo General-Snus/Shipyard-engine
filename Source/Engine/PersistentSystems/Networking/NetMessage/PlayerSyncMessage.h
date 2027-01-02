@@ -130,7 +130,7 @@ private:
 struct NetworkObjectStatus
 {
 	NetworkedId uniqueNetworkObject;
-	bool isSpawned;
+	bool isSpawned = false;
 	// Add more status info as needed
 };
 

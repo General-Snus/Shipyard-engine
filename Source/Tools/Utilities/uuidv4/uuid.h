@@ -62,7 +62,7 @@ namespace uuid::v4
 
     private:
 
-		alignas(16)  std::array<unsigned char,16> _data = {0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0};
+		std::array<unsigned char,16> _data = {0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0};
     };
 };
 

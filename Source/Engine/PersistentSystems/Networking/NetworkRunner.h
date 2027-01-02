@@ -13,6 +13,8 @@
 #include <string>
 #include <mutex>
 #include <ranges>
+#include <optional>
+#include <vector>
 #include "Engine/AssetManager/ComponentSystem/Components/Network/NetworkSync.h"
 
 // This entire thing is fucked, you should handle messages directly not per frame update and construct commands for the
@@ -75,20 +77,32 @@ public:
 		return remoteConnections | std::views::filter([](const Remote& r) { return r.isConnected; });
 	}
 
-	auto AllPlayers() const
+	std::vector<const NetworkObject*> AllPlayers() const
 	{
 		if (!IsServer)
 		{
 			throw std::runtime_error("Clients do not have access to active remotes");
 		}
-		auto retArg = remoteConnections | std::views::filter([](const Remote& r) {
-						  return r.isConnected && Runner.layer.ContainsObject(r.areaOfInterest.owner);
-					  }) |
-					  std::views::transform([](const Remote& r) -> const NetworkObject& {
-						  return *Runner.layer.TryFetchNetworkObject(r.areaOfInterest.owner);
-					  });
 
-		return retArg;
+		std::vector<const NetworkObject*> players;
+		if (localPlayerId)
+		{
+			if (const auto* localPlayer = layer.TryFetchNetworkObject(*localPlayerId))
+			{
+				players.push_back(localPlayer);
+			}
+		}
+		for (const auto& remote : remoteConnections)
+		{
+			if (remote.isConnected && layer.ContainsObject(remote.areaOfInterest.owner))
+			{
+				if (const auto* player = layer.TryFetchNetworkObject(remote.areaOfInterest.owner))
+				{
+					players.push_back(player);
+				}
+			}
+		}
+		return players;
 	}
 
 	float uplinkRate(); // per second
@@ -126,6 +140,7 @@ private:
 	void moveMessageMapToRead();
 
 	NetworkedId runnerID;
+	std::optional<NetworkedId> localPlayerId;
 
 	// If you are a server, this connection represents the listening connection and it will create clients to handle the
 	// inbetween If you are a client this will be you connection to the server

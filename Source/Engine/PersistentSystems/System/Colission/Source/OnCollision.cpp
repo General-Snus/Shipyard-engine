@@ -7,20 +7,41 @@
 #include <Engine/AssetManager/ComponentSystem/Components/Transform.h>
 #include <Tools/Utilities/LinearAlgebra/Intersection.hpp>
 
-void CollisionChecks::RemoveCollisions(const SY::UUID& anOwnerID)
-
+void CollisionChecks::PruneStaleCollisions()
 {
 	OPTICK_EVENT();
-	activeCollisions.erase(anOwnerID);
-	for (auto& collisions : activeCollisions)
+	std::unordered_set<SY::UUID> liveOwners;
+	for (const auto& collider : Scene::activeManager().GetAllComponents<Collider>())
 	{
-		collisions.second.erase(anOwnerID);
+		liveOwners.insert(collider.GetOwner());
+	}
+
+	for (auto it = activeCollisions.begin(); it != activeCollisions.end();)
+	{
+		if (!liveOwners.contains(it->first))
+		{
+			it = activeCollisions.erase(it);
+			continue;
+		}
+		for (auto inner = it->second.begin(); inner != it->second.end();)
+		{
+			if (!liveOwners.contains(inner->first))
+			{
+				inner = it->second.erase(inner);
+			}
+			else
+			{
+				++inner;
+			}
+		}
+		++it;
 	}
 }
 
 void CollisionChecks::Update(float delta)
 {
 	delta;
+	PruneStaleCollisions();
 	CheckColliders();
 }
 
@@ -28,7 +49,7 @@ void CollisionChecks::CheckColliders()
 {
 	OPTICK_EVENT();
 	int index = 1;
-	const auto listOfColliders = Scene::activeManager().GetAllComponents<Collider>();
+	const auto& listOfColliders = Scene::activeManager().GetAllComponents<Collider>();
 
 	if (listOfColliders.size() <= 1)
 	{

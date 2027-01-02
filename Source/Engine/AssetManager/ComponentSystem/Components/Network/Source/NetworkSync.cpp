@@ -28,6 +28,7 @@ void NetworkObject::RegisterAsPlayer() const
 {
 	if (Runner.IsServer)
 	{
+		Runner.localPlayerId = uniqueNetId;
 		return;
 	}
 
@@ -165,6 +166,5 @@ void NetworkInputListener::AddKeyFunc(Keys key, Action action, bool allowLocalPr
 		return InputResponse::claimInput;
 	};
 
-
-	ServiceLocator::Instance().GetService<InputMapper>().AddListener(this->myOwnerID, key, action, wrappedFunc);
+	Mapper.AddListener(this->myOwnerID, key, action, wrappedFunc);
 }

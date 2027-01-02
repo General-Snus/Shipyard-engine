@@ -69,6 +69,10 @@ echo "Found ${#FILES[@]} file(s)."
 if $CHECK; then
     FAIL=0
     for f in "${FILES[@]}"; do
+        if grep -qE '^[ \t]*#[ \t]*include[ \t]*"[^"]*\\' "$f"; then
+            echo "NEEDS SLASH FIX: $f"
+            FAIL=1
+        fi
         if ! clang-format --style=file "$f" | diff -q "$f" - > /dev/null 2>&1; then
             echo "NEEDS FORMAT: $f"
             FAIL=1
@@ -79,6 +83,12 @@ if $CHECK; then
     fi
     exit $FAIL
 else
+    for f in "${FILES[@]}"; do
+        if grep -qE '^[ \t]*#[ \t]*include[ \t]*"[^"]*\\' "$f"; then
+            sed -i -E '/^[ \t]*#[ \t]*include[ \t]*"/ s#\\+#/#g' "$f"
+            echo "Fixed include slashes: $f"
+        fi
+    done
     printf '%s\0' "${FILES[@]}" | xargs -0 clang-format -i --style=file
     echo "Formatted ${#FILES[@]} file(s)."
 fi

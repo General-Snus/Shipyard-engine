@@ -261,6 +261,7 @@ void NetworkRunner::Close()
 	receiveUDP.request_stop();
 	connection.Close();
 	IsServer = false;
+	localPlayerId.reset();
 	HasStateAuthority = false;
 	HasInputAuthority = false;
 	Initialized = false;
@@ -515,6 +516,10 @@ bool NetworkRunner::RegisterPlayer(const NetworkObject& object) const
 bool NetworkRunner::UnRegisterObject(const NetworkObject& object)
 {
 	OPTICK_EVENT();
+	if (localPlayerId && *localPlayerId == object.GetServerID())
+	{
+		localPlayerId.reset();
+	}
 	if (!IsServer)
 	{
 		layer.UnregisterLocalObject(object);

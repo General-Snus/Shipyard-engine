@@ -95,9 +95,6 @@
     <ClCompile Include="System\Colission\Source\OnCollision.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
-    <ClCompile Include="System\SystemBase.cpp">
-      <Filter>Source Files</Filter>
-    </ClCompile>
     <ClCompile Include="Networking\Source\NetworkRunner.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>

@@ -14,12 +14,12 @@ GameObject BallEradicationGame::MakePlayer(Vector3f position, NetworkedId id)
 	auto& renderer = player.AddComponent<MeshRenderer>("Models/C64.fbx");
 	player.transform().SetPosition(position);
 
-	// auto& collider = player.AddComponent<Collider>();
+	auto& collider = player.AddComponent<Collider>();
 	player.AddComponent<NetworkObject>(id);
 	auto& listener = player.AddComponent<NetworkInputListener>();
-	auto object = player.AddComponent<NetworkTransform>();
+	player.AddComponent<NetworkTransform>();
 
-	// collider.SetColliderType<ColliderAssetSphere>();
+	collider.SetColliderType<ColliderAssetSphere>();
 
 	if (const auto mat = Resources.ForceLoad<Material>("TreeMaterial"))
 	{

@@ -138,6 +138,12 @@
     <ClInclude Include="Error.hpp">
       <Filter>Header Files</Filter>
     </ClInclude>
+    <ClInclude Include="ExceptionGuard.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="Guard.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
     <ClInclude Include="Color.h">
       <Filter>Header Files</Filter>
     </ClInclude>

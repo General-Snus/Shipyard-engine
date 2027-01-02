@@ -35,6 +35,12 @@
     <ClCompile Include="Core\GameLauncher.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
+    <ClCompile Include="Core\SystemCollection.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="Core\GameLauncherBase.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
     <ClCompile Include="UserComponent.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>

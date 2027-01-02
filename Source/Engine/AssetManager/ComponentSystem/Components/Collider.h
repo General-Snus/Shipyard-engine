@@ -21,7 +21,6 @@ public:
 	void Update() override;
 	Vector3f GetClosestPosition(Vector3f position) const;
 	Vector3f GetNormalToward(Vector3f position) const;
-	void Destroy() override;
 
 	eColliderType GetColliderType() const
 	{
@@ -56,5 +55,5 @@ void Collider::SetColliderType(Args... someParameters)
 template <typename T>
 std::shared_ptr<T> Collider::GetColliderAssetOfType() const
 {
-	return std::reinterpret_pointer_cast<T>(myCollider);
+	return std::static_pointer_cast<T>(myCollider);
 }

@@ -10,13 +10,15 @@ class GameLauncher
 
 protected:
 	GameLauncher() = default;
-	virtual void Init(){};
-	virtual void Start(){};
+	virtual void Init() {};
+	virtual void Start() {};
 	virtual void Update(float delta)
 	{
 		(delta);
 	};
-	virtual void SyncServices(ServiceLocator& serviceLocator) = 0;
+	virtual void Stop();
+	virtual void TickSystems(float delta);
+	virtual void SyncServices(ServiceLocator& serviceLocator);
 
 private:
 };
@@ -58,6 +60,7 @@ private:
 	bool HaveErrors = false;
 	bool IsPaused = false;
 	bool IsPlaying = false;
+	bool IsFocused = false;
 	bool IsLoading = false;
 	std::shared_ptr<Scene> m_GameScene{};
 	std::shared_ptr<Scene> m_EditorBackupScene{};

@@ -8,12 +8,11 @@
 #include "Engine/AssetManager/ComponentSystem/GameObject.h"
 
 
-class YourGameLauncher : public GameLauncher
+class NetworkedBallGameLauncher : public GameLauncher
 {
 	void Init() override;
 	void Start() override;
 	void Update(float delta) override;
-	void SyncServices(ServiceLocator& serviceLocator) override;
 
 	GameObject player;
 	GameObject arena;

@@ -129,7 +129,7 @@ static void SetupImGuiStyle(Theme theme)
 	colors[ImGuiCol_WindowBg] = ImVec4(0.19f, 0.19f, 0.19f, 1.00f);
 	colors[ImGuiCol_ChildBg] = ImVec4(0.19f, 0.19f, 0.19f, 1.00f);
 	colors[ImGuiCol_PopupBg] = ImVec4(0.09f, 0.09f, 0.09f, 1.00f);
-	colors[ImGuiCol_Border] = ImVec4(0.62f, 0.62f, 0.62f, 0.00f);
+	colors[ImGuiCol_Border] = ImVec4(0.090f, 0.090f, 0.090f, 1.000f);
 	colors[ImGuiCol_BorderShadow] = ImVec4(0.31f, 0.31f, 0.31f, 1.00f);
 	colors[ImGuiCol_FrameBg] = ImVec4(0.35f, 0.35f, 0.35f, 1.00f);
 	colors[ImGuiCol_FrameBgHovered] = ImVec4(0.45f, 0.45f, 0.45f, 1.00f);
@@ -497,6 +497,7 @@ void Editor::DoWinProc(Window* window, const MSG& aMessage)
 	}
 
 	case WM_CLOSE:
+		GetGPU().WaitForIdle();
 		ColorManagerInstance.DumpToFile("Settings/ColorManagerData.ShipyardText");
 		ThreadPoolInstance.Destroy();
 		Shipyard_PhysXInstance.ShutdownPhysx();
@@ -532,7 +533,8 @@ int Editor::Run()
 
 	while (GetTickCount64() > nextTick && loops < maxSkippedFrames)
 	{
-		Update();
+		Tick();
+		Input.Update();
 		nextTick += tickToSkip;
 		loops++;
 	}
@@ -645,7 +647,7 @@ void Editor::FocusObject(const GameObject& focus, bool focusWithOffset) const
 			const Vector3f offset = -direction * radiusOffset;
 			const Vector3f newPosition = position + offset;
 			ref.LookAt(position, Vector3f::up());
-			// ref.SetPosition(newPosition);
+			ref.SetPosition(newPosition);
 		}
 	}
 }
@@ -691,13 +693,12 @@ std::shared_ptr<Viewport> Editor::GetMainViewport()
 	return nullptr;
 }
 
-void Editor::Update()
+void Editor::Tick()
 {
 	OPTICK_EVENT();
 	TimerInstance.Update();
 	Shipyard_PhysXInstance.StartRead();
 	const float delta = TimerInstance.getDeltaTime();
-
 
 	// Editor key checks
 	if (Input.IsKeyPressed(Keys::F) && m_SelectedGameObjects.size() > 0)
@@ -720,19 +721,20 @@ void Editor::Update()
 		enabled = !enabled;
 		Shipyard_PhysXInstance.ShowDrawLines(enabled);
 	}
+
 	if (Input.IsKeyPressed(Keys::F10))
 	{
 		GetEngineResources().ClearUnused();
 	}
 
-	// End
 
+	auto gameViewport = GetMainViewport();
+	gameState.IsFocused = gameViewport && gameViewport->isWindowFocused;
 	gameState.Update(delta);
+	
 	GetRenderer().Update(m_Viewports);
 	Shipyard_PhysXInstance.EndRead(delta);
-
-	Input.Update();
-	Mapper.Update();
+	
 }
 
 void Editor::Render()

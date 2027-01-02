@@ -419,3 +419,4 @@ Content/Materials/Temporary/*.json
 *.scor
 .aider*
 Source/DirectX/XTK/Src/Shaders/Compiled
+Source/enc_temp_folder

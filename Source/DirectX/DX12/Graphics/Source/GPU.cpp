@@ -154,12 +154,30 @@ Ref<ID3D12InfoQueue> GPU::QueryInfoQueue()
 
 bool GPU::UnInitialize()
 {
+	WaitForIdle();
+
 	m_DirectCommandQueue->Destroy();
 	m_CopyCommandQueue->Destroy();
 	m_ComputeCommandQueue->Destroy();
 	m_GraphicsMemory.reset();
 
 	return true;
+}
+
+void GPU::WaitForIdle() const
+{
+	if (!m_Device)
+	{
+		return;
+	}
+
+	const auto directFence = m_DirectCommandQueue->Signal();
+	const auto copyFence = m_CopyCommandQueue->Signal();
+	const auto computeFence = m_ComputeCommandQueue->Signal();
+
+	m_DirectCommandQueue->WaitForFenceValue(directFence);
+	m_CopyCommandQueue->WaitForFenceValue(copyFence);
+	m_ComputeCommandQueue->WaitForFenceValue(computeFence);
 }
 
 void GPU::ResizeBackbuffer(Vector2ui resolution)
@@ -169,10 +187,8 @@ void GPU::ResizeBackbuffer(Vector2ui resolution)
 		return;
 	}
 
-	m_FenceValues[m_FrameIndex] = m_DirectCommandQueue->Signal();
+	WaitForIdle();
 	m_FrameIndex = m_Swapchain->m_SwapChain->GetCurrentBackBufferIndex();
-
-	m_DirectCommandQueue->WaitForFenceValue(m_FenceValues[m_FrameIndex]);
 
 	for (int i = 0; i < m_FrameCount; ++i)
 	{

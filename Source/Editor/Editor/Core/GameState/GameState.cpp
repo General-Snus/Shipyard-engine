@@ -6,9 +6,11 @@
 #include <Engine/PersistentSystems/Scene.h>
 #include <Tools/Logging/Logging.h>
 #include <Engine/PersistentSystems/Physics/PhysXInterpeter.h>
-#include "Engine/PersistentSystems/System/SystemBase.h"
 #include "Engine/PersistentSystems/Networking/NetworkRunner.h"
 #include "Tools/Utilities/Input/Input.hpp"
+#include "Tools/Utilities/ExceptionGuard.h"
+#include "DirectX/DX12/Graphics/GPU.h"
+#include "Helpers/ImGuiHelpers.h"
 
 GameState::GameState() = default;
 
@@ -52,11 +54,9 @@ void GameState::StartPlaySession()
 	}
 
 	m_GameScene = std::make_shared<Scene>("GameScene");
-
 	m_EditorBackupScene = GetEditor().GetActiveScene();
 	m_GameScene->merge(*m_EditorBackupScene);
 	GetEditor().SetActiveScene(m_GameScene);
-
 
 	SessionConfiguration config = {SessionConfiguration::GameMode::AutoHostOrClient};
 
@@ -74,6 +74,7 @@ void GameState::EndPlaySession()
 	Runner.Close();
 
 	GetEditor().SetActiveScene(m_EditorBackupScene);
+	GetGPU().WaitForIdle();
 	if (m_GameScene)
 	{
 		m_GameScene->unload();
@@ -93,7 +94,11 @@ void GameState::EndPlaySession()
 		}
 	}
 
-
+	
+	if (m_GameLauncher)
+	{
+		m_GameLauncher->Stop();
+	}
 	Shipyard_PhysXInstance.resetScene();
 	if (!IsPlaying)
 	{
@@ -112,37 +117,20 @@ void GameState::PausePlaySession()
 void GameState::Init()
 {
 	OPTICK_EVENT();
-	try
+	OPTICK_EVENT();
+	if (m_GameLauncher)
 	{
-		if (m_GameLauncher)
-		{
-			m_GameLauncher->SyncServices(ServiceLocator::Instance());
-			m_GameLauncher->Init();
-		}
-	}
-	catch (const std::exception& e)
-	{
-		// IsLoading = false;
-		// IsPlaying = false;
-		LOGGER.Err(e.what());
+		m_GameLauncher->SyncServices(ServiceLocator::Instance());
+		m_GameLauncher->Init();
 	}
 }
 
 void GameState::Start()
 {
 	OPTICK_EVENT();
-	try
+	if (m_GameLauncher)
 	{
-		if (m_GameLauncher)
-		{
-			m_GameLauncher->Start();
-		}
-	}
-	catch (const std::exception& e)
-	{
-		// IsLoading = false;
-		// IsPlaying = false;
-		LOGGER.Err(e.what());
+		m_GameLauncher->Start();
 	}
 }
 
@@ -163,27 +151,39 @@ void GameState::Update(float delta)
 		return;
 	}
 
-	try
-	{
-		if (IsLoading)
-		{
-			IsLoading = false;
-			Init();
-			Start();
-		}
+	auto inputClear = Input.ScopedClear(!IsFocused); // waow raii
 
-		if (m_GameLauncher && !IsPaused && IsPlaying)
-		{
-			Runner.Update();
-			Scene::activeManager().Update();
-			SystemCollection::UpdateSystems(delta);
-			m_GameLauncher->Update(delta);
-		}
-	}
-	catch (const std::exception& e)
+	std::string error;
+	if (!RunGuarded(
+			[this, delta]() {
+				if (IsLoading)
+				{
+					IsLoading = false;
+					Init();
+					Start();
+				}
+
+				if (m_GameLauncher && !IsPaused && IsPlaying)
+				{
+					Runner.Update();
+					Scene::activeManager().Update();
+					m_GameLauncher->TickSystems(delta);
+					m_GameLauncher->Update(delta);
+
+					if (IsFocused)
+					{
+						Mapper.Update();
+					}
+				}
+			},
+			error, "Game update"))
 	{
-		// IsLoading = false;
-		// IsPlaying = false;
-		LOGGER.Err(e.what());
+		LOGGER.Err(error);
 	}
+}
+
+void GameLauncher::SyncServices(ServiceLocator& serviceLocator)
+{
+	ServiceLocator::SyncInstances(serviceLocator);
+	InitializeOnNewContext(serviceLocator.GetService<ImGui::ImGuiContextHolder>());
 }

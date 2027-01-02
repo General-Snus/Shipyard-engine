@@ -20,7 +20,7 @@ public:
 	defaultComponentInspector();
 	BallGameController(const SY::UUID anOwnerId, GameObjectManager* aManager);
 
-	int maxBallsInGame = 1;
+	int maxBallsInGame = 10;
 	float ballSpawnCooldown = 1.0f;
 };
 

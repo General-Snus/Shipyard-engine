@@ -89,7 +89,7 @@ void InputKeyHandler::Update(InputMapper& ref)
 		case InputResponse::irrelevant:
 			break;
 		default:
-			throw new std::exception("Fucked in the mapper");
+			throw std::exception("Fucked in the mapper");
 		}
 	}
 }

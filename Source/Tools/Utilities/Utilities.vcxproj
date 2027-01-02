@@ -264,6 +264,8 @@
     <ClInclude Include="DataStructures\Stack.hpp" />
     <ClInclude Include="DataStructures\VectorOnStack.hpp" />
     <ClInclude Include="Error.hpp" />
+    <ClInclude Include="ExceptionGuard.h" />
+    <ClInclude Include="Guard.h" />
     <ClInclude Include="LinearAlgebra\Easing.h" />
     <ClInclude Include="LinearAlgebra\VectorX.hpp" />
     <ClInclude Include="IO\BinarySerializer.h" />

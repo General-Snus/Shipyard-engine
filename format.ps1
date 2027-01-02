@@ -11,6 +11,16 @@ param(
 )
 
 $ErrorActionPreference = "Stop"
+
+function ConvertTo-ForwardSlashIncludes {
+    param([string]$Content)
+
+    return [System.Text.RegularExpressions.Regex]::Replace(
+        $Content,
+        '(?m)^([ \t]*#[ \t]*include[ \t]*")([^"]*)(")',
+        { param($m) $m.Groups[1].Value + ($m.Groups[2].Value -replace '\\+', '/') + $m.Groups[3].Value })
+}
+
 $RepoRoot = $PSScriptRoot
 Set-Location $RepoRoot
 
@@ -53,8 +63,12 @@ Write-Host "Found $($Files.Count) file(s)."
 if ($Check) {
     $fail = $false
     foreach ($f in $Files) {
-        $formatted = clang-format --style=file $f
         $original = Get-Content $f -Raw
+        if ((ConvertTo-ForwardSlashIncludes $original) -ne $original) {
+            Write-Host "NEEDS SLASH FIX: $f"
+            $fail = $true
+        }
+        $formatted = clang-format --style=file $f
         if ($formatted -ne $original) {
             Write-Host "NEEDS FORMAT: $f"
             $fail = $true
@@ -65,6 +79,16 @@ if ($Check) {
     }
     exit $(if ($fail) { 1 } else { 0 })
 } else {
-    $Files | ForEach-Object { clang-format -i --style=file $_ }
+    foreach ($f in $Files) {
+        $content = [System.IO.File]::ReadAllText($f)
+        $fixed = ConvertTo-ForwardSlashIncludes $content
+        if ($fixed -ne $content) {
+            $bytes = [System.IO.File]::ReadAllBytes($f)
+            $hasBom = $bytes.Length -ge 3 -and $bytes[0] -eq 0xEF -and $bytes[1] -eq 0xBB -and $bytes[2] -eq 0xBF
+            [System.IO.File]::WriteAllText($f, $fixed, [System.Text.UTF8Encoding]::new($hasBom))
+            Write-Host "Fixed include slashes: $f"
+        }
+        clang-format -i --style=file $f
+    }
     Write-Host "Formatted $($Files.Count) file(s)."
 }

@@ -15,12 +15,14 @@
 #include "Engine/PersistentSystems/Networking/NetworkRunner.h"
 #include "Tools/ImGui/crude_json.h"
 #include "Tools/Utilities/LinearAlgebra/Easing.h"
+#include "Engine\PersistentSystems\System\SystemBase.h"
+#include "Engine\PersistentSystems\System\Colission\OnCollision.h"
 
 extern "C"
 {
 	inline GAME_API GameLauncher* entrypointMain()
 	{
-		return new YourGameLauncher();
+		return new NetworkedBallGameLauncher();
 	}
 }
 
@@ -32,12 +34,12 @@ extern "C"
 	}
 }
 
-void YourGameLauncher::Init()
+void NetworkedBallGameLauncher::Init()
 {
 	OPTICK_EVENT();
 }
 
-void YourGameLauncher::Start()
+void NetworkedBallGameLauncher::Start()
 {
 	OPTICK_EVENT();
 	{
@@ -80,6 +82,8 @@ void YourGameLauncher::Start()
 
 	if (Runner.IsServer)
 	{
+		SystemCollection::AddSystem<CollisionChecks>(); // only server get collision
+
 		this->player = BallEradicationGame::MakePlayer(Vector3f::zero());
 		player.GetComponent<NetworkObject>().RegisterAsPlayer();
 
@@ -94,7 +98,7 @@ void YourGameLauncher::Start()
 }
 
 
-void YourGameLauncher::Update(float delta)
+void NetworkedBallGameLauncher::Update(float delta)
 {
 	OPTICK_EVENT();
 	UNREFERENCED_PARAMETER(delta);
@@ -110,9 +114,9 @@ void YourGameLauncher::Update(float delta)
 	{
 		// Check collisions
 		const auto& sphere1 = ball.GetComponent<Collider>().GetColliderAssetOfType<ColliderAssetSphere>()->sphere();
-		for (const auto& ClientPlayers : Runner.AllPlayers())
+		for (const auto* playerObject : Runner.AllPlayers())
 		{
-			const auto* playerCollider = ClientPlayers.TryGetComponent<Collider>();
+			const auto* playerCollider = playerObject->TryGetComponent<Collider>();
 			if (playerCollider == nullptr)
 			{
 				continue;
@@ -123,7 +127,7 @@ void YourGameLauncher::Update(float delta)
 				continue;
 			}
 			const auto& sphere2 = sphereAsset->sphere();
-			if ((ball.transform().GetPosition() - ClientPlayers.transform().GetPosition()).Length() <
+			if ((ball.transform().GetPosition() - playerObject->transform().GetPosition()).Length() <
 				sphere1.GetRadius() + sphere2.GetRadius())
 			{
 				manager.DeleteGameObject(ball.gameObject());
@@ -151,7 +155,7 @@ void YourGameLauncher::Update(float delta)
 		auto ballPosition = ball.transform().GetPosition();
 		auto& kinematic = ball.GetComponent<cPhysics_Kinematic>();
 
-		float speedup = 1.f + (delta);
+		float speedup = 1.f + (.01f*delta);
 		if (ballPosition.x > rect.x && kinematic.ph_velocity.x > 0)
 		{
 			kinematic.ph_velocity.x = std::copysign(kinematic.ph_velocity.x, -1.0f);
@@ -186,12 +190,6 @@ void YourGameLauncher::Update(float delta)
 		BallEradicationGame::MakeBall(position);
 	}
 }
-
-void YourGameLauncher::SyncServices(ServiceLocator& serviceLocator)
-{
-	ServiceLocator::SyncInstances(serviceLocator);
-	InitializeOnNewContext(serviceLocator.GetService<ImGui::ImGuiContextHolder>());
-};
 
 extern "C" BOOL WINAPI DllMain(const HINSTANCE instance, // handle to DLL module
 							   const DWORD reason,		 // reason for calling function

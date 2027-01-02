@@ -2,7 +2,6 @@
 
 #include "Engine/AssetManager/ComponentSystem/Components/Collider.h"
 #include <Editor/Editor/Core/Editor.h>
-#include <Engine/PersistentSystems/System/Colission/OnCollision.h>
 #include <Tools/Utilities/LinearAlgebra/Intersection.hpp>
 #include "Editor/Editor/Core/ApplicationState.h"
 #include "ComponentSystem/Components/MeshRenderer.h"
@@ -33,12 +32,6 @@ Collider::Collider(const SY::UUID anOwnerId, GameObjectManager* aManager, const 
 	{
 		myCollider = std::make_shared<ColliderAssetBox>();
 	}
-}
-
-void Collider::Destroy()
-{
-	OPTICK_EVENT();
-	SystemCollection::GetSystem<CollisionChecks>()->RemoveCollisions(GetOwner());
 }
 
 void Collider::Update()
